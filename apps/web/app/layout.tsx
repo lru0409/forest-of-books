@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { Noto_Sans_KR } from 'next/font/google';
+import { Gowun_Batang, Noto_Sans_KR } from 'next/font/google';
 
 import { cn } from '@/lib';
 import { Toaster } from '@/components/ui/sonner';
@@ -9,6 +9,11 @@ import { AuthProvider } from '@/providers/AuthProvider';
 import { AuthGuard } from '@/providers/AuthGuard';
 
 const notoSansKR = Noto_Sans_KR({ subsets: ['latin'], variable: '--font-sans' });
+const gowunBatang = Gowun_Batang({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--font-serif',
+});
 
 export const metadata: Metadata = {
   title: 'Create Next App',
@@ -21,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" className={cn('font-sans', notoSansKR.variable)}>
+    <html lang="ko" className={cn('font-sans', notoSansKR.variable, gowunBatang.variable)}>
       <body>
         <AuthProvider>
           <AuthGuard>

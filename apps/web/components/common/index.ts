@@ -8,6 +8,7 @@ export { ReadingStatusBadge } from './ReadingStatusBadge';
 export { GenreBadge } from './GenreBadge';
 export { GenreSelector } from './GenreSelector';
 export { MultiSelectFilter } from './MultiSelectFilter';
+export { NoteCard } from './NoteCard';
 export { ProfileFieldsSection } from './ProfileFieldsSection';
 export { ProfileImageOverlay } from './ProfileImageOverlay';
 export { SearchInput } from './SearchInput';

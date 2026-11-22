@@ -27,10 +27,24 @@ const SIZE_STYLES = {
 
 interface RatingStarsProps {
   value: number;
-  size?: keyof typeof SIZE_STYLES;
+  // compact: 별 하나 + 숫자. 좁은 자리(피드 카드 등)용
+  size?: keyof typeof SIZE_STYLES | 'compact';
 }
 
 export function RatingStars({ value, size = 'default' }: RatingStarsProps) {
+  if (size === 'compact') {
+    return (
+      <span
+        role="img"
+        aria-label={`평점 ${formatRatingLabel(value)}점`}
+        className="text-primary flex items-center gap-1 text-sm font-medium tabular-nums"
+      >
+        <Star className="size-3.5 fill-amber-300 text-amber-300" aria-hidden="true" />
+        <span aria-hidden="true">{formatRatingLabel(value)}</span>
+      </span>
+    );
+  }
+
   const styles = SIZE_STYLES[size];
 
   return (

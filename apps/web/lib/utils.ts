@@ -18,6 +18,11 @@ export function formatRatingLabel(value: number) {
   return value % 1 === 0 ? String(value) : value.toFixed(1);
 }
 
+// 좋아요/조회수 같은 개수를 천 단위 쉼표로 표시한다 (1280 -> 1,280)
+export function formatCount(value: number) {
+  return value.toLocaleString('ko-KR');
+}
+
 export function matchRoute(pathname: string, pattern: string) {
   const pathnameSegments = pathname.split('/');
   const patternSegments = pattern.split('/');

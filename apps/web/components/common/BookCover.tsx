@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 const bookCoverSize = cva('', {
   variants: {
     size: {
+      sm: 'h-15 w-10',
       default: 'h-21 w-14',
       lg: 'h-30 w-20',
     },
@@ -17,6 +18,7 @@ const bookCoverSize = cva('', {
 });
 
 const iconSizeBySize: Record<NonNullable<VariantProps<typeof bookCoverSize>['size']>, string> = {
+  sm: 'size-4',
   default: 'size-6',
   lg: 'size-8',
 };

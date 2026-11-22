@@ -14,11 +14,16 @@ export function useCommonDialog() {
   const { openDialog, closeDialog } = useDialog();
 
   const openAlert = useCallback(
-    (title: string, buttons?: ReactNode[], content?: string) => {
+    (
+      title: string,
+      {
+        buttons,
+        showCloseButton = false,
+      }: { buttons?: ReactNode[]; showCloseButton?: boolean } = {},
+    ) => {
       openDialog(
         <Modal
           title={title}
-          content={content}
           buttons={
             buttons ?? [
               <Button key="close" onClick={closeDialog}>
@@ -26,27 +31,33 @@ export function useCommonDialog() {
               </Button>,
             ]
           }
-          showCloseButton={false}
+          showCloseButton={showCloseButton}
         />,
       );
     },
     [openDialog, closeDialog],
   );
 
-  const showLoginRequired = useCallback(() => {
-    openAlert('로그인이 필요해요.', [
-      <Button
-        key="signin"
-        onClick={() => {
-          closeDialog();
-          savePostLoginRedirect();
-          router.push('/signin');
-        }}
-      >
-        로그인하러 가기
-      </Button>,
-    ]);
-  }, [openAlert, closeDialog, router]);
+  const showLoginRequired = useCallback(
+    (redirectTo?: string) => {
+      openAlert('로그인이 필요해요.', {
+        buttons: [
+          <Button
+            key="signin"
+            onClick={() => {
+              closeDialog();
+              savePostLoginRedirect(redirectTo);
+              router.push('/signin');
+            }}
+          >
+            로그인하러 가기
+          </Button>,
+        ],
+        showCloseButton: true,
+      });
+    },
+    [openAlert, closeDialog, router],
+  );
 
   // action: '좋아요', '저장' 처럼 실패한 동작 이름. 없으면 일반 오류 문구를 보여준다.
   const showActionFailed = useCallback(
@@ -64,17 +75,19 @@ export function useCommonDialog() {
 
   const showUserNotFound = useCallback(
     (onConfirm?: () => void) =>
-      openAlert('존재하지 않는 사용자예요.', [
-        <Button
-          key="close"
-          onClick={() => {
-            closeDialog();
-            onConfirm?.();
-          }}
-        >
-          확인
-        </Button>,
-      ]),
+      openAlert('존재하지 않는 사용자예요.', {
+        buttons: [
+          <Button
+            key="close"
+            onClick={() => {
+              closeDialog();
+              onConfirm?.();
+            }}
+          >
+            확인
+          </Button>,
+        ],
+      }),
     [openAlert, closeDialog],
   );
 
