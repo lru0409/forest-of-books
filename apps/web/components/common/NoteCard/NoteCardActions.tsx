@@ -7,21 +7,41 @@ import { type FeedItem, formatCount } from '@/lib';
 import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
 import { useAuthStore } from '@/store/authStore';
 
+import { LikeButton } from '../LikeButton';
+import { usePostLikeToggle } from './usePostLikeToggle';
+
 interface NoteCardActionsProps {
   item: FeedItem;
 }
 
-// 조회수, 그리고 내 노트 쓰기/보기 링크 (좁은 화면에서는 링크를 숨긴다)
+// 좋아요, 조회수, 그리고 내 노트 쓰기/보기 링크 (좁은 화면에서는 링크를 숨긴다)
 export function NoteCardActions({ item }: NoteCardActionsProps) {
-  const { book, myLibraryEntryId } = item;
+  const { entryId, book, myLibraryEntryId } = item;
   const token = useAuthStore((state) => state.token);
   const { showLoginRequired } = useCommonDialog();
+  const {
+    isLiked,
+    likeCount,
+    isPending: isLikePending,
+    toggleLike,
+  } = usePostLikeToggle({
+    entryId,
+    initialIsLiked: item.isLiked,
+    initialLikeCount: item.likeCount,
+  });
   const noteHref = myLibraryEntryId
     ? `/notes?item=${myLibraryEntryId}`
     : `/notes/add?bookId=${book.id}`;
 
   return (
     <footer className="border-primary/8 flex items-center gap-3 border-t pt-3 sm:gap-4">
+      <LikeButton
+        isLiked={isLiked}
+        likeCount={likeCount}
+        isPending={isLikePending}
+        onToggle={toggleLike}
+        className="relative z-10"
+      />
       <span
         className="text-primary/50 flex items-center gap-1.5 text-sm tabular-nums"
         aria-label={`조회수 ${formatCount(item.viewCount)}`}
@@ -29,6 +49,7 @@ export function NoteCardActions({ item }: NoteCardActionsProps) {
         <Eye className="size-[18px]" aria-hidden="true" />
         <span aria-hidden="true">{formatCount(item.viewCount)}</span>
       </span>
+
       <Link
         href={noteHref}
         onClick={(e) => {

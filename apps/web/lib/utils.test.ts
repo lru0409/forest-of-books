@@ -5,6 +5,7 @@ import { formatCount } from './utils';
 describe('formatCount', () => {
   it.each([
     [0, '0'],
+    [-1, '0'],
     [999, '999'],
     [1280, '1,280'],
     [15420, '15,420'],
