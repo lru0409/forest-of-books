@@ -7,14 +7,16 @@ import { type FeedItem, formatCount } from '@/lib';
 import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
 import { useAuthStore } from '@/store/authStore';
 
+import { BookmarkButton } from '../BookmarkButton';
 import { LikeButton } from '../LikeButton';
+import { usePostBookmarkToggle } from './usePostBookmarkToggle';
 import { usePostLikeToggle } from './usePostLikeToggle';
 
 interface NoteCardActionsProps {
   item: FeedItem;
 }
 
-// 좋아요, 조회수, 그리고 내 노트 쓰기/보기 링크 (좁은 화면에서는 링크를 숨긴다)
+// 좋아요, 조회수, 저장, 그리고 내 노트 쓰기/보기 링크 (좁은 화면에서는 링크를 숨긴다)
 export function NoteCardActions({ item }: NoteCardActionsProps) {
   const { entryId, book, myLibraryEntryId } = item;
   const token = useAuthStore((state) => state.token);
@@ -29,6 +31,11 @@ export function NoteCardActions({ item }: NoteCardActionsProps) {
     initialIsLiked: item.isLiked,
     initialLikeCount: item.likeCount,
   });
+  const {
+    isBookmarked,
+    isPending: isBookmarkPending,
+    toggleBookmark,
+  } = usePostBookmarkToggle({ entryId, initialIsBookmarked: item.isBookmarked });
   const noteHref = myLibraryEntryId
     ? `/notes?item=${myLibraryEntryId}`
     : `/notes/add?bookId=${book.id}`;
@@ -49,6 +56,12 @@ export function NoteCardActions({ item }: NoteCardActionsProps) {
         <Eye className="size-[18px]" aria-hidden="true" />
         <span aria-hidden="true">{formatCount(item.viewCount)}</span>
       </span>
+      <BookmarkButton
+        isBookmarked={isBookmarked}
+        isPending={isBookmarkPending}
+        onToggle={toggleBookmark}
+        className="relative z-10"
+      />
 
       <Link
         href={noteHref}

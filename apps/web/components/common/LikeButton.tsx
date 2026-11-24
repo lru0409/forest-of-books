@@ -25,13 +25,13 @@ export function LikeButton({
       disabled={isPending}
       onClick={onToggle}
       className={cn(
-        'group/like text-primary/70 hover:text-primary focus-visible:ring-ring/50 -mx-1.5 flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-sm tabular-nums transition-colors outline-none focus-visible:ring-3 disabled:cursor-not-allowed',
+        'group/like text-primary/70 enabled:hover:text-primary focus-visible:ring-ring/50 -mx-1.5 flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-sm tabular-nums transition-colors outline-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
     >
       <Heart
         className={cn(
-          'size-[18px] transition-transform group-active/like:scale-75 motion-reduce:transition-none',
+          'size-[18px] transition-transform group-enabled/like:group-active/like:scale-75 motion-reduce:transition-none',
           isLiked && 'fill-red-500 text-red-500',
         )}
         aria-hidden="true"

@@ -10,6 +10,20 @@
   - `apps/web/lib/api-request.ts`: `credentials: 'include'` 기본값화, 수동 Authorization 헤더 첨부 제거
 - [ ] 인증 이메일 발신 도메인 실제 값으로 교체 (`apps/api/src/auth/email-verification.service.ts`)
 
+- [ ] 최근 로그인 방식 알려주는 장치 추가
+
+## 보안/입력 검증
+
+- [ ] `ValidationPipe`에 `whitelist: true` 적용 (`apps/api/src/main.ts`)
+  - 지금은 DTO에 없는 필드도 남아서 `library.service.ts`의 `book.create({ ...dto.book })`에 `id`, `createdAt` 같은 컬럼이 섞여 들어갈 수 있음 (코드상 추정, 미검증)
+  - 또는 `create`에 필드를 명시해서 넘기기
+- [ ] `POST /library`의 `book`을 서버가 검증하지 않아 임의 정보로 isbn을 선점/오염시킬 수 있음 (먼저 등록된 값이 모두에게 공유됨)
+  - 알라딘 조회로 isbn 정보 검증, isbn 형식 검증, 신뢰할 수 없는 책은 공유하지 않기, 어드민 수정 기능 중 검토
+
+## 커뮤니티
+
+- [ ] 좋아요/조회수 큰 숫자 축약 표시 (예: 1.3천, 1.5만). `apps/web/lib/utils.ts`의 `formatCount`를 `Intl.NumberFormat('ko-KR', { notation: 'compact' })`로 교체
+
 ## 프로필
 
 - [ ] 뱃지 API 연동 (백엔드 뱃지 시스템 + 유저별 획득/선택 뱃지 조회, 현재 `MOCK_BADGES` 사용 중)
