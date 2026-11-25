@@ -5,6 +5,7 @@ export { BookColorPalette } from './BookColorPalette';
 export { BookColorPicker } from './BookColorPicker';
 export { RatingStars } from './RatingStars';
 export { ReadingStatusBadge } from './ReadingStatusBadge';
+export { FollowButton } from './FollowButton';
 export { GenreBadge } from './GenreBadge';
 export { GenreSelector } from './GenreSelector';
 export { MultiSelectFilter } from './MultiSelectFilter';
