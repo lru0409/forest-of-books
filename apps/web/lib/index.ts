@@ -5,6 +5,7 @@ export { useDebounce } from './hooks/useDebounce';
 export { useMediaQuery } from './hooks/useMediaQuery';
 export { useLocalStorage } from './hooks/useLocalStorage';
 export { useFollowToggle } from './hooks/useFollowToggle';
+export { useCursorList } from './hooks/useCursorList';
 export { isValidEmail, isValidPassword, isValidNickname } from './validators';
 export {
   GENRE_LABELS,
