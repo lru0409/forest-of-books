@@ -14,6 +14,15 @@ export function parseFilterParam<T extends string>(
   return values.length > 0 ? values : [...validValues];
 }
 
+export function buildQueryString(params: Record<string, string | number | undefined>) {
+  const searchParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === '') continue;
+    searchParams.set(key, String(value));
+  }
+  return searchParams.toString();
+}
+
 export function formatRatingLabel(value: number) {
   return value % 1 === 0 ? String(value) : value.toFixed(1);
 }

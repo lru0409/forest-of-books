@@ -1,5 +1,7 @@
 import type { Genre } from './book';
 
+export type FeedTab = 'recommended' | 'popular' | 'following' | 'latest';
+
 export interface FeedItemUser {
   id: string;
   nickname: string;
@@ -28,4 +30,9 @@ export interface FeedItem {
   isLiked: boolean;
   isBookmarked: boolean;
   myLibraryEntryId: string | null; // 조회자 서재에 같은 책이 있으면 그 항목 id
+}
+
+export interface FeedPage {
+  items: FeedItem[];
+  nextCursor: string | null;
 }

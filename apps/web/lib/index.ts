@@ -1,4 +1,11 @@
-export { cn, parseFilterParam, formatRatingLabel, formatCount, matchRoute } from './utils';
+export {
+  cn,
+  parseFilterParam,
+  formatRatingLabel,
+  formatCount,
+  matchRoute,
+  buildQueryString,
+} from './utils';
 export { formatDate, formatRelativeTime } from './date';
 export { getLoginProvider } from './user';
 export { useDebounce } from './hooks/useDebounce';
@@ -29,7 +36,7 @@ export type { ApiResponse } from './types/api';
 export type { Genre, Book } from './types/book';
 export type { Me, PublicUserProfile, LoginProvider } from './types/user';
 export type { FollowUser, FollowList } from './types/follow';
-export type { FeedItem, FeedItemUser, FeedItemBook } from './types/feed';
+export type { FeedTab, FeedItem, FeedItemUser, FeedItemBook, FeedPage } from './types/feed';
 export type { Badge } from './types/badge';
 export type {
   ReadingStatus,
