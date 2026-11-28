@@ -125,8 +125,8 @@ export function SearchTab({ onAdd, onGoToManual }: SearchTabProps) {
           <div ref={sentinelRef} className="flex items-center justify-center gap-1.5 py-6">
             {isLoadingMore && (
               <>
-                <Spinner className="text-secondary size-5" strokeWidth={4} />
-                <p className="text-secondary text-sm">불러오는 중...</p>
+                <Spinner className="text-primary size-5" strokeWidth={4} />
+                <p className="text-primary text-sm">불러오는 중...</p>
               </>
             )}
           </div>

@@ -24,6 +24,7 @@ export {
   BOOK_COLORS,
 } from './constants/book';
 export { MOCK_BADGES } from './constants/badge';
+export { FEED_TAB_OPTIONS, DEFAULT_FEED_TAB, FEED_EMPTY_MESSAGES } from './constants/feed';
 export { API_URL } from './constants/api';
 export { LOGIN_REQUIRED_ROUTES, GUEST_ONLY_ROUTES, AUTH_NOTICE_ROUTES } from './constants/auth';
 export {
