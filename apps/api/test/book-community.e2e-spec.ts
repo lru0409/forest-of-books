@@ -212,7 +212,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
     });
   });
 
-  describe('community users', () => {
+  describe('community popular users', () => {
     it('공개 노트가 있는 유저를 팔로워 많은 순으로, 나는 빼고 isFollowing을 채움', async () => {
       const [viewer, popular, normal, noNote, privateOnly] = await Promise.all(
         ['viewer', 'popular', 'normal', 'no-note', 'private-only'].map(createUser),
@@ -234,7 +234,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
         ],
       });
 
-      const result = await communityService.getUsers(viewer!.id, 20);
+      const result = await communityService.getPopularUsers(viewer!.id, 20);
 
       const testUsers = result.filter((user) => user.nickname.startsWith(NICKNAME_PREFIX));
       expect(testUsers.map((user) => user.id)).toEqual([popular!.id, normal!.id]);
@@ -250,7 +250,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
       const book = await createBook('1');
       await createEntry(a.id, book.id);
 
-      const result = await communityService.getUsers(undefined, 20);
+      const result = await communityService.getPopularUsers(undefined, 20);
 
       const found = result.find((user) => user.id === a.id);
       expect(found).toMatchObject({ isFollowing: false, followerCount: 0 });

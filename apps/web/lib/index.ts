@@ -37,7 +37,15 @@ export type { ApiResponse } from './types/api';
 export type { Genre, Book } from './types/book';
 export type { Me, PublicUserProfile, LoginProvider } from './types/user';
 export type { FollowUser, FollowList } from './types/follow';
-export type { FeedTab, FeedItem, FeedItemUser, FeedItemBook, FeedPage } from './types/feed';
+export type {
+  FeedTab,
+  FeedItem,
+  FeedItemUser,
+  FeedItemBook,
+  FeedPage,
+  CommunityBook,
+  CommunityUser,
+} from './types/feed';
 export type { Badge } from './types/badge';
 export type {
   ReadingStatus,

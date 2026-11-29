@@ -8,7 +8,7 @@ import { CommunityService } from './community.service';
 
 const mockJwtAuthGuard = { canActivate: () => true };
 
-type MockCommunityService = { getPopularBooks: jest.Mock; getUsers: jest.Mock };
+type MockCommunityService = { getPopularBooks: jest.Mock; getPopularUsers: jest.Mock };
 
 const requestWithUser = (userId?: string): Request =>
   ({ user: userId ? { id: userId } : undefined }) as unknown as Request;
@@ -18,7 +18,7 @@ describe('CommunityController', () => {
   let mockCommunityService: MockCommunityService;
 
   beforeEach(async () => {
-    mockCommunityService = { getPopularBooks: jest.fn(), getUsers: jest.fn() };
+    mockCommunityService = { getPopularBooks: jest.fn(), getPopularUsers: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [CommunityController],
@@ -43,19 +43,19 @@ describe('CommunityController', () => {
     expect(mockCommunityService.getPopularBooks).toHaveBeenCalledWith(3);
   });
 
-  it('getUsers는 조회자 id와 limit을 서비스에 전달', async () => {
-    mockCommunityService.getUsers.mockResolvedValue([]);
+  it('getPopularUsers는 조회자 id와 limit을 서비스에 전달', async () => {
+    mockCommunityService.getPopularUsers.mockResolvedValue([]);
 
-    await controller.getUsers({ limit: 3 }, requestWithUser('user-1'));
+    await controller.getPopularUsers({ limit: 3 }, requestWithUser('user-1'));
 
-    expect(mockCommunityService.getUsers).toHaveBeenCalledWith('user-1', 3);
+    expect(mockCommunityService.getPopularUsers).toHaveBeenCalledWith('user-1', 3);
   });
 
-  it('getUsers는 비로그인이면 viewerId가 undefined', async () => {
-    mockCommunityService.getUsers.mockResolvedValue([]);
+  it('getPopularUsers는 비로그인이면 viewerId가 undefined', async () => {
+    mockCommunityService.getPopularUsers.mockResolvedValue([]);
 
-    await controller.getUsers({}, requestWithUser());
+    await controller.getPopularUsers({}, requestWithUser());
 
-    expect(mockCommunityService.getUsers).toHaveBeenCalledWith(undefined, undefined);
+    expect(mockCommunityService.getPopularUsers).toHaveBeenCalledWith(undefined, undefined);
   });
 });

@@ -1,4 +1,5 @@
 import type { Genre } from './book';
+import type { FollowUser } from './follow';
 
 export type FeedTab = 'recommended' | 'popular' | 'following' | 'latest';
 
@@ -35,4 +36,14 @@ export interface FeedItem {
 export interface FeedPage {
   items: FeedItem[];
   nextCursor: string | null;
+}
+
+export interface CommunityBook {
+  book: FeedItemBook;
+  noteCount: number;
+  likeCount: number;
+}
+
+export interface CommunityUser extends FollowUser {
+  followerCount: number; // 이 유저를 팔로우하는 사람 수
 }

@@ -53,7 +53,7 @@ export class CommunityService {
   }
 
   // 공개 노트가 있는 유저를 팔로워 많은 순으로. 나는 제외한다
-  async getUsers(
+  async getPopularUsers(
     viewerId: string | undefined,
     limit = DEFAULT_LIMIT,
   ): Promise<CommunityUserResponseDto[]> {

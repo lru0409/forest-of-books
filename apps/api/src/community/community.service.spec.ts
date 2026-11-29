@@ -105,7 +105,7 @@ describe('CommunityService', () => {
     });
   });
 
-  describe('getUsers', () => {
+  describe('getPopularUsers', () => {
     const makeUser = (id: string, followers: number) => ({
       id,
       nickname: `nick-${id}`,
@@ -130,7 +130,7 @@ describe('CommunityService', () => {
     it('비로그인이면 공개 노트가 있는 유저를 팔로워 순으로 조회하고 팔로우 조회는 하지 않음', async () => {
       mockPrisma.user.findMany.mockResolvedValue([makeUser('u-1', 4)]);
 
-      const result = await service.getUsers(undefined);
+      const result = await service.getPopularUsers(undefined);
 
       expect(mockPrisma.user.findMany).toHaveBeenCalledWith(
         userQuery({ libraryEntries: { some: { isPublic: true } } }),
@@ -152,7 +152,7 @@ describe('CommunityService', () => {
       mockPrisma.user.findMany.mockResolvedValue([makeUser('u-1', 4), makeUser('u-2', 1)]);
       mockPrisma.follow.findMany.mockResolvedValue([{ followingId: 'u-2' }]);
 
-      const result = await service.getUsers('viewer-1');
+      const result = await service.getPopularUsers('viewer-1');
 
       expect(mockPrisma.user.findMany).toHaveBeenCalledWith(
         userQuery({

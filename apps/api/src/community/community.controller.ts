@@ -17,14 +17,14 @@ export class CommunityController {
     return this.communityService.getPopularBooks(query.limit);
   }
 
-  @Get('users')
+  @Get('popular-users')
   @OptionalAuth()
   @UseGuards(JwtAuthGuard)
-  getUsers(
+  getPopularUsers(
     @Query() query: CommunityListQueryDto,
     @Req() req: Request,
   ): Promise<CommunityUserResponseDto[]> {
     const viewerId = (req.user as User | undefined)?.id;
-    return this.communityService.getUsers(viewerId, query.limit);
+    return this.communityService.getPopularUsers(viewerId, query.limit);
   }
 }
