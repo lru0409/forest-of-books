@@ -27,6 +27,10 @@
   - `Like`는 유저 삭제 때 cascade로 지워지지만 `LibraryEntry.likeCount`는 그대로라서 실제보다 크게 남음 (인기 정렬, 표시 개수에 영향)
   - 삭제 트랜잭션 안에서 그 유저의 좋아요를 노트별로 집계(`groupBy`)해서 `likeCount`를 감소시키기
   - 어긋남을 바로잡는 안전망으로 `likeCount = Like 개수` 재계산 스케줄러(`@nestjs/schedule`)도 검토
+- [ ] 인기 책의 좋아요 수가 책 자체가 받은 좋아요로 오해될 수 있음
+  - 지금 숫자는 최근 30일 동안 쓰인 공개 노트들의 좋아요 합 (`apps/api/src/community/community.service.ts`의 `getPopularBooks`)
+  - 임시로 패널에 '최근 30일 공개 노트 기준' 안내와 스크린리더 라벨('공개 노트', '노트 좋아요')을 달아둠
+  - 책 자체에 좋아요를 누르는 기능을 추가하고, 인기 책 목록에는 그 수를 보여주는 방식 검토 (순위 기준을 바꿀지도 함께 결정)
 
 ## 프로필
 
@@ -47,6 +51,8 @@
 - [ ] 폼 제출 에러 메시지 (`profile/edit`, `settings/password`, `settings/delete-account`)
 - [ ] 알림/확인 모달 호출 중복 (`settings/delete-account`, `notes/add`, `notes` 패널 툴바, `signup`)
 - [ ] 로딩 스피너 표시 (`notes`, `profile`, `notes/add` 검색, 팔로우 목록 모달)
+- [ ] 스켈레톤 로딩 도입: 목록·카드가 불러오는 동안 실제 모양의 자리표시를 보여주기 (피드, 커뮤니티 패널, 순위, 노트, 프로필 등 전반)
+  - shadcn `skeleton` 컴포넌트 활용 (`apps/web/components/ui/skeleton.tsx`)
 - [ ] 프로필 아바타 원형 이미지 (`profile/[userId]` ProfileCard, `ProfileImageOverlay`, `ProfileFieldsSection`)
 - [ ] 회원가입 스텝 하단 이전/다음 버튼 (`signup` 이메일·프로필 스텝)
 - [ ] `notes/add` 책 검색(`SearchTab/useBookSearch.ts`)을 `useCursorList`로 교체해 무한 스크롤 로직 중복 제거

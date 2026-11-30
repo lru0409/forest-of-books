@@ -13,6 +13,7 @@ export { useMediaQuery } from './hooks/useMediaQuery';
 export { useLocalStorage } from './hooks/useLocalStorage';
 export { useFollowToggle } from './hooks/useFollowToggle';
 export { useCursorList } from './hooks/useCursorList';
+export { usePopularBooks, usePopularUsers } from './hooks/usePopularLists';
 export { isValidEmail, isValidPassword, isValidNickname } from './validators';
 export {
   GENRE_LABELS,
