@@ -6,7 +6,9 @@ import { NAV_ITEMS } from './constants';
 
 export function isNavItemActive(pathname: string, href: string, userId?: string) {
   if (href === '/')
-    return ['/', '/books/*', '/posts/*'].some((pattern) => matchRoute(pathname, pattern));
+    return ['/', '/books/*', '/posts/*', '/rankings/*'].some((pattern) =>
+      matchRoute(pathname, pattern),
+    );
   if (href === '/profile') {
     return (
       pathname === '/profile' ||

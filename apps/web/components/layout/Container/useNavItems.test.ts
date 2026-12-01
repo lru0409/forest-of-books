@@ -4,9 +4,12 @@ import { isNavItemActive } from './useNavItems';
 
 describe('isNavItemActive', () => {
   describe('community (/)', () => {
-    it.each(['/', '/books/book-1', '/posts/entry-1'])('is active on %s', (pathname) => {
-      expect(isNavItemActive(pathname, '/')).toBe(true);
-    });
+    it.each(['/', '/books/book-1', '/posts/entry-1', '/rankings/books', '/rankings/users'])(
+      'is active on %s',
+      (pathname) => {
+        expect(isNavItemActive(pathname, '/')).toBe(true);
+      },
+    );
 
     it.each(['/notes', '/profile', '/books', '/books/', '/posts'])(
       'is not active on %s',
