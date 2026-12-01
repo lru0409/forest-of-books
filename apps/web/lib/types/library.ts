@@ -14,6 +14,7 @@ export interface LibraryEntryListItem {
 }
 
 export interface LibraryEntryDetailItem {
+  id: string;
   publisher: string | null;
   rating: number | null;
   comment: string | null;

@@ -5,12 +5,12 @@ import { BookOpen, Eye, PenLine } from 'lucide-react';
 
 import { type FeedItem, formatCount } from '@/lib';
 import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
+import { usePostBookmarkToggle } from '@/lib/hooks/usePostBookmarkToggle';
+import { usePostLikeToggle } from '@/lib/hooks/usePostLikeToggle';
 import { useAuthStore } from '@/store/authStore';
 
 import { BookmarkButton } from '../BookmarkButton';
 import { LikeButton } from '../LikeButton';
-import { usePostBookmarkToggle } from './usePostBookmarkToggle';
-import { usePostLikeToggle } from './usePostLikeToggle';
 
 interface NoteCardActionsProps {
   item: FeedItem;

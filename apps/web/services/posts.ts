@@ -1,4 +1,10 @@
-import { type ApiResponse, apiRequest } from '@/lib';
+import { type ApiResponse, type PostDetail, apiRequest } from '@/lib';
+
+function getPost(entryId: string, token?: string | null): Promise<ApiResponse<PostDetail>> {
+  return apiRequest(`/posts/${entryId}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
+}
 
 function like(entryId: string, token: string): Promise<ApiResponse> {
   return apiRequest(`/posts/${entryId}/like`, {
@@ -28,4 +34,11 @@ function unbookmark(entryId: string, token: string): Promise<ApiResponse> {
   });
 }
 
-export default { like, unlike, bookmark, unbookmark };
+function recordView(entryId: string, token?: string | null): Promise<ApiResponse> {
+  return apiRequest(`/posts/${entryId}/view`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
+}
+
+export default { getPost, like, unlike, bookmark, unbookmark, recordView };

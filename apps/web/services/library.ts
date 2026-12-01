@@ -43,6 +43,18 @@ function createEntry(
   });
 }
 
+function createEntryByBookId(
+  bookId: string,
+  color: string,
+  token: string,
+): Promise<ApiResponse<LibraryEntryDetailItem>> {
+  return apiRequest('/library', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: { bookId, note: { color } },
+  });
+}
+
 function updateEntry(
   entryId: string,
   patch: LibraryEntryNotePatch,
@@ -67,6 +79,7 @@ export default {
   getMyLibrary,
   getLibraryEntry,
   createEntry,
+  createEntryByBookId,
   updateEntry,
   deleteEntry,
 };

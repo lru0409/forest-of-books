@@ -1,4 +1,11 @@
-import { type ApiResponse, type Book, apiRequest } from '@/lib';
+import {
+  type ApiResponse,
+  type Book,
+  type BookDetail,
+  type FeedPage,
+  apiRequest,
+  buildQueryString,
+} from '@/lib';
 
 interface SearchBooksData {
   total: number;
@@ -14,6 +21,29 @@ function searchBooks(query: string, page = 1, limit = 10): Promise<ApiResponse<S
   return apiRequest<SearchBooksData>(`/books/search?${params.toString()}`);
 }
 
+function getBookDetail(bookId: string, token?: string | null): Promise<ApiResponse<BookDetail>> {
+  return apiRequest(`/books/${bookId}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
+}
+
+interface BookNotesOptions {
+  cursor?: string;
+  limit?: number;
+}
+
+function getBookNotes(
+  bookId: string,
+  { cursor, limit }: BookNotesOptions = {},
+  token?: string | null,
+): Promise<ApiResponse<FeedPage>> {
+  return apiRequest(`/books/${bookId}/notes?${buildQueryString({ cursor, limit })}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
+}
+
 export default {
   searchBooks,
+  getBookDetail,
+  getBookNotes,
 };

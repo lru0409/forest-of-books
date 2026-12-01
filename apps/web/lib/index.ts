@@ -44,8 +44,12 @@ export type {
   FeedItemUser,
   FeedItemBook,
   FeedPage,
+  PostDetail,
+  BookDetail,
   CommunityBook,
   CommunityUser,
+  BookmarkItem,
+  BookmarkPage,
 } from './types/feed';
 export type { Badge } from './types/badge';
 export type {
