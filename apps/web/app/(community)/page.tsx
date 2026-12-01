@@ -4,20 +4,17 @@ import { Suspense } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { AuthRequiredNotice, SegmentedToggle, Spinner } from '@/components/common';
-import { Container } from '@/components/layout';
-import { DEFAULT_FEED_TAB, FEED_TAB_OPTIONS, type FeedTab } from '@/lib';
+import { DEFAULT_FEED_TAB, FEED_TAB_OPTIONS, type FeedTab, useMediaQuery } from '@/lib';
 import { useAuthStore } from '@/store/authStore';
-import { FeedList } from './_components';
+import { CommunityPanel, FeedList } from './_components';
 
 export default function CommunityPage() {
   return (
     <Suspense
       fallback={
-        <Container>
-          <div className="flex min-h-full items-center justify-center">
-            <Spinner className="text-primary size-10" />
-          </div>
-        </Container>
+        <div className="flex flex-1 items-center justify-center">
+          <Spinner className="text-primary size-10" />
+        </div>
       }
     >
       <CommunityContent />
@@ -29,6 +26,7 @@ function CommunityContent() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const isWide = useMediaQuery('xl');
   const tab = (() => {
     const tabParam = searchParams.get('tab');
     return FEED_TAB_OPTIONS.find((option) => option.value === tabParam)?.value ?? DEFAULT_FEED_TAB;
@@ -43,9 +41,8 @@ function CommunityContent() {
   };
 
   return (
-    <Container>
-      <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col gap-5">
-        <h1 className="text-2xl font-semibold">커뮤니티</h1>
+    <div className="flex flex-1 gap-8">
+      <div className="flex min-w-0 flex-1 flex-col gap-5">
         <SegmentedToggle
           value={tab}
           onChange={handleTabChange}
@@ -55,7 +52,8 @@ function CommunityContent() {
         />
         <Feed tab={tab} />
       </div>
-    </Container>
+      {isWide && <CommunityPanel />}
+    </div>
   );
 }
 
