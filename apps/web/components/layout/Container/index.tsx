@@ -17,7 +17,7 @@ export function Container({ children, aside, className, showBottomNav = true }: 
       <Sidebar />
       <main
         className={cn(
-          'min-h-0 min-w-0 flex-1 overflow-y-auto px-6 pt-6 pb-20 md:px-10 md:pt-8 md:pb-10',
+          'relative min-h-0 min-w-0 flex-1 overflow-y-auto px-6 pt-6 pb-20 [scrollbar-gutter:stable] md:px-10 md:pt-8 md:pb-10',
           !showBottomNav && 'pb-10',
           className,
         )}
