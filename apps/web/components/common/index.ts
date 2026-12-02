@@ -9,6 +9,7 @@ export { FollowButton } from './FollowButton';
 export { GenreBadge } from './GenreBadge';
 export { GenreSelector } from './GenreSelector';
 export { MultiSelectFilter } from './MultiSelectFilter';
+export { NoteActions } from './NoteActions';
 export { NoteCard } from './NoteCard';
 export { ProfileFieldsSection } from './ProfileFieldsSection';
 export { ProfileImageOverlay } from './ProfileImageOverlay';

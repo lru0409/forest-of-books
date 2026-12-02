@@ -1,12 +1,22 @@
+'use client';
+
 import Link from 'next/link';
 
-import { type FeedItem, type FeedItemBook, GENRE_LABELS } from '@/lib';
+import {
+  type FeedItem,
+  type FeedItemBook,
+  type FeedItemUser,
+  GENRE_LABELS,
+  formatRelativeTime,
+} from '@/lib';
 import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/store/authStore';
 
-import { BookCover } from '../BookCover';
-import { RatingStars } from '../RatingStars';
-import { NoteCardActions } from './NoteCardActions';
-import { NoteCardHeader } from './NoteCardHeader';
+import { Avatar } from './Avatar';
+import { BookCover } from './BookCover';
+import { FollowButton } from './FollowButton';
+import { NoteActions } from './NoteActions';
+import { RatingStars } from './RatingStars';
 
 interface NoteCardProps {
   item: FeedItem;
@@ -47,7 +57,7 @@ export function NoteCard({ item, className }: NoteCardProps) {
       )}
 
       <NoteCardBook book={book} rating={rating} />
-      <NoteCardActions item={item} />
+      <NoteActions item={item} />
     </article>
   );
 }
@@ -69,5 +79,50 @@ function NoteCardBook({ book, rating }: { book: FeedItemBook; rating: number | n
         {rating !== null && <RatingStars value={rating} size="compact" />}
       </div>
     </Link>
+  );
+}
+
+interface NoteCardHeaderProps {
+  user: FeedItemUser;
+  createdAt: string;
+}
+
+// 작성자와 작성 시각, 팔로우 버튼
+function NoteCardHeader({ user, createdAt }: NoteCardHeaderProps) {
+  const isOwn = useAuthStore((state) => state.user?.id) === user.id;
+
+  return (
+    <header className="flex items-center gap-3">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+        <Link
+          href={`/profile/${user.id}`}
+          className="group/author focus-visible:ring-ring/50 relative z-10 flex min-w-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-3"
+        >
+          <Avatar
+            profileImageUrl={user.profileImage}
+            nickname={user.nickname}
+            className="border-primary/10 size-8 border shadow-none"
+          />
+          <span className="truncate text-sm font-semibold group-hover/author:underline">
+            {user.nickname}
+          </span>
+        </Link>
+        <time
+          dateTime={createdAt}
+          suppressHydrationWarning
+          className="text-secondary shrink-0 text-xs"
+        >
+          {formatRelativeTime(createdAt)}
+        </time>
+      </div>
+      {!isOwn && (
+        <FollowButton
+          userId={user.id}
+          nickname={user.nickname}
+          initialIsFollowing={user.isFollowing}
+          className="relative z-10"
+        />
+      )}
+    </header>
   );
 }
