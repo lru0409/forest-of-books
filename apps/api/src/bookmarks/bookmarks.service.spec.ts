@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { LATEST_SORT } from 'src/common/pagination/cursor';
@@ -6,7 +7,10 @@ import { PrismaService } from 'src/prisma/prisma.service';
 
 import { BookmarksService } from './bookmarks.service';
 
-type MockPrismaService = { bookmark: { findMany: jest.Mock } };
+type MockPrismaService = {
+  libraryEntry: { findUnique: jest.Mock };
+  bookmark: { findMany: jest.Mock; createMany: jest.Mock; deleteMany: jest.Mock };
+};
 type MockFeedItemsService = { toFeedItems: jest.Mock };
 
 const makeRow = (
@@ -30,7 +34,14 @@ describe('BookmarksService', () => {
   let mockFeedItems: MockFeedItemsService;
 
   beforeEach(async () => {
-    mockPrisma = { bookmark: { findMany: jest.fn().mockResolvedValue([]) } };
+    mockPrisma = {
+      libraryEntry: { findUnique: jest.fn() },
+      bookmark: {
+        findMany: jest.fn().mockResolvedValue([]),
+        createMany: jest.fn(),
+        deleteMany: jest.fn(),
+      },
+    };
     mockFeedItems = {
       toFeedItems: jest
         .fn()
@@ -143,5 +154,36 @@ describe('BookmarksService', () => {
 
     expect(result.items.map((item) => item.bookmarkId)).toEqual(['b-3', 'b-2']);
     expect(result.nextCursor).toBe(LATEST_SORT.encode({ createdAt: t(2), id: 'b-2' }));
+  });
+
+  describe('add', () => {
+    it('공개 노트면 중복 없이 저장', async () => {
+      mockPrisma.libraryEntry.findUnique.mockResolvedValue({ isPublic: true });
+
+      await service.add('entry-1', 'user-1');
+
+      expect(mockPrisma.bookmark.createMany).toHaveBeenCalledWith({
+        data: [{ userId: 'user-1', entryId: 'entry-1' }],
+        skipDuplicates: true,
+      });
+    });
+
+    it('비공개 노트는 NotFoundException', async () => {
+      mockPrisma.libraryEntry.findUnique.mockResolvedValue({ isPublic: false });
+
+      await expect(service.add('entry-1', 'user-1')).rejects.toBeInstanceOf(NotFoundException);
+      expect(mockPrisma.bookmark.createMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('remove', () => {
+    it('공개 여부 확인 없이 저장을 지움', async () => {
+      await service.remove('entry-1', 'user-1');
+
+      expect(mockPrisma.libraryEntry.findUnique).not.toHaveBeenCalled();
+      expect(mockPrisma.bookmark.deleteMany).toHaveBeenCalledWith({
+        where: { userId: 'user-1', entryId: 'entry-1' },
+      });
+    });
   });
 });

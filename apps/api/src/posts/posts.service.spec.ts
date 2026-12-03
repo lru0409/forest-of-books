@@ -14,7 +14,6 @@ type MockTx = {
 
 type MockPrismaService = {
   libraryEntry: { findUnique: jest.Mock };
-  bookmark: { createMany: jest.Mock; deleteMany: jest.Mock };
   $transaction: jest.Mock;
 };
 type MockFeedItemsService = { toFeedItems: jest.Mock };
@@ -36,7 +35,6 @@ describe('PostsService', () => {
     };
     mockPrisma = {
       libraryEntry: { findUnique: jest.fn() },
-      bookmark: { createMany: jest.fn(), deleteMany: jest.fn() },
       $transaction: jest
         .fn()
         .mockImplementation((callback: (tx: MockTx) => Promise<unknown>) => callback(mockTx)),
@@ -163,37 +161,6 @@ describe('PostsService', () => {
       await service.unlike('entry-1', 'user-1');
 
       expect(mockTx.libraryEntry.update).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('bookmark', () => {
-    it('공개 노트면 중복 없이 저장', async () => {
-      mockPrisma.libraryEntry.findUnique.mockResolvedValue({ isPublic: true });
-
-      await service.bookmark('entry-1', 'user-1');
-
-      expect(mockPrisma.bookmark.createMany).toHaveBeenCalledWith({
-        data: [{ userId: 'user-1', entryId: 'entry-1' }],
-        skipDuplicates: true,
-      });
-    });
-
-    it('비공개 노트는 NotFoundException', async () => {
-      mockPrisma.libraryEntry.findUnique.mockResolvedValue({ isPublic: false });
-
-      await expect(service.bookmark('entry-1', 'user-1')).rejects.toBeInstanceOf(NotFoundException);
-      expect(mockPrisma.bookmark.createMany).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('unbookmark', () => {
-    it('공개 여부 확인 없이 저장을 지움', async () => {
-      await service.unbookmark('entry-1', 'user-1');
-
-      expect(mockPrisma.libraryEntry.findUnique).not.toHaveBeenCalled();
-      expect(mockPrisma.bookmark.deleteMany).toHaveBeenCalledWith({
-        where: { userId: 'user-1', entryId: 'entry-1' },
-      });
     });
   });
 

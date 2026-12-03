@@ -13,8 +13,6 @@ type MockPostsService = {
   findOne: jest.Mock;
   like: jest.Mock;
   unlike: jest.Mock;
-  bookmark: jest.Mock;
-  unbookmark: jest.Mock;
   recordView: jest.Mock;
 };
 
@@ -30,8 +28,6 @@ describe('PostsController', () => {
       findOne: jest.fn(),
       like: jest.fn(),
       unlike: jest.fn(),
-      bookmark: jest.fn(),
-      unbookmark: jest.fn(),
       recordView: jest.fn(),
     };
 
@@ -72,8 +68,6 @@ describe('PostsController', () => {
   it.each([
     ['like', 'like'],
     ['unlike', 'unlike'],
-    ['bookmark', 'bookmark'],
-    ['unbookmark', 'unbookmark'],
   ] as const)('%s는 entryId와 요청 유저 id를 서비스에 전달', async (method, serviceMethod) => {
     mockPostsService[serviceMethod].mockResolvedValue(undefined);
 

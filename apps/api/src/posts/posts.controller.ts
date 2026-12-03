@@ -48,20 +48,6 @@ export class PostsController {
     return this.postsService.unlike(entryId, (req.user as User).id);
   }
 
-  @Put(':entryId/bookmark')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @UseGuards(JwtAuthGuard)
-  bookmark(@Param('entryId') entryId: string, @Req() req: Request): Promise<void> {
-    return this.postsService.bookmark(entryId, (req.user as User).id);
-  }
-
-  @Delete(':entryId/bookmark')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @UseGuards(JwtAuthGuard)
-  unbookmark(@Param('entryId') entryId: string, @Req() req: Request): Promise<void> {
-    return this.postsService.unbookmark(entryId, (req.user as User).id);
-  }
-
   @Post(':entryId/view')
   @HttpCode(HttpStatus.NO_CONTENT)
   @OptionalAuth()

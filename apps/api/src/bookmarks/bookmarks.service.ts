@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { LATEST_SORT } from 'src/common/pagination/cursor';
 import { FeedItemsService, feedEntryInclude } from 'src/feed/feed-items.service';
@@ -55,5 +55,22 @@ export class BookmarksService {
       nextCursor:
         hasMore && last ? LATEST_SORT.encode({ createdAt: last.createdAt, id: last.id }) : null,
     };
+  }
+
+  async add(entryId: string, userId: string): Promise<void> {
+    const entry = await this.prisma.libraryEntry.findUnique({
+      where: { id: entryId },
+      select: { isPublic: true },
+    });
+    if (!entry?.isPublic) throw new NotFoundException('노트를 찾을 수 없습니다.');
+
+    await this.prisma.bookmark.createMany({
+      data: [{ userId, entryId }],
+      skipDuplicates: true,
+    });
+  }
+
+  async remove(entryId: string, userId: string): Promise<void> {
+    await this.prisma.bookmark.deleteMany({ where: { userId, entryId } });
   }
 }

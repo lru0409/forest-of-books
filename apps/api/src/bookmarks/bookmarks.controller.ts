@@ -1,4 +1,15 @@
-import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Put,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import type { Request } from 'express';
 
 import { User } from '@repo/db';
@@ -8,8 +19,27 @@ import { CursorPaginationQueryDto } from 'src/common/pagination/cursor-paginatio
 import { BookmarkListResponseDto } from './dto';
 import { BookmarksService } from './bookmarks.service';
 
-@Controller('users/me/bookmarks')
-export class BookmarksController {
+@Controller('posts/:entryId/bookmark')
+export class BookmarkController {
+  constructor(private readonly bookmarksService: BookmarksService) {}
+
+  @Put()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(JwtAuthGuard)
+  add(@Param('entryId') entryId: string, @Req() req: Request): Promise<void> {
+    return this.bookmarksService.add(entryId, (req.user as User).id);
+  }
+
+  @Delete()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(JwtAuthGuard)
+  remove(@Param('entryId') entryId: string, @Req() req: Request): Promise<void> {
+    return this.bookmarksService.remove(entryId, (req.user as User).id);
+  }
+}
+
+@Controller('bookmarks')
+export class BookmarkListController {
   constructor(private readonly bookmarksService: BookmarksService) {}
 
   @Get()

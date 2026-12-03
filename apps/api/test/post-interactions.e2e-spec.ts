@@ -220,13 +220,13 @@ describeWithDb('post interactions (real db)', () => {
       const { reader, entry } = await setup();
 
       await Promise.all([
-        postsService.bookmark(entry.id, reader.id),
-        postsService.bookmark(entry.id, reader.id),
+        bookmarksService.add(entry.id, reader.id),
+        bookmarksService.add(entry.id, reader.id),
       ]);
       expect(await prisma.bookmark.count({ where: { entryId: entry.id } })).toBe(1);
 
-      await postsService.unbookmark(entry.id, reader.id);
-      await postsService.unbookmark(entry.id, reader.id);
+      await bookmarksService.remove(entry.id, reader.id);
+      await bookmarksService.remove(entry.id, reader.id);
       expect(await prisma.bookmark.count({ where: { entryId: entry.id } })).toBe(0);
     });
 
@@ -234,7 +234,7 @@ describeWithDb('post interactions (real db)', () => {
       const { reader, entry } = await setup();
       await prisma.libraryEntry.update({ where: { id: entry.id }, data: { isPublic: false } });
 
-      await expect(postsService.bookmark(entry.id, reader.id)).rejects.toBeInstanceOf(
+      await expect(bookmarksService.add(entry.id, reader.id)).rejects.toBeInstanceOf(
         NotFoundException,
       );
     });
@@ -280,7 +280,7 @@ describeWithDb('post interactions (real db)', () => {
       const [e1, e2] = entries;
 
       const first = await bookmarksService.findMine(reader.id, undefined, 2);
-      await postsService.unbookmark(e2!.id, reader.id);
+      await bookmarksService.remove(e2!.id, reader.id);
 
       const second = await bookmarksService.findMine(reader.id, first.nextCursor!, 2);
       expect(second.items.map((item) => item.entryId)).toEqual([e1!.id]);
@@ -319,7 +319,7 @@ describeWithDb('post interactions (real db)', () => {
       const reader = await createUser('reader');
       const book = await createBook('mine');
       const mine = await createEntry(reader.id, book.id);
-      await postsService.bookmark(mine.id, reader.id);
+      await bookmarksService.add(mine.id, reader.id);
       await prisma.libraryEntry.update({ where: { id: mine.id }, data: { isPublic: false } });
 
       const result = await bookmarksService.findMine(reader.id, undefined, 10);

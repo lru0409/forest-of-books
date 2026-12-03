@@ -59,19 +59,6 @@ export class PostsService {
     });
   }
 
-  async bookmark(entryId: string, userId: string): Promise<void> {
-    await this.ensurePublic(entryId);
-
-    await this.prisma.bookmark.createMany({
-      data: [{ userId, entryId }],
-      skipDuplicates: true,
-    });
-  }
-
-  async unbookmark(entryId: string, userId: string): Promise<void> {
-    await this.prisma.bookmark.deleteMany({ where: { userId, entryId } });
-  }
-
   async recordView(entryId: string, viewerId: string | undefined, ip: string): Promise<void> {
     const entry = await this.prisma.libraryEntry.findUnique({
       where: { id: entryId },

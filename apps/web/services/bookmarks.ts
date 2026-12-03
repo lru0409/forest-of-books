@@ -9,7 +9,7 @@ function getMyBookmarks(
   { cursor, limit }: BookmarkListOptions = {},
   token: string,
 ): Promise<ApiResponse<BookmarkPage>> {
-  return apiRequest(`/users/me/bookmarks?${buildQueryString({ cursor, limit })}`, {
+  return apiRequest(`/bookmarks?${buildQueryString({ cursor, limit })}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
 }
