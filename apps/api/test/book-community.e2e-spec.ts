@@ -117,7 +117,8 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
         averageRating: 4.5,
         readingCount: 1,
         completedCount: 2,
-        myLibraryEntryId: null,
+        myNoteId: null,
+        myPublicNote: null,
       });
     });
 
@@ -131,14 +132,23 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
       expect(detail).toMatchObject({ publicNoteCount: 0, averageRating: null });
     });
 
-    it('로그인하면 내 서재 항목 id를 돌려줌', async () => {
-      const a = await createUser('a');
-      const b = await createUser('b');
+    it('로그인하면 내 노트 id를 돌려주고, 공개일 때만 카드도 돌려줌', async () => {
+      const [a, b, c] = await Promise.all(['a', 'b', 'c'].map(createUser));
       const book = await createBook('1');
-      const mine = await createEntry(a.id, book.id, { isPublic: false });
+      const privateMine = await createEntry(a!.id, book.id, { isPublic: false });
+      const publicMine = await createEntry(b!.id, book.id);
 
-      expect((await booksService.findOne(book.id, a.id)).myLibraryEntryId).toBe(mine.id);
-      expect((await booksService.findOne(book.id, b.id)).myLibraryEntryId).toBeNull();
+      const privateDetail = await booksService.findOne(book.id, a!.id);
+      expect(privateDetail.myNoteId).toBe(privateMine.id);
+      expect(privateDetail.myPublicNote).toBeNull();
+
+      const publicDetail = await booksService.findOne(book.id, b!.id);
+      expect(publicDetail.myNoteId).toBe(publicMine.id);
+      expect(publicDetail.myPublicNote?.entryId).toBe(publicMine.id);
+
+      const otherDetail = await booksService.findOne(book.id, c!.id);
+      expect(otherDetail.myNoteId).toBeNull();
+      expect(otherDetail.myPublicNote).toBeNull();
     });
 
     it('없는 책은 NotFoundException', async () => {
@@ -173,6 +183,13 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
       const second = await booksService.findNotes(book.id, undefined, first.nextCursor!, 2);
       expect(second.items.map((item) => item.entryId)).toEqual([oldest.id]);
       expect(second.nextCursor).toBeNull();
+    });
+
+    it('로그인하면 내 공개 노트는 목록에서 빠짐', async () => {
+      const { book, oldest, middle, newest } = await setup();
+
+      const result = await booksService.findNotes(book.id, oldest.userId, undefined, 10);
+      expect(result.items.map((item) => item.entryId)).toEqual([newest.id, middle.id]);
     });
 
     it('cursor가 가리키는 노트가 삭제돼도 다음 페이지에 남은 노트를 반환', async () => {

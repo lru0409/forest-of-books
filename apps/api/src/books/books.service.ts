@@ -8,8 +8,8 @@ import {
 import { ConfigService } from '@nestjs/config';
 
 import { LATEST_SORT } from 'src/common/pagination/cursor';
-import { FeedResponseDto } from 'src/feed/dto';
-import { FeedItemsService, feedEntryInclude } from 'src/feed/feed-items.service';
+import { NotePageResponseDto } from 'src/feed/dto';
+import { FeedItemsService, noteEntryInclude } from 'src/feed/feed-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { ALADIN_SEARCH_URL } from './lib/constants';
@@ -91,11 +91,21 @@ export class BooksService {
         viewerId
           ? this.prisma.libraryEntry.findUnique({
               where: { userId_bookId: { userId: viewerId, bookId } },
-              select: { id: true },
+              select: { id: true, isPublic: true },
             })
           : null,
       ],
     );
+
+    const myPublicEntry = myEntry?.isPublic
+      ? await this.prisma.libraryEntry.findUnique({
+          where: { id: myEntry.id },
+          include: noteEntryInclude,
+        })
+      : null;
+    const [myPublicNote] = myPublicEntry
+      ? await this.feedItemsService.toNoteItems([myPublicEntry], viewerId)
+      : [];
 
     const average = ratingStats._avg.rating;
     return {
@@ -109,7 +119,8 @@ export class BooksService {
       averageRating: average === null ? null : Math.round(average * 10) / 10,
       readingCount,
       completedCount,
-      myLibraryEntryId: myEntry?.id ?? null,
+      myNoteId: myEntry?.id ?? null,
+      myPublicNote: myPublicNote ?? null,
     };
   }
 
@@ -118,15 +129,20 @@ export class BooksService {
     viewerId: string | undefined,
     cursor?: string,
     limit = DEFAULT_NOTES_LIMIT,
-  ): Promise<FeedResponseDto> {
+  ): Promise<NotePageResponseDto> {
     const book = await this.prisma.book.findUnique({ where: { id: bookId }, select: { id: true } });
     if (!book) throw new NotFoundException('책을 찾을 수 없습니다.');
 
     const rows = await this.prisma.libraryEntry.findMany({
-      where: { bookId, isPublic: true, ...LATEST_SORT.where(cursor) },
+      where: {
+        bookId,
+        isPublic: true,
+        ...(viewerId && { userId: { not: viewerId } }), // 내 노트는 목록에서는 뺀다
+        ...LATEST_SORT.where(cursor),
+      },
       orderBy: LATEST_SORT.orderBy,
       take: limit + 1,
-      include: feedEntryInclude,
+      include: noteEntryInclude,
     });
 
     const hasMore = rows.length > limit;
@@ -134,7 +150,7 @@ export class BooksService {
     const last = page[page.length - 1];
 
     return {
-      items: await this.feedItemsService.toFeedItems(page, viewerId),
+      items: await this.feedItemsService.toNoteItems(page, viewerId),
       nextCursor:
         hasMore && last ? LATEST_SORT.encode({ createdAt: last.createdAt, id: last.id }) : null,
     };

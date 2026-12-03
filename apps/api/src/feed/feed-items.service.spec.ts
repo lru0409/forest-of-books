@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 
 import { PrismaService } from 'src/prisma/prisma.service';
 
-import { FeedEntry, FeedItemsService } from './feed-items.service';
+import { FeedEntry, FeedItemsService, NoteEntry } from './feed-items.service';
 
 type MockPrismaService = {
   like: { findMany: jest.Mock };
@@ -142,6 +142,29 @@ describe('FeedItemsService', () => {
     expect(result.map((item) => item.isLiked)).toEqual([false, true]);
     expect(result.map((item) => item.isBookmarked)).toEqual([true, false]);
     expect(result.map((item) => item.myLibraryEntryId)).toEqual([null, 'my-entry']);
+  });
+
+  describe('toNoteItems', () => {
+    it('책 정보와 내 서재 링크 없이 변환하고, 내 서재 항목은 조회하지 않음', async () => {
+      const noteEntry: NoteEntry = makeEntry();
+      mockPrisma.like.findMany.mockResolvedValue([{ entryId: 'entry-1' }]);
+
+      const [item] = await service.toNoteItems([noteEntry], 'viewer-1');
+
+      expect(item).toEqual({
+        entryId: 'entry-1',
+        user: { id: 'author-1', nickname: 'author', profileImage: 'img.png', isFollowing: false },
+        rating: 4,
+        comment: '한줄평',
+        notePreview: '짧은 노트',
+        createdAt,
+        likeCount: 3,
+        viewCount: 10,
+        isLiked: true,
+        isBookmarked: false,
+      });
+      expect(mockPrisma.libraryEntry.findMany).not.toHaveBeenCalled();
+    });
   });
 
   describe('notePreview', () => {

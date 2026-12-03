@@ -7,7 +7,7 @@ import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { LATEST_SORT } from 'src/common/pagination/cursor';
-import { FeedItemsService, feedEntryInclude } from 'src/feed/feed-items.service';
+import { FeedItemsService, noteEntryInclude } from 'src/feed/feed-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { BooksService } from './books.service';
@@ -27,7 +27,7 @@ type MockPrismaService = {
   };
 };
 
-type MockFeedItemsService = { toFeedItems: jest.Mock };
+type MockFeedItemsService = { toNoteItems: jest.Mock };
 
 const createMockPrisma = (): MockPrismaService => ({
   book: { findUnique: jest.fn() },
@@ -59,7 +59,7 @@ describe('BooksService', () => {
   beforeEach(async () => {
     mockConfigService = createMockConfigService({ API_ALADIN_TTB_KEY: 'test-ttb-key' });
     mockPrisma = createMockPrisma();
-    mockFeedItems = { toFeedItems: jest.fn() };
+    mockFeedItems = { toNoteItems: jest.fn() };
     fetchSpy = jest.spyOn(global, 'fetch');
 
     const module: TestingModule = await Test.createTestingModule({
@@ -253,7 +253,8 @@ describe('BooksService', () => {
         averageRating: 4.3,
         readingCount: 3,
         completedCount: 5,
-        myLibraryEntryId: null,
+        myNoteId: null,
+        myPublicNote: null,
       });
       expect(mockPrisma.libraryEntry.count).toHaveBeenCalledWith({
         where: { bookId: 'book-1', isPublic: true },
@@ -279,26 +280,52 @@ describe('BooksService', () => {
       expect(result.averageRating).toBeNull();
     });
 
-    it('로그인하면 내 서재의 해당 책 항목 id를 반환', async () => {
+    it('내 노트가 공개면 카드 데이터를 더 조회해 id와 함께 반환', async () => {
       setupCounts(4);
-      mockPrisma.libraryEntry.findUnique.mockResolvedValue({ id: 'my-entry' });
+      const myEntry = { id: 'my-entry', isPublic: true };
+      const myPublicEntry = { id: 'my-entry', user: { id: 'user-1' } };
+      const myNoteItem = { entryId: 'my-entry' };
+      mockPrisma.libraryEntry.findUnique
+        .mockResolvedValueOnce(myEntry)
+        .mockResolvedValueOnce(myPublicEntry);
+      mockFeedItems.toNoteItems.mockResolvedValue([myNoteItem]);
 
       const result = await service.findOne('book-1', 'user-1');
 
-      expect(mockPrisma.libraryEntry.findUnique).toHaveBeenCalledWith({
+      expect(mockPrisma.libraryEntry.findUnique).toHaveBeenNthCalledWith(1, {
         where: { userId_bookId: { userId: 'user-1', bookId: 'book-1' } },
-        select: { id: true },
+        select: { id: true, isPublic: true },
       });
-      expect(result.myLibraryEntryId).toBe('my-entry');
+      expect(mockPrisma.libraryEntry.findUnique).toHaveBeenNthCalledWith(2, {
+        where: { id: 'my-entry' },
+        include: noteEntryInclude,
+      });
+      expect(mockFeedItems.toNoteItems).toHaveBeenCalledWith([myPublicEntry], 'user-1');
+      expect(result.myNoteId).toBe('my-entry');
+      expect(result.myPublicNote).toBe(myNoteItem);
     });
 
-    it('로그인했지만 내 서재에 없으면 myLibraryEntryId는 null', async () => {
+    it('내 노트가 비공개면 id만 반환하고 카드는 null', async () => {
+      setupCounts(4);
+      mockPrisma.libraryEntry.findUnique.mockResolvedValue({ id: 'my-entry', isPublic: false });
+
+      const result = await service.findOne('book-1', 'user-1');
+
+      expect(mockPrisma.libraryEntry.findUnique).toHaveBeenCalledTimes(1);
+      expect(mockFeedItems.toNoteItems).not.toHaveBeenCalled();
+      expect(result.myNoteId).toBe('my-entry');
+      expect(result.myPublicNote).toBeNull();
+    });
+
+    it('로그인했지만 내 서재에 없으면 myNoteId와 myPublicNote는 null', async () => {
       setupCounts(4);
       mockPrisma.libraryEntry.findUnique.mockResolvedValue(null);
 
       const result = await service.findOne('book-1', 'user-1');
 
-      expect(result.myLibraryEntryId).toBeNull();
+      expect(mockFeedItems.toNoteItems).not.toHaveBeenCalled();
+      expect(result.myNoteId).toBeNull();
+      expect(result.myPublicNote).toBeNull();
     });
   });
 
@@ -308,7 +335,7 @@ describe('BooksService', () => {
     beforeEach(() => {
       mockPrisma.book.findUnique.mockResolvedValue({ id: 'book-1' });
       mockPrisma.libraryEntry.findMany.mockResolvedValue([]);
-      mockFeedItems.toFeedItems.mockImplementation((rows: unknown[]) => Promise.resolve(rows));
+      mockFeedItems.toNoteItems.mockImplementation((rows: unknown[]) => Promise.resolve(rows));
     });
 
     it('책이 없으면 NotFoundException', async () => {
@@ -321,13 +348,24 @@ describe('BooksService', () => {
     });
 
     it('그 책의 공개 노트를 최신순으로 limit+1개 조회', async () => {
-      await service.findNotes('book-1', 'user-1', undefined, 10);
+      await service.findNotes('book-1', undefined, undefined, 10);
 
       expect(mockPrisma.libraryEntry.findMany).toHaveBeenCalledWith({
         where: { bookId: 'book-1', isPublic: true },
         orderBy: LATEST_SORT.orderBy,
         take: 11,
-        include: feedEntryInclude,
+        include: noteEntryInclude,
+      });
+    });
+
+    it('로그인하면 내 노트는 목록에서 제외', async () => {
+      await service.findNotes('book-1', 'user-1', undefined, 10);
+
+      expect(mockPrisma.libraryEntry.findMany).toHaveBeenCalledWith({
+        where: { bookId: 'book-1', isPublic: true, userId: { not: 'user-1' } },
+        orderBy: LATEST_SORT.orderBy,
+        take: 11,
+        include: noteEntryInclude,
       });
     });
 
@@ -344,7 +382,7 @@ describe('BooksService', () => {
         },
         orderBy: LATEST_SORT.orderBy,
         take: 11,
-        include: feedEntryInclude,
+        include: noteEntryInclude,
       });
     });
 
@@ -358,7 +396,7 @@ describe('BooksService', () => {
 
       const result = await service.findNotes('book-1', 'user-1', undefined, 2);
 
-      expect(mockFeedItems.toFeedItems).toHaveBeenCalledWith(rows.slice(0, 2), 'user-1');
+      expect(mockFeedItems.toNoteItems).toHaveBeenCalledWith(rows.slice(0, 2), 'user-1');
       expect(result).toEqual({
         items: rows.slice(0, 2),
         nextCursor: LATEST_SORT.encode({ createdAt: t(2), id: 'e-2' }),
