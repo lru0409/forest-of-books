@@ -149,15 +149,13 @@ describe('LibraryService', () => {
     it('항목이 없으면 NotFoundException', async () => {
       mockPrisma.libraryEntry.findUnique.mockResolvedValue(null);
 
-      await expect(service.findOne('missing')).rejects.toBeInstanceOf(NotFoundException);
+      await expect(service.findOne('missing', 'user-1')).rejects.toBeInstanceOf(NotFoundException);
     });
 
-    it('공개 항목이면 비로그인이어도 조회 가능', async () => {
+    it('공개 항목이어도 본인이 아니면 NotFoundException', async () => {
       mockPrisma.libraryEntry.findUnique.mockResolvedValue(entry);
 
-      const result = await service.findOne('entry-1');
-
-      expect(result.id).toBe('entry-1');
+      await expect(service.findOne('entry-1', 'user-2')).rejects.toBeInstanceOf(NotFoundException);
     });
 
     it('비공개 항목이고 본인이 아니면 NotFoundException', async () => {
@@ -184,7 +182,7 @@ describe('LibraryService', () => {
         note: '자유 기록',
       });
 
-      const result = await service.findOne('entry-1');
+      const result = await service.findOne('entry-1', 'user-1');
 
       expect(result).toEqual({
         id: 'entry-1',

@@ -115,20 +115,12 @@ describe('LibraryEntryController', () => {
   });
 
   describe('findOne', () => {
-    it('로그인 상태면 viewerId를 함께 전달', async () => {
+    it('현재 유저 id를 함께 전달', async () => {
       mockLibraryService.findOne.mockResolvedValue({});
 
       await controller.findOne('entry-1', requestWithUser('user-1'));
 
       expect(mockLibraryService.findOne).toHaveBeenCalledWith('entry-1', 'user-1');
-    });
-
-    it('비로그인이면 viewerId 없이 전달', async () => {
-      mockLibraryService.findOne.mockResolvedValue({});
-
-      await controller.findOne('entry-1', requestWithUser());
-
-      expect(mockLibraryService.findOne).toHaveBeenCalledWith('entry-1', undefined);
     });
   });
 

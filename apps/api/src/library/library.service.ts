@@ -32,14 +32,12 @@ export class LibraryService {
     return entries.map(toListItemDto);
   }
 
-  async findOne(entryId: string, viewerId?: string): Promise<LibraryEntryDetailResponseDto> {
+  async findOne(entryId: string, currentUserId: string): Promise<LibraryEntryDetailResponseDto> {
     const entry = await this.prisma.libraryEntry.findUnique({
       where: { id: entryId },
       include: { book: true },
     });
-    if (!entry) throw new NotFoundException('서재 항목을 찾을 수 없습니다.');
-    const isOwner = viewerId === entry.userId;
-    if (!entry.isPublic && !isOwner) {
+    if (!entry || entry.userId !== currentUserId) {
       throw new NotFoundException('서재 항목을 찾을 수 없습니다.');
     }
 

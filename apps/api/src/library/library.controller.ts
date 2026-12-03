@@ -61,14 +61,13 @@ export class LibraryEntryController {
   }
 
   @Get(':entryId')
-  @OptionalAuth()
   @UseGuards(JwtAuthGuard)
   findOne(
     @Param('entryId') entryId: string,
     @Req() req: Request,
   ): Promise<LibraryEntryDetailResponseDto> {
-    const viewerId = (req.user as User | undefined)?.id;
-    return this.libraryService.findOne(entryId, viewerId);
+    const currentUser = req.user as User;
+    return this.libraryService.findOne(entryId, currentUser.id);
   }
 
   @Patch(':entryId')
