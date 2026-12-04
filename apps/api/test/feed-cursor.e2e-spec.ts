@@ -40,13 +40,13 @@ describeWithDb('feed & post detail (real db)', () => {
     process.env.DATABASE_URL = TEST_DATABASE_URL;
     ({ prisma } = await import('@repo/db'));
     const { PrismaService } = await import('src/prisma/prisma.service');
-    const { FeedItemsService } = await import('src/feed/feed-items.service');
+    const { PostItemsService } = await import('src/posts/post-items.service');
     const { FeedService } = await import('src/feed/feed.service');
     const { PostsService } = await import('src/posts/posts.service');
     const prismaService = new PrismaService();
-    const feedItems = new FeedItemsService(prismaService);
-    feedService = new FeedService(prismaService, feedItems);
-    postsService = new PostsService(prismaService, feedItems);
+    const postItems = new PostItemsService(prismaService);
+    feedService = new FeedService(prismaService, postItems);
+    postsService = new PostsService(prismaService, postItems);
   });
 
   // 인기 탭은 "최근 30일"이라서 현재 시각 기준으로 노트를 만든다.

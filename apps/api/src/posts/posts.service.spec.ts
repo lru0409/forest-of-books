@@ -1,9 +1,9 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { FeedItemsService, feedEntryInclude } from 'src/feed/feed-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
+import { PostItemsService, postWithBookEntryInclude } from './post-items.service';
 import { PostsService } from './posts.service';
 
 type MockTx = {
@@ -16,7 +16,7 @@ type MockPrismaService = {
   libraryEntry: { findUnique: jest.Mock };
   $transaction: jest.Mock;
 };
-type MockFeedItemsService = { toFeedItems: jest.Mock };
+type MockPostItemsService = { toPostWithBookItems: jest.Mock };
 
 const entry = { id: 'entry-1', userId: 'author-1', isPublic: true, note: '전체 노트' };
 const feedItem = { entryId: 'entry-1', notePreview: '전체 노트' };
@@ -24,7 +24,7 @@ const feedItem = { entryId: 'entry-1', notePreview: '전체 노트' };
 describe('PostsService', () => {
   let service: PostsService;
   let mockPrisma: MockPrismaService;
-  let mockFeedItems: MockFeedItemsService;
+  let mockPostItems: MockPostItemsService;
   let mockTx: MockTx;
 
   beforeEach(async () => {
@@ -39,13 +39,13 @@ describe('PostsService', () => {
         .fn()
         .mockImplementation((callback: (tx: MockTx) => Promise<unknown>) => callback(mockTx)),
     };
-    mockFeedItems = { toFeedItems: jest.fn().mockResolvedValue([feedItem]) };
+    mockPostItems = { toPostWithBookItems: jest.fn().mockResolvedValue([feedItem]) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PostsService,
         { provide: PrismaService, useValue: mockPrisma },
-        { provide: FeedItemsService, useValue: mockFeedItems },
+        { provide: PostItemsService, useValue: mockPostItems },
       ],
     }).compile();
 
@@ -56,16 +56,16 @@ describe('PostsService', () => {
     jest.clearAllMocks();
   });
 
-  it('공개 노트는 누구나 FeedItem과 전체 note를 받음', async () => {
+  it('공개 노트는 누구나 책 정보가 담긴 카드와 전체 note를 받음', async () => {
     mockPrisma.libraryEntry.findUnique.mockResolvedValue(entry);
 
     const result = await service.findOne('entry-1', undefined);
 
     expect(mockPrisma.libraryEntry.findUnique).toHaveBeenCalledWith({
       where: { id: 'entry-1' },
-      include: feedEntryInclude,
+      include: postWithBookEntryInclude,
     });
-    expect(mockFeedItems.toFeedItems).toHaveBeenCalledWith([entry], undefined);
+    expect(mockPostItems.toPostWithBookItems).toHaveBeenCalledWith([entry], undefined);
     expect(result).toEqual({ ...feedItem, note: '전체 노트' });
   });
 
@@ -83,7 +83,7 @@ describe('PostsService', () => {
     await expect(service.findOne('entry-1', 'other-user')).rejects.toBeInstanceOf(
       NotFoundException,
     );
-    expect(mockFeedItems.toFeedItems).not.toHaveBeenCalled();
+    expect(mockPostItems.toPostWithBookItems).not.toHaveBeenCalled();
   });
 
   it('비공개 노트는 비로그인에게 NotFoundException', async () => {

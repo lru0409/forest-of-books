@@ -2,7 +2,11 @@ import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { LATEST_SORT } from 'src/common/pagination/cursor';
-import { FeedItemsService, FeedEntry, feedEntryInclude } from 'src/feed/feed-items.service';
+import {
+  PostWithBookEntry,
+  PostItemsService,
+  postWithBookEntryInclude,
+} from 'src/posts/post-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { BookmarksService } from './bookmarks.service';
@@ -11,7 +15,7 @@ type MockPrismaService = {
   libraryEntry: { findUnique: jest.Mock };
   bookmark: { findMany: jest.Mock; createMany: jest.Mock; deleteMany: jest.Mock };
 };
-type MockFeedItemsService = { toFeedItems: jest.Mock };
+type MockPostItemsService = { toPostWithBookItems: jest.Mock };
 
 const makeRow = (
   id: string,
@@ -23,7 +27,7 @@ const makeRow = (
   userId: 'viewer-1',
   entryId,
   createdAt,
-  entry: { id: entryId, ...entry } as FeedEntry,
+  entry: { id: entryId, ...entry } as PostWithBookEntry,
 });
 
 const t = (day: number) => new Date(`2026-01-0${day}T00:00:00.000Z`);
@@ -31,7 +35,7 @@ const t = (day: number) => new Date(`2026-01-0${day}T00:00:00.000Z`);
 describe('BookmarksService', () => {
   let service: BookmarksService;
   let mockPrisma: MockPrismaService;
-  let mockFeedItems: MockFeedItemsService;
+  let mockPostItems: MockPostItemsService;
 
   beforeEach(async () => {
     mockPrisma = {
@@ -42,10 +46,10 @@ describe('BookmarksService', () => {
         deleteMany: jest.fn(),
       },
     };
-    mockFeedItems = {
-      toFeedItems: jest
+    mockPostItems = {
+      toPostWithBookItems: jest
         .fn()
-        .mockImplementation((entries: FeedEntry[]) =>
+        .mockImplementation((entries: PostWithBookEntry[]) =>
           Promise.resolve(entries.map((entry) => ({ entryId: entry.id }))),
         ),
     };
@@ -54,7 +58,7 @@ describe('BookmarksService', () => {
       providers: [
         BookmarksService,
         { provide: PrismaService, useValue: mockPrisma },
-        { provide: FeedItemsService, useValue: mockFeedItems },
+        { provide: PostItemsService, useValue: mockPostItems },
       ],
     }).compile();
 
@@ -72,7 +76,7 @@ describe('BookmarksService', () => {
       where: { userId: 'viewer-1' },
       orderBy: LATEST_SORT.orderBy,
       take: 11,
-      include: { entry: { include: feedEntryInclude } },
+      include: { entry: { include: postWithBookEntryInclude } },
     });
   });
 
@@ -88,7 +92,7 @@ describe('BookmarksService', () => {
       },
       orderBy: LATEST_SORT.orderBy,
       take: 11,
-      include: { entry: { include: feedEntryInclude } },
+      include: { entry: { include: postWithBookEntryInclude } },
     });
   });
 
@@ -101,7 +105,7 @@ describe('BookmarksService', () => {
 
     const result = await service.findMine('viewer-1', undefined, 10);
 
-    expect(mockFeedItems.toFeedItems).toHaveBeenCalledWith(
+    expect(mockPostItems.toPostWithBookItems).toHaveBeenCalledWith(
       [expect.objectContaining({ id: 'e-3' }), expect.objectContaining({ id: 'e-1' })],
       'viewer-1',
     );

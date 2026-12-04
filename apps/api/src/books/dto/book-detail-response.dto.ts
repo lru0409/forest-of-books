@@ -1,5 +1,5 @@
 import { Genre } from '@repo/db';
-import { NoteItemResponseDto } from 'src/feed/dto';
+import { PostItemResponseDto } from 'src/posts/dto';
 
 export class BookDetailResponseDto {
   id!: string;
@@ -13,5 +13,5 @@ export class BookDetailResponseDto {
   readingCount!: number; // '읽는 중'으로 설정한 서재 항목 수 (비공개 포함)
   completedCount!: number; // '다 읽음'으로 설정한 서재 항목 수 (비공개 포함)
   myNoteId!: string | null; // 조회자 서재의 이 책 항목 id (공개 여부 무관). 없으면 null
-  myPublicNote!: NoteItemResponseDto | null; // 조회자 서재의 이 책 항목이 공개인 경우 그 데이터
+  myPublicNote!: PostItemResponseDto | null; // 조회자 서재의 이 책 항목이 공개인 경우 그 데이터
 }

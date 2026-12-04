@@ -1,3 +1,5 @@
+import { CursorPageResponseDto } from 'src/common/pagination/cursor-page-response.dto';
+
 export class FollowUserResponseDto {
   id!: string;
   nickname!: string;
@@ -6,7 +8,4 @@ export class FollowUserResponseDto {
   isFollowing!: boolean;
 }
 
-export class FollowListResponseDto {
-  items!: FollowUserResponseDto[];
-  nextCursor!: string | null;
-}
+export class FollowListResponseDto extends CursorPageResponseDto(FollowUserResponseDto) {}

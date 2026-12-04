@@ -1,15 +1,14 @@
 import { Module } from '@nestjs/common';
 
 import { AuthModule } from 'src/auth/auth.module';
+import { PostsModule } from 'src/posts/posts.module';
 
 import { FeedController } from './feed.controller';
-import { FeedItemsService } from './feed-items.service';
 import { FeedService } from './feed.service';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, PostsModule],
   controllers: [FeedController],
-  providers: [FeedService, FeedItemsService],
-  exports: [FeedItemsService],
+  providers: [FeedService],
 })
 export class FeedModule {}

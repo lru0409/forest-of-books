@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 
 import { AuthModule } from 'src/auth/auth.module';
-import { FeedModule } from 'src/feed/feed.module';
+import { PostsModule } from 'src/posts/posts.module';
 
 import { BooksController } from './books.controller';
 import { BooksService } from './books.service';
 
 @Module({
-  imports: [AuthModule, FeedModule],
+  imports: [AuthModule, PostsModule],
   controllers: [BooksController],
   providers: [BooksService],
 })

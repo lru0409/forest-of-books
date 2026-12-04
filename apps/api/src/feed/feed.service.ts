@@ -2,11 +2,11 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 
 import type { Prisma, User } from '@repo/db';
 import { LATEST_SORT, POPULAR_SORT } from 'src/common/pagination/cursor';
+import { PostItemsService, postWithBookEntryInclude } from 'src/posts/post-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { FeedTab, POPULAR_WINDOW_MS } from './constants/feed.constant';
 import { FeedResponseDto } from './dto';
-import { FeedItemsService, feedEntryInclude } from './feed-items.service';
 
 const DEFAULT_LIMIT = 20;
 
@@ -14,7 +14,7 @@ const DEFAULT_LIMIT = 20;
 export class FeedService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly feedItemsService: FeedItemsService,
+    private readonly postItemsService: PostItemsService,
   ) {}
 
   async getFeed(
@@ -35,7 +35,7 @@ export class FeedService {
       where: { AND: [this.baseWhere(effectiveTab, viewer), sort.where(cursor)] },
       orderBy: sort.orderBy,
       take: limit + 1,
-      include: feedEntryInclude,
+      include: postWithBookEntryInclude,
     });
 
     const hasMore = rows.length > limit;
@@ -43,7 +43,7 @@ export class FeedService {
     const last = page[page.length - 1];
 
     return {
-      items: await this.feedItemsService.toFeedItems(page, viewer?.id),
+      items: await this.postItemsService.toPostWithBookItems(page, viewer?.id),
       nextCursor: hasMore && last ? sort.encode(last) : null,
     };
   }

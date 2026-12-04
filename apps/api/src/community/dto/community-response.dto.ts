@@ -1,8 +1,8 @@
-import { FeedItemBookDto } from 'src/feed/dto';
 import { FollowUserResponseDto } from 'src/follow/dto';
+import { BookSummaryDto } from 'src/posts/dto';
 
 export class CommunityBookResponseDto {
-  book!: FeedItemBookDto;
+  book!: BookSummaryDto;
   // 집계 기간 안에 공개된 노트 수와 그 노트들이 받은 좋아요 합계
   noteCount!: number;
   likeCount!: number;

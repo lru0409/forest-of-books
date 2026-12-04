@@ -3,61 +3,63 @@ import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@repo/db';
 import { PrismaService } from 'src/prisma/prisma.service';
 
-import { FeedItemResponseDto, NoteItemResponseDto } from './dto';
+import { PostWithBookItemResponseDto, PostItemResponseDto } from './dto';
 
 const NOTE_PREVIEW_LENGTH = 200;
 
-export const noteEntryInclude = {
+export const postEntryInclude = {
   user: { select: { id: true, nickname: true, profileImage: true } },
 } satisfies Prisma.LibraryEntryInclude;
 
-export type NoteEntry = Prisma.LibraryEntryGetPayload<{ include: typeof noteEntryInclude }>;
+export type PostEntry = Prisma.LibraryEntryGetPayload<{ include: typeof postEntryInclude }>;
 
-export const feedEntryInclude = {
-  ...noteEntryInclude,
+export const postWithBookEntryInclude = {
+  ...postEntryInclude,
   book: true,
 } satisfies Prisma.LibraryEntryInclude;
 
-export type FeedEntry = Prisma.LibraryEntryGetPayload<{ include: typeof feedEntryInclude }>;
+export type PostWithBookEntry = Prisma.LibraryEntryGetPayload<{
+  include: typeof postWithBookEntryInclude;
+}>;
 
-interface NoteViewerState {
+interface PostViewerState {
   likedEntryIds: Set<string>;
   bookmarkedEntryIds: Set<string>;
   followingIds: Set<string>;
 }
 
 @Injectable()
-export class FeedItemsService {
+export class PostItemsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async toNoteItems(
-    entries: NoteEntry[],
+  async toPostItems(
+    entries: PostEntry[],
     viewerId: string | undefined,
-  ): Promise<NoteItemResponseDto[]> {
+  ): Promise<PostItemResponseDto[]> {
     if (entries.length === 0) return [];
 
     const viewerState = viewerId
-      ? await this.getNoteViewerState(entries, viewerId)
-      : emptyNoteViewerState();
+      ? await this.getPostViewerState(entries, viewerId)
+      : emptyPostViewerState();
 
-    return entries.map((entry) => toNoteItem(entry, viewerState));
+    return entries.map((entry) => toPostItem(entry, viewerState));
   }
 
-  async toFeedItems(
-    entries: FeedEntry[],
+  async toPostWithBookItems(
+    entries: PostWithBookEntry[],
     viewerId: string | undefined,
-  ): Promise<FeedItemResponseDto[]> {
+  ): Promise<PostWithBookItemResponseDto[]> {
     if (entries.length === 0) return [];
 
     const [viewerState, myEntryIdByBookId] = viewerId
       ? await Promise.all([
-          this.getNoteViewerState(entries, viewerId),
+          this.getPostViewerState(entries, viewerId),
           this.getMyEntryIdByBookId(entries, viewerId),
         ])
-      : [emptyNoteViewerState(), new Map<string, string>()];
+      : [emptyPostViewerState(), new Map<string, string>()];
 
     return entries.map((entry) => ({
-      ...toNoteItem(entry, viewerState),
+      ...toPostItem(entry, viewerState),
       book: {
         id: entry.book.id,
         title: entry.book.title,
@@ -69,10 +71,10 @@ export class FeedItemsService {
     }));
   }
 
-  private async getNoteViewerState(
-    entries: NoteEntry[],
+  private async getPostViewerState(
+    entries: PostEntry[],
     viewerId: string,
-  ): Promise<NoteViewerState> {
+  ): Promise<PostViewerState> {
     const entryIds = entries.map((entry) => entry.id);
     const authorIds = [...new Set(entries.map((entry) => entry.userId))];
 
@@ -99,7 +101,7 @@ export class FeedItemsService {
   }
 
   private async getMyEntryIdByBookId(
-    entries: FeedEntry[],
+    entries: PostWithBookEntry[],
     viewerId: string,
   ): Promise<Map<string, string>> {
     const bookIds = [...new Set(entries.map((entry) => entry.bookId))];
@@ -111,7 +113,7 @@ export class FeedItemsService {
   }
 }
 
-function toNoteItem(entry: NoteEntry, viewerState: NoteViewerState): NoteItemResponseDto {
+function toPostItem(entry: PostEntry, viewerState: PostViewerState): PostItemResponseDto {
   return {
     entryId: entry.id,
     user: {
@@ -131,7 +133,7 @@ function toNoteItem(entry: NoteEntry, viewerState: NoteViewerState): NoteItemRes
   };
 }
 
-function emptyNoteViewerState(): NoteViewerState {
+function emptyPostViewerState(): PostViewerState {
   return {
     likedEntryIds: new Set(),
     bookmarkedEntryIds: new Set(),

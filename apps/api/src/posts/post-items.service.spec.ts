@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 
 import { PrismaService } from 'src/prisma/prisma.service';
 
-import { FeedEntry, FeedItemsService, NoteEntry } from './feed-items.service';
+import { PostWithBookEntry, PostItemsService, PostEntry } from './post-items.service';
 
 type MockPrismaService = {
   like: { findMany: jest.Mock };
@@ -20,7 +20,7 @@ const createMockPrisma = (): MockPrismaService => ({
 
 const createdAt = new Date('2026-01-01T00:00:00.000Z');
 
-const makeEntry = (overrides: Partial<FeedEntry> = {}): FeedEntry => ({
+const makeEntry = (overrides: Partial<PostWithBookEntry> = {}): PostWithBookEntry => ({
   id: 'entry-1',
   userId: 'author-1',
   bookId: 'book-1',
@@ -48,18 +48,18 @@ const makeEntry = (overrides: Partial<FeedEntry> = {}): FeedEntry => ({
   ...overrides,
 });
 
-describe('FeedItemsService', () => {
-  let service: FeedItemsService;
+describe('PostItemsService', () => {
+  let service: PostItemsService;
   let mockPrisma: MockPrismaService;
 
   beforeEach(async () => {
     mockPrisma = createMockPrisma();
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [FeedItemsService, { provide: PrismaService, useValue: mockPrisma }],
+      providers: [PostItemsService, { provide: PrismaService, useValue: mockPrisma }],
     }).compile();
 
-    service = module.get<FeedItemsService>(FeedItemsService);
+    service = module.get<PostItemsService>(PostItemsService);
   });
 
   afterEach(() => {
@@ -67,14 +67,14 @@ describe('FeedItemsService', () => {
   });
 
   it('항목이 없으면 DB 조회 없이 빈 배열 반환', async () => {
-    const result = await service.toFeedItems([], 'viewer-1');
+    const result = await service.toPostWithBookItems([], 'viewer-1');
 
     expect(result).toEqual([]);
     expect(mockPrisma.like.findMany).not.toHaveBeenCalled();
   });
 
   it('비로그인이면 조회자 상태 조회 없이 기본값으로 변환', async () => {
-    const result = await service.toFeedItems([makeEntry()], undefined);
+    const result = await service.toPostWithBookItems([makeEntry()], undefined);
 
     expect(result).toEqual([
       {
@@ -120,7 +120,7 @@ describe('FeedItemsService', () => {
     mockPrisma.follow.findMany.mockResolvedValue([{ followingId: 'author-1' }]);
     mockPrisma.libraryEntry.findMany.mockResolvedValue([{ id: 'my-entry', bookId: 'book-2' }]);
 
-    const result = await service.toFeedItems(entries, 'viewer-1');
+    const result = await service.toPostWithBookItems(entries, 'viewer-1');
 
     expect(mockPrisma.like.findMany).toHaveBeenCalledWith({
       where: { userId: 'viewer-1', entryId: { in: ['entry-1', 'entry-2'] } },
@@ -144,12 +144,12 @@ describe('FeedItemsService', () => {
     expect(result.map((item) => item.myLibraryEntryId)).toEqual([null, 'my-entry']);
   });
 
-  describe('toNoteItems', () => {
+  describe('toPostItems', () => {
     it('책 정보와 내 서재 링크 없이 변환하고, 내 서재 항목은 조회하지 않음', async () => {
-      const noteEntry: NoteEntry = makeEntry();
+      const postEntry: PostEntry = makeEntry();
       mockPrisma.like.findMany.mockResolvedValue([{ entryId: 'entry-1' }]);
 
-      const [item] = await service.toNoteItems([noteEntry], 'viewer-1');
+      const [item] = await service.toPostItems([postEntry], 'viewer-1');
 
       expect(item).toEqual({
         entryId: 'entry-1',
@@ -169,7 +169,7 @@ describe('FeedItemsService', () => {
 
   describe('notePreview', () => {
     it('노트가 없으면 null', async () => {
-      const [item] = await service.toFeedItems([makeEntry({ note: null })], undefined);
+      const [item] = await service.toPostWithBookItems([makeEntry({ note: null })], undefined);
 
       expect(item?.notePreview).toBeNull();
     });
@@ -177,13 +177,16 @@ describe('FeedItemsService', () => {
     it('200자 이하면 그대로', async () => {
       const note = 'a'.repeat(200);
 
-      const [item] = await service.toFeedItems([makeEntry({ note })], undefined);
+      const [item] = await service.toPostWithBookItems([makeEntry({ note })], undefined);
 
       expect(item?.notePreview).toBe(note);
     });
 
     it('200자를 넘으면 잘라서 말줄임표를 붙임', async () => {
-      const [item] = await service.toFeedItems([makeEntry({ note: 'a'.repeat(201) })], undefined);
+      const [item] = await service.toPostWithBookItems(
+        [makeEntry({ note: 'a'.repeat(201) })],
+        undefined,
+      );
 
       expect(item?.notePreview).toBe(`${'a'.repeat(200)}…`);
     });
@@ -191,7 +194,7 @@ describe('FeedItemsService', () => {
     it('이모지 같은 서로게이트 쌍을 중간에 자르지 않음', async () => {
       const note = '😀'.repeat(201);
 
-      const [item] = await service.toFeedItems([makeEntry({ note })], undefined);
+      const [item] = await service.toPostWithBookItems([makeEntry({ note })], undefined);
 
       expect(item?.notePreview).toBe(`${'😀'.repeat(200)}…`);
     });

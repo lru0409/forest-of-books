@@ -3,9 +3,13 @@ import { Test, TestingModule } from '@nestjs/testing';
 
 import type { User } from '@repo/db';
 import { LATEST_SORT, POPULAR_SORT } from 'src/common/pagination/cursor';
+import {
+  PostWithBookEntry,
+  PostItemsService,
+  postWithBookEntryInclude,
+} from 'src/posts/post-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
-import { FeedItemsService, FeedEntry, feedEntryInclude } from './feed-items.service';
 import { FeedService } from './feed.service';
 
 type MockPrismaService = {
@@ -13,7 +17,7 @@ type MockPrismaService = {
   follow: { findFirst: jest.Mock };
 };
 
-type MockFeedItemsService = { toFeedItems: jest.Mock };
+type MockPostItemsService = { toPostWithBookItems: jest.Mock };
 
 const NOW = new Date('2026-02-01T00:00:00.000Z');
 const THIRTY_DAYS_AGO = new Date('2026-01-02T00:00:00.000Z');
@@ -21,8 +25,8 @@ const THIRTY_DAYS_AGO = new Date('2026-01-02T00:00:00.000Z');
 const makeViewer = (overrides: Partial<User> = {}): User =>
   ({ id: 'viewer-1', preferredGenres: [], ...overrides }) as User;
 
-const makeRow = (id: string, createdAt: Date, likeCount = 0): FeedEntry =>
-  ({ id, createdAt, likeCount }) as FeedEntry;
+const makeRow = (id: string, createdAt: Date, likeCount = 0): PostWithBookEntry =>
+  ({ id, createdAt, likeCount }) as PostWithBookEntry;
 
 const LATEST_ORDER_BY = [{ createdAt: 'desc' }, { id: 'desc' }];
 const POPULAR_ORDER_BY = [{ likeCount: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }];
@@ -30,7 +34,7 @@ const POPULAR_ORDER_BY = [{ likeCount: 'desc' }, { createdAt: 'desc' }, { id: 'd
 describe('FeedService', () => {
   let service: FeedService;
   let mockPrisma: MockPrismaService;
-  let mockFeedItems: MockFeedItemsService;
+  let mockPostItems: MockPostItemsService;
 
   beforeEach(async () => {
     jest.useFakeTimers().setSystemTime(NOW);
@@ -38,13 +42,15 @@ describe('FeedService', () => {
       libraryEntry: { findMany: jest.fn().mockResolvedValue([]) },
       follow: { findFirst: jest.fn() },
     };
-    mockFeedItems = { toFeedItems: jest.fn().mockImplementation((rows: FeedEntry[]) => rows) };
+    mockPostItems = {
+      toPostWithBookItems: jest.fn().mockImplementation((rows: PostWithBookEntry[]) => rows),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         FeedService,
         { provide: PrismaService, useValue: mockPrisma },
-        { provide: FeedItemsService, useValue: mockFeedItems },
+        { provide: PostItemsService, useValue: mockPostItems },
       ],
     }).compile();
 
@@ -64,7 +70,7 @@ describe('FeedService', () => {
         where: { AND: [{ isPublic: true }, {}] },
         orderBy: LATEST_ORDER_BY,
         take: 11,
-        include: feedEntryInclude,
+        include: postWithBookEntryInclude,
       });
     });
 
@@ -82,7 +88,7 @@ describe('FeedService', () => {
         },
         orderBy: LATEST_ORDER_BY,
         take: 11,
-        include: feedEntryInclude,
+        include: postWithBookEntryInclude,
       });
     });
 
@@ -96,7 +102,7 @@ describe('FeedService', () => {
 
       const result = await service.getFeed(makeViewer(), 'latest', undefined, 2);
 
-      expect(mockFeedItems.toFeedItems).toHaveBeenCalledWith(rows.slice(0, 2), 'viewer-1');
+      expect(mockPostItems.toPostWithBookItems).toHaveBeenCalledWith(rows.slice(0, 2), 'viewer-1');
       expect(result).toEqual({
         items: rows.slice(0, 2),
         nextCursor: LATEST_SORT.encode({ createdAt: rows[1]!.createdAt, id: 'e-2' }),
@@ -137,7 +143,7 @@ describe('FeedService', () => {
         where: { AND: [{ isPublic: true, createdAt: { gte: THIRTY_DAYS_AGO } }, {}] },
         orderBy: POPULAR_ORDER_BY,
         take: 11,
-        include: feedEntryInclude,
+        include: postWithBookEntryInclude,
       });
     });
 
@@ -166,7 +172,7 @@ describe('FeedService', () => {
         },
         orderBy: POPULAR_ORDER_BY,
         take: 11,
-        include: feedEntryInclude,
+        include: postWithBookEntryInclude,
       });
     });
 
@@ -210,7 +216,7 @@ describe('FeedService', () => {
         },
         orderBy: LATEST_ORDER_BY,
         take: 11,
-        include: feedEntryInclude,
+        include: postWithBookEntryInclude,
       });
     });
   });
@@ -223,7 +229,7 @@ describe('FeedService', () => {
         where: { AND: [{ isPublic: true }, {}] },
         orderBy: LATEST_ORDER_BY,
         take: 11,
-        include: feedEntryInclude,
+        include: postWithBookEntryInclude,
       });
       expect(mockPrisma.follow.findFirst).not.toHaveBeenCalled();
     });
@@ -241,7 +247,7 @@ describe('FeedService', () => {
         where: { AND: [{ isPublic: true }, {}] },
         orderBy: LATEST_ORDER_BY,
         take: 11,
-        include: feedEntryInclude,
+        include: postWithBookEntryInclude,
       });
     });
 
@@ -270,7 +276,7 @@ describe('FeedService', () => {
         },
         orderBy: LATEST_ORDER_BY,
         take: 11,
-        include: feedEntryInclude,
+        include: postWithBookEntryInclude,
       });
     });
 
@@ -295,7 +301,7 @@ describe('FeedService', () => {
         },
         orderBy: LATEST_ORDER_BY,
         take: 11,
-        include: feedEntryInclude,
+        include: postWithBookEntryInclude,
       });
     });
   });

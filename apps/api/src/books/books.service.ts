@@ -8,8 +8,8 @@ import {
 import { ConfigService } from '@nestjs/config';
 
 import { LATEST_SORT } from 'src/common/pagination/cursor';
-import { NotePageResponseDto } from 'src/feed/dto';
-import { FeedItemsService, noteEntryInclude } from 'src/feed/feed-items.service';
+import { PostListResponseDto } from 'src/posts/dto';
+import { PostItemsService, postEntryInclude } from 'src/posts/post-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { ALADIN_SEARCH_URL } from './lib/constants';
@@ -27,7 +27,7 @@ export class BooksService {
   constructor(
     private readonly configService: ConfigService,
     private readonly prisma: PrismaService,
-    private readonly feedItemsService: FeedItemsService,
+    private readonly postItemsService: PostItemsService,
   ) {}
 
   async search(query: string, page = 1, limit = 10): Promise<SearchBooksResponseDto> {
@@ -100,11 +100,11 @@ export class BooksService {
     const myPublicEntry = myEntry?.isPublic
       ? await this.prisma.libraryEntry.findUnique({
           where: { id: myEntry.id },
-          include: noteEntryInclude,
+          include: postEntryInclude,
         })
       : null;
     const [myPublicNote] = myPublicEntry
-      ? await this.feedItemsService.toNoteItems([myPublicEntry], viewerId)
+      ? await this.postItemsService.toPostItems([myPublicEntry], viewerId)
       : [];
 
     const average = ratingStats._avg.rating;
@@ -129,7 +129,7 @@ export class BooksService {
     viewerId: string | undefined,
     cursor?: string,
     limit = DEFAULT_NOTES_LIMIT,
-  ): Promise<NotePageResponseDto> {
+  ): Promise<PostListResponseDto> {
     const book = await this.prisma.book.findUnique({ where: { id: bookId }, select: { id: true } });
     if (!book) throw new NotFoundException('책을 찾을 수 없습니다.');
 
@@ -142,7 +142,7 @@ export class BooksService {
       },
       orderBy: LATEST_SORT.orderBy,
       take: limit + 1,
-      include: noteEntryInclude,
+      include: postEntryInclude,
     });
 
     const hasMore = rows.length > limit;
@@ -150,7 +150,7 @@ export class BooksService {
     const last = page[page.length - 1];
 
     return {
-      items: await this.feedItemsService.toNoteItems(page, viewerId),
+      items: await this.postItemsService.toPostItems(page, viewerId),
       nextCursor:
         hasMore && last ? LATEST_SORT.encode({ createdAt: last.createdAt, id: last.id }) : null,
     };

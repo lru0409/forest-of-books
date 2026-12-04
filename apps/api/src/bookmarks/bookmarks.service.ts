@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { LATEST_SORT } from 'src/common/pagination/cursor';
-import { FeedItemsService, feedEntryInclude } from 'src/feed/feed-items.service';
+import { PostItemsService, postWithBookEntryInclude } from 'src/posts/post-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { BookmarkItemResponseDto, BookmarkListResponseDto } from './dto';
@@ -12,7 +12,7 @@ const DEFAULT_LIMIT = 20;
 export class BookmarksService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly feedItemsService: FeedItemsService,
+    private readonly postItemsService: PostItemsService,
   ) {}
 
   async findMine(
@@ -24,7 +24,7 @@ export class BookmarksService {
       where: { userId, ...LATEST_SORT.where(cursor) },
       orderBy: LATEST_SORT.orderBy,
       take: limit + 1,
-      include: { entry: { include: feedEntryInclude } },
+      include: { entry: { include: postWithBookEntryInclude } },
     });
 
     const hasMore = rows.length > limit;
@@ -32,11 +32,11 @@ export class BookmarksService {
 
     // 공개 노트이거나 내 노트면 내용을 보여주고, 그 외(작성자가 비공개로 전환)는 자리표시만 남긴다
     const available = page.filter((row) => row.entry.isPublic || row.entry.userId === userId);
-    const feedItems = await this.feedItemsService.toFeedItems(
+    const postItems = await this.postItemsService.toPostWithBookItems(
       available.map((row) => row.entry),
       userId,
     );
-    const postByEntryId = new Map(feedItems.map((item) => [item.entryId, item]));
+    const postByEntryId = new Map(postItems.map((item) => [item.entryId, item]));
 
     const items: BookmarkItemResponseDto[] = page.map((row) => {
       const post = postByEntryId.get(row.entryId) ?? null;

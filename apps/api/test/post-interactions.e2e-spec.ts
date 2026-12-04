@@ -39,13 +39,13 @@ describeWithDb('post interactions (real db)', () => {
     process.env.DATABASE_URL = TEST_DATABASE_URL;
     ({ prisma } = await import('@repo/db'));
     const { PrismaService } = await import('src/prisma/prisma.service');
-    const { FeedItemsService } = await import('src/feed/feed-items.service');
+    const { PostItemsService } = await import('src/posts/post-items.service');
     const { PostsService } = await import('src/posts/posts.service');
     const { BookmarksService } = await import('src/bookmarks/bookmarks.service');
     const prismaService = new PrismaService();
-    const feedItems = new FeedItemsService(prismaService);
-    postsService = new PostsService(prismaService, feedItems);
-    bookmarksService = new BookmarksService(prismaService, feedItems);
+    const postItems = new PostItemsService(prismaService);
+    postsService = new PostsService(prismaService, postItems);
+    bookmarksService = new BookmarksService(prismaService, postItems);
   });
 
   const deleteTestData = async () => {

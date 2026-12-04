@@ -43,7 +43,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
     process.env.DATABASE_URL = TEST_DATABASE_URL;
     ({ prisma } = await import('@repo/db'));
     const { PrismaService } = await import('src/prisma/prisma.service');
-    const { FeedItemsService } = await import('src/feed/feed-items.service');
+    const { PostItemsService } = await import('src/posts/post-items.service');
     const { BooksService } = await import('src/books/books.service');
     const { CommunityService } = await import('src/community/community.service');
     const { LibraryService } = await import('src/library/library.service');
@@ -51,7 +51,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
     booksService = new BooksService(
       { get: () => undefined } as unknown as ConfigService,
       prismaService,
-      new FeedItemsService(prismaService),
+      new PostItemsService(prismaService),
     );
     communityService = new CommunityService(prismaService);
     libraryService = new LibraryService(prismaService);

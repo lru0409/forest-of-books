@@ -1,5 +1,5 @@
-import { FeedItemResponseDto } from 'src/feed/dto';
+import { PostWithBookItemResponseDto } from './post-item.dto';
 
-export class PostDetailResponseDto extends FeedItemResponseDto {
+export class PostDetailResponseDto extends PostWithBookItemResponseDto {
   note!: string | null;
 }

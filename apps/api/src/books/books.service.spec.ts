@@ -7,7 +7,7 @@ import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { LATEST_SORT } from 'src/common/pagination/cursor';
-import { FeedItemsService, noteEntryInclude } from 'src/feed/feed-items.service';
+import { PostItemsService, postEntryInclude } from 'src/posts/post-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { BooksService } from './books.service';
@@ -27,7 +27,7 @@ type MockPrismaService = {
   };
 };
 
-type MockFeedItemsService = { toNoteItems: jest.Mock };
+type MockPostItemsService = { toPostItems: jest.Mock };
 
 const createMockPrisma = (): MockPrismaService => ({
   book: { findUnique: jest.fn() },
@@ -53,13 +53,13 @@ describe('BooksService', () => {
   let service: BooksService;
   let mockConfigService: MockConfigService;
   let mockPrisma: MockPrismaService;
-  let mockFeedItems: MockFeedItemsService;
+  let mockPostItems: MockPostItemsService;
   let fetchSpy: jest.SpyInstance;
 
   beforeEach(async () => {
     mockConfigService = createMockConfigService({ API_ALADIN_TTB_KEY: 'test-ttb-key' });
     mockPrisma = createMockPrisma();
-    mockFeedItems = { toNoteItems: jest.fn() };
+    mockPostItems = { toPostItems: jest.fn() };
     fetchSpy = jest.spyOn(global, 'fetch');
 
     const module: TestingModule = await Test.createTestingModule({
@@ -67,7 +67,7 @@ describe('BooksService', () => {
         BooksService,
         { provide: ConfigService, useValue: mockConfigService },
         { provide: PrismaService, useValue: mockPrisma },
-        { provide: FeedItemsService, useValue: mockFeedItems },
+        { provide: PostItemsService, useValue: mockPostItems },
       ],
     }).compile();
 
@@ -86,7 +86,7 @@ describe('BooksService', () => {
           BooksService,
           { provide: ConfigService, useValue: mockConfigService },
           { provide: PrismaService, useValue: mockPrisma },
-          { provide: FeedItemsService, useValue: mockFeedItems },
+          { provide: PostItemsService, useValue: mockPostItems },
         ],
       }).compile();
       service = module.get<BooksService>(BooksService);
@@ -284,11 +284,11 @@ describe('BooksService', () => {
       setupCounts(4);
       const myEntry = { id: 'my-entry', isPublic: true };
       const myPublicEntry = { id: 'my-entry', user: { id: 'user-1' } };
-      const myNoteItem = { entryId: 'my-entry' };
+      const myPostItem = { entryId: 'my-entry' };
       mockPrisma.libraryEntry.findUnique
         .mockResolvedValueOnce(myEntry)
         .mockResolvedValueOnce(myPublicEntry);
-      mockFeedItems.toNoteItems.mockResolvedValue([myNoteItem]);
+      mockPostItems.toPostItems.mockResolvedValue([myPostItem]);
 
       const result = await service.findOne('book-1', 'user-1');
 
@@ -298,11 +298,11 @@ describe('BooksService', () => {
       });
       expect(mockPrisma.libraryEntry.findUnique).toHaveBeenNthCalledWith(2, {
         where: { id: 'my-entry' },
-        include: noteEntryInclude,
+        include: postEntryInclude,
       });
-      expect(mockFeedItems.toNoteItems).toHaveBeenCalledWith([myPublicEntry], 'user-1');
+      expect(mockPostItems.toPostItems).toHaveBeenCalledWith([myPublicEntry], 'user-1');
       expect(result.myNoteId).toBe('my-entry');
-      expect(result.myPublicNote).toBe(myNoteItem);
+      expect(result.myPublicNote).toBe(myPostItem);
     });
 
     it('내 노트가 비공개면 id만 반환하고 카드는 null', async () => {
@@ -312,7 +312,7 @@ describe('BooksService', () => {
       const result = await service.findOne('book-1', 'user-1');
 
       expect(mockPrisma.libraryEntry.findUnique).toHaveBeenCalledTimes(1);
-      expect(mockFeedItems.toNoteItems).not.toHaveBeenCalled();
+      expect(mockPostItems.toPostItems).not.toHaveBeenCalled();
       expect(result.myNoteId).toBe('my-entry');
       expect(result.myPublicNote).toBeNull();
     });
@@ -323,7 +323,7 @@ describe('BooksService', () => {
 
       const result = await service.findOne('book-1', 'user-1');
 
-      expect(mockFeedItems.toNoteItems).not.toHaveBeenCalled();
+      expect(mockPostItems.toPostItems).not.toHaveBeenCalled();
       expect(result.myNoteId).toBeNull();
       expect(result.myPublicNote).toBeNull();
     });
@@ -335,7 +335,7 @@ describe('BooksService', () => {
     beforeEach(() => {
       mockPrisma.book.findUnique.mockResolvedValue({ id: 'book-1' });
       mockPrisma.libraryEntry.findMany.mockResolvedValue([]);
-      mockFeedItems.toNoteItems.mockImplementation((rows: unknown[]) => Promise.resolve(rows));
+      mockPostItems.toPostItems.mockImplementation((rows: unknown[]) => Promise.resolve(rows));
     });
 
     it('책이 없으면 NotFoundException', async () => {
@@ -354,7 +354,7 @@ describe('BooksService', () => {
         where: { bookId: 'book-1', isPublic: true },
         orderBy: LATEST_SORT.orderBy,
         take: 11,
-        include: noteEntryInclude,
+        include: postEntryInclude,
       });
     });
 
@@ -365,7 +365,7 @@ describe('BooksService', () => {
         where: { bookId: 'book-1', isPublic: true, userId: { not: 'user-1' } },
         orderBy: LATEST_SORT.orderBy,
         take: 11,
-        include: noteEntryInclude,
+        include: postEntryInclude,
       });
     });
 
@@ -382,7 +382,7 @@ describe('BooksService', () => {
         },
         orderBy: LATEST_SORT.orderBy,
         take: 11,
-        include: noteEntryInclude,
+        include: postEntryInclude,
       });
     });
 
@@ -396,7 +396,7 @@ describe('BooksService', () => {
 
       const result = await service.findNotes('book-1', 'user-1', undefined, 2);
 
-      expect(mockFeedItems.toNoteItems).toHaveBeenCalledWith(rows.slice(0, 2), 'user-1');
+      expect(mockPostItems.toPostItems).toHaveBeenCalledWith(rows.slice(0, 2), 'user-1');
       expect(result).toEqual({
         items: rows.slice(0, 2),
         nextCursor: LATEST_SORT.encode({ createdAt: t(2), id: 'e-2' }),
