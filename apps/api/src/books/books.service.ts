@@ -99,7 +99,7 @@ export class BooksService {
           include: postEntryInclude,
         })
       : null;
-    const [myPublicNote] = myPublicEntry
+    const [myPost] = myPublicEntry
       ? await this.postItemsService.toPostItems([myPublicEntry], viewerId)
       : [];
 
@@ -115,8 +115,8 @@ export class BooksService {
       averageRating: average === null ? null : Math.round(average * 10) / 10,
       readingCount,
       completedCount,
-      myNoteId: myEntry?.id ?? null,
-      myPublicNote: myPublicNote ?? null,
+      myLibraryEntryId: myEntry?.id ?? null,
+      myPost: myPost ?? null,
     };
   }
 }

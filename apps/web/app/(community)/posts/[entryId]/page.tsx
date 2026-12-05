@@ -72,7 +72,7 @@ function PostDetailContent({ post }: { post: PostDetail }) {
   const { user, book, rating, comment, note, createdAt } = post;
 
   return (
-    <article className="mx-auto flex w-full max-w-2xl flex-1 flex-col">
+    <article className="mx-auto flex w-full max-w-2xl flex-1 flex-col pt-3 sm:pt-5">
       <h1 className="sr-only">
         {user.nickname}님의 {book.title} 노트
       </h1>

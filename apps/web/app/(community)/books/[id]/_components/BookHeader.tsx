@@ -1,0 +1,58 @@
+import { type ReactNode } from 'react';
+import { Star } from 'lucide-react';
+
+import { BookCover, GenreBadge } from '@/components/common';
+import { type BookDetail, formatCount, formatRatingLabel } from '@/lib';
+
+export function BookHeader({ book }: { book: BookDetail }) {
+  return (
+    <header className="border-primary/15 grid grid-cols-[auto_1fr] gap-x-5 gap-y-6 border-b pb-8 sm:gap-x-8">
+      <BookCover
+        coverUrl={book.coverUrl}
+        title={book.title}
+        size="lg"
+        className="h-36 w-24 sm:row-span-2 sm:h-54 sm:w-36"
+      />
+
+      <div className="flex min-w-0 flex-col items-start justify-end gap-2 sm:justify-start sm:pt-1">
+        <GenreBadge genre={book.genre} />
+        <h1 className="text-primary font-serif text-2xl leading-tight font-bold tracking-tight break-keep sm:text-[34px]">
+          {book.title}
+        </h1>
+        <p className="text-secondary text-sm sm:text-base">
+          {book.author}
+          {book.publisher && <span className="text-secondary/70"> / {book.publisher}</span>}
+        </p>
+      </div>
+
+      <dl className="col-span-2 flex items-end gap-6 sm:col-span-1 sm:col-start-2 sm:self-end">
+        <BookStat
+          label="평균 별점"
+          value={
+            book.averageRating !== null ? (
+              <span className="flex items-center gap-1">
+                <Star className="size-5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                {formatRatingLabel(book.averageRating)}
+              </span>
+            ) : (
+              '-'
+            )
+          }
+        />
+        <BookStat label="읽는 중" value={formatCount(book.readingCount)} />
+        <BookStat label="다 읽음" value={formatCount(book.completedCount)} />
+      </dl>
+    </header>
+  );
+}
+
+function BookStat({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div className="flex flex-col-reverse gap-0.5">
+      <dt className="text-secondary text-xs">{label}</dt>
+      <dd className="text-primary font-serif text-2xl leading-none font-bold tabular-nums">
+        {value}
+      </dd>
+    </div>
+  );
+}

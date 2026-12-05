@@ -122,8 +122,8 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
         averageRating: 4.5,
         readingCount: 1,
         completedCount: 2,
-        myNoteId: null,
-        myPublicNote: null,
+        myLibraryEntryId: null,
+        myPost: null,
       });
     });
 
@@ -144,16 +144,16 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
       const publicMine = await createEntry(b!.id, book.id);
 
       const privateDetail = await booksService.findOne(book.id, a!.id);
-      expect(privateDetail.myNoteId).toBe(privateMine.id);
-      expect(privateDetail.myPublicNote).toBeNull();
+      expect(privateDetail.myLibraryEntryId).toBe(privateMine.id);
+      expect(privateDetail.myPost).toBeNull();
 
       const publicDetail = await booksService.findOne(book.id, b!.id);
-      expect(publicDetail.myNoteId).toBe(publicMine.id);
-      expect(publicDetail.myPublicNote?.entryId).toBe(publicMine.id);
+      expect(publicDetail.myLibraryEntryId).toBe(publicMine.id);
+      expect(publicDetail.myPost?.entryId).toBe(publicMine.id);
 
       const otherDetail = await booksService.findOne(book.id, c!.id);
-      expect(otherDetail.myNoteId).toBeNull();
-      expect(otherDetail.myPublicNote).toBeNull();
+      expect(otherDetail.myLibraryEntryId).toBeNull();
+      expect(otherDetail.myPost).toBeNull();
     });
 
     it('없는 책은 NotFoundException', async () => {

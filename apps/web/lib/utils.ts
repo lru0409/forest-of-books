@@ -23,8 +23,9 @@ export function buildQueryString(params: Record<string, string | number | undefi
   return searchParams.toString();
 }
 
+// 별점을 항상 소수 한 자리로 표시한다 (4 -> 4.0, 3.75 -> 3.8)
 export function formatRatingLabel(value: number) {
-  return value % 1 === 0 ? String(value) : value.toFixed(1);
+  return value.toFixed(1);
 }
 
 // 좋아요/조회수 같은 개수를 천 단위 쉼표로 표시한다 (1280 -> 1,280). 음수는 0으로 표시한다.

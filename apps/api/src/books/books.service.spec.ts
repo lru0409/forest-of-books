@@ -252,8 +252,8 @@ describe('BooksService', () => {
         averageRating: 4.3,
         readingCount: 3,
         completedCount: 5,
-        myNoteId: null,
-        myPublicNote: null,
+        myLibraryEntryId: null,
+        myPost: null,
       });
       expect(mockPrisma.libraryEntry.count).toHaveBeenCalledWith({
         where: { bookId: 'book-1', isPublic: true },
@@ -300,8 +300,8 @@ describe('BooksService', () => {
         include: postEntryInclude,
       });
       expect(mockPostItems.toPostItems).toHaveBeenCalledWith([myPublicEntry], 'user-1');
-      expect(result.myNoteId).toBe('my-entry');
-      expect(result.myPublicNote).toBe(myPostItem);
+      expect(result.myLibraryEntryId).toBe('my-entry');
+      expect(result.myPost).toBe(myPostItem);
     });
 
     it('내 노트가 비공개면 id만 반환하고 카드는 null', async () => {
@@ -312,19 +312,19 @@ describe('BooksService', () => {
 
       expect(mockPrisma.libraryEntry.findUnique).toHaveBeenCalledTimes(1);
       expect(mockPostItems.toPostItems).not.toHaveBeenCalled();
-      expect(result.myNoteId).toBe('my-entry');
-      expect(result.myPublicNote).toBeNull();
+      expect(result.myLibraryEntryId).toBe('my-entry');
+      expect(result.myPost).toBeNull();
     });
 
-    it('로그인했지만 내 서재에 없으면 myNoteId와 myPublicNote는 null', async () => {
+    it('로그인했지만 내 서재에 없으면 myLibraryEntryId와 myPost는 null', async () => {
       setupCounts(4);
       mockPrisma.libraryEntry.findUnique.mockResolvedValue(null);
 
       const result = await service.findOne('book-1', 'user-1');
 
       expect(mockPostItems.toPostItems).not.toHaveBeenCalled();
-      expect(result.myNoteId).toBeNull();
-      expect(result.myPublicNote).toBeNull();
+      expect(result.myLibraryEntryId).toBeNull();
+      expect(result.myPost).toBeNull();
     });
   });
 });
