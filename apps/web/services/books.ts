@@ -2,7 +2,7 @@ import {
   type ApiResponse,
   type Book,
   type BookDetail,
-  type FeedPage,
+  type PostPage,
   apiRequest,
   buildQueryString,
 } from '@/lib';
@@ -36,7 +36,7 @@ function getBookNotes(
   bookId: string,
   { cursor, limit }: BookNotesOptions = {},
   token?: string | null,
-): Promise<ApiResponse<FeedPage>> {
+): Promise<ApiResponse<PostPage>> {
   return apiRequest(`/books/${bookId}/notes?${buildQueryString({ cursor, limit })}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
   });

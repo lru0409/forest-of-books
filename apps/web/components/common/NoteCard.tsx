@@ -3,9 +3,10 @@
 import Link from 'next/link';
 
 import {
-  type FeedItem,
-  type FeedItemBook,
-  type FeedItemUser,
+  type PostWithBookItem,
+  type BookSummary,
+  type PostAuthor,
+  type PostItem,
   GENRE_LABELS,
   formatRelativeTime,
 } from '@/lib';
@@ -19,12 +20,13 @@ import { NoteActions } from './NoteActions';
 import { RatingStars } from './RatingStars';
 
 interface NoteCardProps {
-  item: FeedItem;
+  item: PostItem | PostWithBookItem; // 책 정보가 있으면(PostWithBookItem) 책 블록을 보여준다
   className?: string;
 }
 
 export function NoteCard({ item, className }: NoteCardProps) {
-  const { entryId, user, book, rating, comment, notePreview, createdAt } = item;
+  const { entryId, user, rating, comment, notePreview, createdAt } = item;
+  const book = 'book' in item ? item.book : null;
 
   return (
     <article
@@ -35,11 +37,16 @@ export function NoteCard({ item, className }: NoteCardProps) {
     >
       <Link
         href={`/posts/${entryId}`}
-        aria-label={`${user.nickname}님의 ${book.title} 노트 보기`}
+        aria-label={
+          book ? `${user.nickname}님의 ${book.title} 노트 보기` : `${user.nickname}님의 노트 보기`
+        }
         className="focus-visible:ring-ring/50 absolute inset-0 rounded-2xl outline-none focus-visible:ring-3"
       />
 
       <NoteCardHeader user={user} createdAt={createdAt} />
+
+      {/* 책 블록이 없으면 별점이 기댈 곳이 없어서 감상 맨 위로 올린다 */}
+      {!book && rating !== null && <RatingStars value={rating} size="sm" />}
 
       {(comment || notePreview) && (
         <div className="flex flex-col gap-2.5 font-serif">
@@ -56,13 +63,13 @@ export function NoteCard({ item, className }: NoteCardProps) {
         </div>
       )}
 
-      <NoteCardBook book={book} rating={rating} />
+      {book && <NoteCardBook book={book} rating={rating} />}
       <NoteActions item={item} />
     </article>
   );
 }
 
-function NoteCardBook({ book, rating }: { book: FeedItemBook; rating: number | null }) {
+function NoteCardBook({ book, rating }: { book: BookSummary; rating: number | null }) {
   return (
     <Link
       href={`/books/${book.id}`}
@@ -83,7 +90,7 @@ function NoteCardBook({ book, rating }: { book: FeedItemBook; rating: number | n
 }
 
 interface NoteCardHeaderProps {
-  user: FeedItemUser;
+  user: PostAuthor;
   createdAt: string;
 }
 

@@ -1,16 +1,16 @@
-import type { Genre } from './book';
 import type { FollowUser } from './follow';
+import type { Genre } from './book';
 
 export type FeedTab = 'recommended' | 'popular' | 'following' | 'latest';
 
-export interface FeedItemUser {
+export interface PostAuthor {
   id: string;
   nickname: string;
   profileImage: string;
   isFollowing: boolean;
 }
 
-export interface FeedItemBook {
+export interface BookSummary {
   id: string;
   title: string;
   author: string;
@@ -18,10 +18,9 @@ export interface FeedItemBook {
   genre: Genre;
 }
 
-export interface FeedItem {
+export interface PostItem {
   entryId: string;
-  user: FeedItemUser;
-  book: FeedItemBook;
+  user: PostAuthor;
   rating: number | null;
   comment: string | null;
   notePreview: string | null; // 노트 본문 앞부분. 잘렸으면 끝에 '…'가 붙는다.
@@ -30,15 +29,24 @@ export interface FeedItem {
   viewCount: number;
   isLiked: boolean;
   isBookmarked: boolean;
+}
+
+export interface PostWithBookItem extends PostItem {
+  book: BookSummary;
   myLibraryEntryId: string | null; // 조회자 서재에 같은 책이 있으면 그 항목 id
 }
 
-export interface FeedPage {
-  items: FeedItem[];
+export interface PostWithBookPage {
+  items: PostWithBookItem[];
   nextCursor: string | null;
 }
 
-export interface PostDetail extends FeedItem {
+export interface PostPage {
+  items: PostItem[];
+  nextCursor: string | null;
+}
+
+export interface PostDetail extends PostWithBookItem {
   note: string | null;
 }
 
@@ -53,11 +61,12 @@ export interface BookDetail {
   averageRating: number | null; // 공개된 노트의 별점 평균
   readingCount: number; // '읽는 중'으로 설정한 서재 항목 수 (비공개 포함)
   completedCount: number; // '다 읽음'으로 설정한 서재 항목 수 (비공개 포함)
-  myLibraryEntryId: string | null; // 조회자 서재에 이 책이 있으면 그 항목 id
+  myNoteId: string | null; // 조회자 서재의 이 책 항목 id (공개 여부 무관)
+  myPublicNote: PostItem | null; // 조회자 서재의 이 책 항목이 공개인 경우 그 데이터
 }
 
 export interface CommunityBook {
-  book: FeedItemBook;
+  book: BookSummary;
   noteCount: number;
   likeCount: number;
 }
@@ -71,7 +80,7 @@ export interface BookmarkItem {
   entryId: string;
   createdAt: string; // 저장한 시각
   isAvailable: boolean; // 작성자가 비공개로 전환하면 false
-  post: FeedItem | null;
+  post: PostWithBookItem | null;
 }
 
 export interface BookmarkPage {

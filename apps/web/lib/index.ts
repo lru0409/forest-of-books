@@ -28,10 +28,7 @@ export { MOCK_BADGES } from './constants/badge';
 export { FEED_TAB_OPTIONS, DEFAULT_FEED_TAB, FEED_EMPTY_MESSAGES } from './constants/feed';
 export { API_URL } from './constants/api';
 export { LOGIN_REQUIRED_ROUTES, GUEST_ONLY_ROUTES, AUTH_NOTICE_ROUTES } from './constants/auth';
-export {
-  PROFILE_IMAGE_ACCEPTED_TYPES,
-  PROFILE_IMAGE_MAX_FILE_SIZE,
-} from './constants/user';
+export { PROFILE_IMAGE_ACCEPTED_TYPES, PROFILE_IMAGE_MAX_FILE_SIZE } from './constants/user';
 export { savePostLoginRedirect, consumePostLoginRedirect } from './post-login-redirect';
 export { apiRequest } from './api-request';
 export type { ApiResponse } from './types/api';
@@ -40,10 +37,12 @@ export type { Me, PublicUserProfile, LoginProvider } from './types/user';
 export type { FollowUser, FollowList } from './types/follow';
 export type {
   FeedTab,
-  FeedItem,
-  FeedItemUser,
-  FeedItemBook,
-  FeedPage,
+  PostAuthor,
+  BookSummary,
+  PostItem,
+  PostWithBookItem,
+  PostPage,
+  PostWithBookPage,
   PostDetail,
   BookDetail,
   CommunityBook,

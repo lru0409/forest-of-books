@@ -3,25 +3,22 @@
 import Link from 'next/link';
 import { BookOpen, Eye, PenLine } from 'lucide-react';
 
-import { type FeedItem, cn, formatCount } from '@/lib';
-import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
+import { type PostWithBookItem, type PostItem, cn, formatCount } from '@/lib';
+import { useMyNoteLink } from '@/lib/hooks/useMyNoteLink';
 import { usePostBookmarkToggle } from '@/lib/hooks/usePostBookmarkToggle';
 import { usePostLikeToggle } from '@/lib/hooks/usePostLikeToggle';
-import { useAuthStore } from '@/store/authStore';
 
 import { BookmarkButton } from './BookmarkButton';
 import { LikeButton } from './LikeButton';
 
 interface NoteActionsProps {
-  item: FeedItem;
+  item: PostItem | PostWithBookItem; // 내 노트 쓰기/보기 링크는 책 정보가 있는 PostWithBookItem일 때만 붙음
   className?: string;
 }
 
 // 노트 카드와 노트 상세가 함께 쓰는 좋아요, 조회수, 저장, 그리고 내 노트 쓰기/보기 링크
 export function NoteActions({ item, className }: NoteActionsProps) {
-  const { entryId, book, myLibraryEntryId } = item;
-  const token = useAuthStore((state) => state.token);
-  const { showLoginRequired } = useCommonDialog();
+  const { entryId } = item;
   const {
     isLiked,
     likeCount,
@@ -37,10 +34,6 @@ export function NoteActions({ item, className }: NoteActionsProps) {
     isPending: isBookmarkPending,
     toggleBookmark,
   } = usePostBookmarkToggle({ entryId, initialIsBookmarked: item.isBookmarked });
-  const noteHref = myLibraryEntryId
-    ? `/notes?item=${myLibraryEntryId}`
-    : `/notes/add?bookId=${book.id}`;
-  const noteLabel = myLibraryEntryId ? '내 노트 보기' : '내 노트 쓰기';
 
   return (
     <footer
@@ -67,25 +60,29 @@ export function NoteActions({ item, className }: NoteActionsProps) {
         className="relative z-10"
       />
 
-      <Link
-        href={noteHref}
-        aria-label={noteLabel}
-        onClick={(e) => {
-          if (token) return;
-          e.preventDefault();
-          showLoginRequired(noteHref);
-        }}
-        className="text-primary hover:bg-primary/5 focus-visible:ring-ring/50 relative z-10 -mr-2 ml-auto flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3"
-      >
-        {myLibraryEntryId ? (
-          <BookOpen className="size-4" aria-hidden="true" />
-        ) : (
-          <PenLine className="size-4" aria-hidden="true" />
-        )}
-        <span aria-hidden="true">
-          내 노트<span className="hidden sm:inline">{myLibraryEntryId ? ' 보기' : ' 쓰기'}</span>
-        </span>
-      </Link>
+      {'book' in item && <MyNoteLink item={item} />}
     </footer>
+  );
+}
+
+function MyNoteLink({ item }: { item: PostWithBookItem }) {
+  const myNote = useMyNoteLink({ bookId: item.book.id, myLibraryEntryId: item.myLibraryEntryId });
+
+  return (
+    <Link
+      href={myNote.href}
+      aria-label={myNote.hasNote ? '내 노트 보기' : '내 노트 쓰기'}
+      onClick={myNote.onClick}
+      className="text-primary hover:bg-primary/5 focus-visible:ring-ring/50 relative z-10 -mr-2 ml-auto flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3"
+    >
+      {myNote.hasNote ? (
+        <BookOpen className="size-4" aria-hidden="true" />
+      ) : (
+        <PenLine className="size-4" aria-hidden="true" />
+      )}
+      <span aria-hidden="true">
+        내 노트<span className="hidden sm:inline">{myNote.hasNote ? ' 보기' : ' 쓰기'}</span>
+      </span>
+    </Link>
   );
 }

@@ -1,4 +1,10 @@
-import { type ApiResponse, type FeedPage, type FeedTab, apiRequest, buildQueryString } from '@/lib';
+import {
+  type ApiResponse,
+  type FeedTab,
+  type PostWithBookPage,
+  apiRequest,
+  buildQueryString,
+} from '@/lib';
 
 interface FeedOptions {
   cursor?: string;
@@ -9,7 +15,7 @@ function getFeed(
   tab: FeedTab,
   { cursor, limit }: FeedOptions = {},
   token?: string | null,
-): Promise<ApiResponse<FeedPage>> {
+): Promise<ApiResponse<PostWithBookPage>> {
   return apiRequest(`/feed?${buildQueryString({ tab, cursor, limit })}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
   });

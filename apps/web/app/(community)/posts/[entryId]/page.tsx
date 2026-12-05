@@ -14,7 +14,7 @@ import {
   StatusNotice,
 } from '@/components/common';
 import { Button } from '@/components/ui';
-import { type FeedItemBook, GENRE_LABELS, type PostDetail, formatRelativeTime } from '@/lib';
+import { type BookSummary, GENRE_LABELS, type PostDetail, formatRelativeTime } from '@/lib';
 import { useAuthStore } from '@/store/authStore';
 import { usePost } from './_hooks/usePost';
 
@@ -146,7 +146,7 @@ function PostByline({ user, createdAt }: Pick<PostDetail, 'user' | 'createdAt'>)
   );
 }
 
-function PostBook({ book, rating }: { book: FeedItemBook; rating: number | null }) {
+function PostBook({ book, rating }: { book: BookSummary; rating: number | null }) {
   return (
     <div className="border-primary/15 border-y py-6">
       <Link
