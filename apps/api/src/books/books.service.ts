@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import { PostItemsService, postEntryInclude } from 'src/posts/post-items.service';
+import { PostItemsService, postEntryInclude } from 'src/community/posts/post-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { ALADIN_SEARCH_URL } from './lib/constants';

@@ -5,8 +5,8 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
-import { PostsController, VIEW_RATE_LIMIT_PER_MINUTE } from 'src/posts/posts.controller';
-import { PostsService } from 'src/posts/posts.service';
+import { PostsController, VIEW_RATE_LIMIT_PER_MINUTE } from 'src/community/posts/posts.controller';
+import { PostsService } from 'src/community/posts/posts.service';
 
 // 현재 조회수 엔드포인트에만 요청 제한이 걸려 있다. 실제로 HTTP 요청에서 429가 나는지 확인한다.
 describe('POST /posts/:entryId/view throttling (e2e)', () => {

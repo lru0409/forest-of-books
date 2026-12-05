@@ -2,9 +2,9 @@ import { NotFoundException } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 
 import type { BooksService } from 'src/books/books.service';
-import type { CommunityService } from 'src/community/community.service';
+import type { PostsService } from 'src/community/posts/posts.service';
+import type { RankingsService } from 'src/community/rankings/rankings.service';
 import type { LibraryService } from 'src/library/library.service';
-import type { PostsService } from 'src/posts/posts.service';
 
 // 실제 DB를 쓰는 테스트라서 로컬 DB를 TEST_DATABASE_URL로 지정했을 때만 실행한다.
 // (프로덕션 DB를 건드리지 않도록 localhost/127.0.0.1이 아니면 건너뜀)
@@ -36,7 +36,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
 
   let prisma: (typeof import('@repo/db'))['prisma'];
   let booksService: BooksService;
-  let communityService: CommunityService;
+  let rankingsService: RankingsService;
   let libraryService: LibraryService;
   let postsService: PostsService;
 
@@ -45,11 +45,11 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
     process.env.DATABASE_URL = TEST_DATABASE_URL;
     ({ prisma } = await import('@repo/db'));
     const { PrismaService } = await import('src/prisma/prisma.service');
-    const { PostItemsService } = await import('src/posts/post-items.service');
+    const { PostItemsService } = await import('src/community/posts/post-items.service');
     const { BooksService } = await import('src/books/books.service');
-    const { CommunityService } = await import('src/community/community.service');
+    const { RankingsService } = await import('src/community/rankings/rankings.service');
     const { LibraryService } = await import('src/library/library.service');
-    const { PostsService } = await import('src/posts/posts.service');
+    const { PostsService } = await import('src/community/posts/posts.service');
     const prismaService = new PrismaService();
     const postItems = new PostItemsService(prismaService);
     booksService = new BooksService(
@@ -58,7 +58,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
       postItems,
     );
     postsService = new PostsService(prismaService, postItems);
-    communityService = new CommunityService(prismaService);
+    rankingsService = new RankingsService(prismaService);
     libraryService = new LibraryService(prismaService);
   });
 
@@ -226,7 +226,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
       });
       await createEntry(users[3]!.id, hidden!.id, { likeCount: BIG * 5, isPublic: false });
 
-      const result = await communityService.getPopularBooks(20);
+      const result = await rankingsService.getPopularBooks(20);
 
       const testBooks = result.filter((item) => item.book.title.startsWith(BOOK_TITLE_PREFIX));
       expect(testBooks.map((item) => item.book.id)).toEqual([top!.id, tieMany!.id, tieOne!.id]);
@@ -256,7 +256,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
         ],
       });
 
-      const result = await communityService.getPopularUsers(viewer!.id, 20);
+      const result = await rankingsService.getPopularUsers(viewer!.id, 20);
 
       const testUsers = result.filter((user) => user.nickname.startsWith(NICKNAME_PREFIX));
       expect(testUsers.map((user) => user.id)).toEqual([popular!.id, normal!.id]);
@@ -272,7 +272,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
       const book = await createBook('1');
       await createEntry(a.id, book.id);
 
-      const result = await communityService.getPopularUsers(undefined, 20);
+      const result = await rankingsService.getPopularUsers(undefined, 20);
 
       const found = result.find((user) => user.id === a.id);
       expect(found).toMatchObject({ isFollowing: false, followerCount: 0 });

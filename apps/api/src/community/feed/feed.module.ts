@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { AuthModule } from 'src/auth/auth.module';
-import { PostsModule } from 'src/posts/posts.module';
+import { PostsModule } from 'src/community/posts/posts.module';
 
 import { FeedController } from './feed.controller';
 import { FeedService } from './feed.service';

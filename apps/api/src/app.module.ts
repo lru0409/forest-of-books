@@ -12,9 +12,6 @@ import { BooksModule } from './books/books.module';
 import { LibraryModule } from './library/library.module';
 import { UsersModule } from './users/users.module';
 import { FollowModule } from './follow/follow.module';
-import { FeedModule } from './feed/feed.module';
-import { PostsModule } from './posts/posts.module';
-import { BookmarksModule } from './bookmarks/bookmarks.module';
 import { CommunityModule } from './community/community.module';
 
 @Module({
@@ -29,9 +26,6 @@ import { CommunityModule } from './community/community.module';
     LibraryModule,
     UsersModule,
     FollowModule,
-    FeedModule,
-    PostsModule,
-    BookmarksModule,
     CommunityModule,
   ],
   controllers: [AppController],

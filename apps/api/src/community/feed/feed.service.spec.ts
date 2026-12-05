@@ -7,7 +7,7 @@ import {
   PostWithBookEntry,
   PostItemsService,
   postWithBookEntryInclude,
-} from 'src/posts/post-items.service';
+} from 'src/community/posts/post-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { FeedService } from './feed.service';

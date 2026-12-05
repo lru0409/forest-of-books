@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 
 import { PrismaService } from 'src/prisma/prisma.service';
 
-import { CommunityService } from './community.service';
+import { RankingsService } from './rankings.service';
 
 type MockPrismaService = {
   libraryEntry: { groupBy: jest.Mock };
@@ -25,8 +25,8 @@ const makeBook = (id: string) => ({
   createdAt: NOW,
 });
 
-describe('CommunityService', () => {
-  let service: CommunityService;
+describe('RankingsService', () => {
+  let service: RankingsService;
   let mockPrisma: MockPrismaService;
 
   beforeEach(async () => {
@@ -39,10 +39,10 @@ describe('CommunityService', () => {
     };
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [CommunityService, { provide: PrismaService, useValue: mockPrisma }],
+      providers: [RankingsService, { provide: PrismaService, useValue: mockPrisma }],
     }).compile();
 
-    service = module.get<CommunityService>(CommunityService);
+    service = module.get<RankingsService>(RankingsService);
   });
 
   afterEach(() => {

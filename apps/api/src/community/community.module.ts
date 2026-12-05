@@ -1,13 +1,11 @@
 import { Module } from '@nestjs/common';
 
-import { AuthModule } from 'src/auth/auth.module';
-
-import { CommunityController } from './community.controller';
-import { CommunityService } from './community.service';
+import { BookmarksModule } from './bookmarks/bookmarks.module';
+import { FeedModule } from './feed/feed.module';
+import { PostsModule } from './posts/posts.module';
+import { RankingsModule } from './rankings/rankings.module';
 
 @Module({
-  imports: [AuthModule],
-  controllers: [CommunityController],
-  providers: [CommunityService],
+  imports: [PostsModule, FeedModule, BookmarksModule, RankingsModule],
 })
 export class CommunityModule {}

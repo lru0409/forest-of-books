@@ -6,7 +6,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { PostItemsService, postEntryInclude } from 'src/posts/post-items.service';
+import { PostItemsService, postEntryInclude } from 'src/community/posts/post-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { BooksService } from './books.service';

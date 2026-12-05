@@ -1,5 +1,5 @@
 import { Genre } from '@repo/db';
-import { PostItemResponseDto } from 'src/posts/dto';
+import { PostItemResponseDto } from 'src/community/posts/dto';
 
 export class BookDetailResponseDto {
   id!: string;

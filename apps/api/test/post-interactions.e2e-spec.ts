@@ -1,7 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 
-import type { BookmarksService } from 'src/bookmarks/bookmarks.service';
-import type { PostsService } from 'src/posts/posts.service';
+import type { BookmarksService } from 'src/community/bookmarks/bookmarks.service';
+import type { PostsService } from 'src/community/posts/posts.service';
 
 // 실제 DB를 쓰는 테스트라서 로컬 DB를 TEST_DATABASE_URL로 지정했을 때만 실행한다.
 // (프로덕션 DB를 건드리지 않도록 localhost/127.0.0.1이 아니면 건너뜀)
@@ -39,9 +39,9 @@ describeWithDb('post interactions (real db)', () => {
     process.env.DATABASE_URL = TEST_DATABASE_URL;
     ({ prisma } = await import('@repo/db'));
     const { PrismaService } = await import('src/prisma/prisma.service');
-    const { PostItemsService } = await import('src/posts/post-items.service');
-    const { PostsService } = await import('src/posts/posts.service');
-    const { BookmarksService } = await import('src/bookmarks/bookmarks.service');
+    const { PostItemsService } = await import('src/community/posts/post-items.service');
+    const { PostsService } = await import('src/community/posts/posts.service');
+    const { BookmarksService } = await import('src/community/bookmarks/bookmarks.service');
     const prismaService = new PrismaService();
     const postItems = new PostItemsService(prismaService);
     postsService = new PostsService(prismaService, postItems);

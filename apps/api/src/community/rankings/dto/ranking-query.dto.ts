@@ -1,7 +1,7 @@
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 
-export class CommunityListQueryDto {
+export class RankingListQueryDto {
   @IsOptional()
   @Type(() => Number)
   @IsInt()

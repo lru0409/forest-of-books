@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { LATEST_SORT } from 'src/common/pagination/cursor';
-import { PostItemsService, postWithBookEntryInclude } from 'src/posts/post-items.service';
+import { PostItemsService, postWithBookEntryInclude } from 'src/community/posts/post-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { BookmarkItemResponseDto, BookmarkListResponseDto } from './dto';

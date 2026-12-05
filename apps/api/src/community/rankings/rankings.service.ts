@@ -1,18 +1,18 @@
 import { Injectable } from '@nestjs/common';
 
-import { POPULAR_WINDOW_MS } from 'src/feed/constants/feed.constant';
+import { POPULAR_WINDOW_MS } from 'src/community/feed/constants/feed.constant';
 import { PrismaService } from 'src/prisma/prisma.service';
 
-import { CommunityBookResponseDto, CommunityUserResponseDto } from './dto';
+import { PopularBookResponseDto, PopularUserResponseDto } from './dto';
 
 const DEFAULT_LIMIT = 5;
 
 @Injectable()
-export class CommunityService {
+export class RankingsService {
   constructor(private readonly prisma: PrismaService) {}
 
   // 최근 공개된 노트를 책별로 묶어 좋아요 합계, 노트 수 순으로 정렬한다
-  async getPopularBooks(limit = DEFAULT_LIMIT): Promise<CommunityBookResponseDto[]> {
+  async getPopularBooks(limit = DEFAULT_LIMIT): Promise<PopularBookResponseDto[]> {
     const groups = await this.prisma.libraryEntry.groupBy({
       by: ['bookId'],
       where: { isPublic: true, createdAt: { gte: new Date(Date.now() - POPULAR_WINDOW_MS) } },
@@ -56,7 +56,7 @@ export class CommunityService {
   async getPopularUsers(
     viewerId: string | undefined,
     limit = DEFAULT_LIMIT,
-  ): Promise<CommunityUserResponseDto[]> {
+  ): Promise<PopularUserResponseDto[]> {
     const users = await this.prisma.user.findMany({
       where: {
         libraryEntries: { some: { isPublic: true } },
