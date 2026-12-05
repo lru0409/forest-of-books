@@ -2,10 +2,13 @@ import { createHash } from 'node:crypto';
 
 import { Injectable, NotFoundException } from '@nestjs/common';
 
+import { LATEST_SORT } from 'src/common/pagination/cursor';
 import { PrismaService } from 'src/prisma/prisma.service';
 
-import { PostDetailResponseDto } from './dto';
-import { PostItemsService, postWithBookEntryInclude } from './post-items.service';
+import { PostDetailResponseDto, PostListResponseDto } from './dto';
+import { PostItemsService, postEntryInclude, postWithBookEntryInclude } from './post-items.service';
+
+const DEFAULT_BOOK_POSTS_LIMIT = 20;
 
 @Injectable()
 export class PostsService {
@@ -28,6 +31,37 @@ export class PostsService {
     if (!item) throw new NotFoundException('노트를 찾을 수 없습니다.');
 
     return { ...item, note: entry.note };
+  }
+
+  async findByBook(
+    bookId: string,
+    viewerId: string | undefined,
+    cursor?: string,
+    limit = DEFAULT_BOOK_POSTS_LIMIT,
+  ): Promise<PostListResponseDto> {
+    const book = await this.prisma.book.findUnique({ where: { id: bookId }, select: { id: true } });
+    if (!book) throw new NotFoundException('책을 찾을 수 없습니다.');
+
+    const rows = await this.prisma.libraryEntry.findMany({
+      where: {
+        bookId,
+        isPublic: true,
+        ...LATEST_SORT.where(cursor),
+      },
+      orderBy: LATEST_SORT.orderBy,
+      take: limit + 1,
+      include: postEntryInclude,
+    });
+
+    const hasMore = rows.length > limit;
+    const page = rows.slice(0, limit);
+    const last = page[page.length - 1];
+
+    return {
+      items: await this.postItemsService.toPostItems(page, viewerId),
+      nextCursor:
+        hasMore && last ? LATEST_SORT.encode({ createdAt: last.createdAt, id: last.id }) : null,
+    };
   }
 
   async like(entryId: string, userId: string): Promise<void> {

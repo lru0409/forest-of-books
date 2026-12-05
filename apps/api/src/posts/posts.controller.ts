@@ -7,6 +7,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -16,8 +17,9 @@ import type { Request } from 'express';
 import { User } from '@repo/db';
 import { OptionalAuth } from 'src/auth/decorators/optional-auth.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { CursorPaginationQueryDto } from 'src/common/pagination/cursor-pagination-query.dto';
 
-import { PostDetailResponseDto } from './dto';
+import { PostDetailResponseDto, PostListResponseDto } from './dto';
 import { PostsService } from './posts.service';
 
 export const VIEW_RATE_LIMIT_PER_MINUTE = 20; // 조회수 엔드포인트의 요청 제한
@@ -56,5 +58,22 @@ export class PostsController {
   recordView(@Param('entryId') entryId: string, @Req() req: Request): Promise<void> {
     const viewerId = (req.user as User | undefined)?.id;
     return this.postsService.recordView(entryId, viewerId, req.ip ?? 'unknown');
+  }
+}
+
+@Controller('books/:bookId/notes')
+export class BookPostsController {
+  constructor(private readonly postsService: PostsService) {}
+
+  @Get()
+  @OptionalAuth()
+  @UseGuards(JwtAuthGuard)
+  findByBook(
+    @Param('bookId') bookId: string,
+    @Query() query: CursorPaginationQueryDto,
+    @Req() req: Request,
+  ): Promise<PostListResponseDto> {
+    const viewerId = (req.user as User | undefined)?.id;
+    return this.postsService.findByBook(bookId, viewerId, query.cursor, query.limit);
   }
 }

@@ -9,7 +9,6 @@ import { BooksService } from './books.service';
 type MockBooksService = {
   search: jest.Mock;
   findOne: jest.Mock;
-  findNotes: jest.Mock;
 };
 
 const mockJwtAuthGuard = { canActivate: () => true };
@@ -20,7 +19,6 @@ const requestWithUser = (userId?: string): Request =>
 const createMockBooksService = (): MockBooksService => ({
   search: jest.fn(),
   findOne: jest.fn(),
-  findNotes: jest.fn(),
 });
 
 describe('BooksController', () => {
@@ -101,16 +99,6 @@ describe('BooksController', () => {
       await controller.findOne('book-1', requestWithUser());
 
       expect(mockBooksService.findOne).toHaveBeenCalledWith('book-1', undefined);
-    });
-  });
-
-  describe('findNotes', () => {
-    it('책 id, 조회자 id, cursor, limit을 service에 전달', async () => {
-      mockBooksService.findNotes.mockResolvedValue({ items: [], nextCursor: null });
-
-      await controller.findNotes('book-1', { cursor: 'c', limit: 5 }, requestWithUser('user-1'));
-
-      expect(mockBooksService.findNotes).toHaveBeenCalledWith('book-1', 'user-1', 'c', 5);
     });
   });
 });

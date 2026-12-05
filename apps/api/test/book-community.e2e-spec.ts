@@ -4,6 +4,7 @@ import type { ConfigService } from '@nestjs/config';
 import type { BooksService } from 'src/books/books.service';
 import type { CommunityService } from 'src/community/community.service';
 import type { LibraryService } from 'src/library/library.service';
+import type { PostsService } from 'src/posts/posts.service';
 
 // 실제 DB를 쓰는 테스트라서 로컬 DB를 TEST_DATABASE_URL로 지정했을 때만 실행한다.
 // (프로덕션 DB를 건드리지 않도록 localhost/127.0.0.1이 아니면 건너뜀)
@@ -37,6 +38,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
   let booksService: BooksService;
   let communityService: CommunityService;
   let libraryService: LibraryService;
+  let postsService: PostsService;
 
   beforeAll(async () => {
     // @repo/db는 import 시점의 DATABASE_URL로 Pool을 만들기 때문에 import 전에 바꿔야 함
@@ -47,12 +49,15 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
     const { BooksService } = await import('src/books/books.service');
     const { CommunityService } = await import('src/community/community.service');
     const { LibraryService } = await import('src/library/library.service');
+    const { PostsService } = await import('src/posts/posts.service');
     const prismaService = new PrismaService();
+    const postItems = new PostItemsService(prismaService);
     booksService = new BooksService(
       { get: () => undefined } as unknown as ConfigService,
       prismaService,
-      new PostItemsService(prismaService),
+      postItems,
     );
+    postsService = new PostsService(prismaService, postItems);
     communityService = new CommunityService(prismaService);
     libraryService = new LibraryService(prismaService);
   });
@@ -153,7 +158,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
 
     it('없는 책은 NotFoundException', async () => {
       await expect(booksService.findOne('missing')).rejects.toBeInstanceOf(NotFoundException);
-      await expect(booksService.findNotes('missing', undefined)).rejects.toBeInstanceOf(
+      await expect(postsService.findByBook('missing', undefined)).rejects.toBeInstanceOf(
         NotFoundException,
       );
     });
@@ -177,29 +182,29 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
     it('그 책의 공개 노트만 최신순으로 cursor 페이지네이션', async () => {
       const { book, oldest, middle, newest } = await setup();
 
-      const first = await booksService.findNotes(book.id, undefined, undefined, 2);
+      const first = await postsService.findByBook(book.id, undefined, undefined, 2);
       expect(first.items.map((item) => item.entryId)).toEqual([newest.id, middle.id]);
 
-      const second = await booksService.findNotes(book.id, undefined, first.nextCursor!, 2);
+      const second = await postsService.findByBook(book.id, undefined, first.nextCursor!, 2);
       expect(second.items.map((item) => item.entryId)).toEqual([oldest.id]);
       expect(second.nextCursor).toBeNull();
     });
 
-    it('로그인하면 내 공개 노트는 목록에서 빠짐', async () => {
+    it('로그인해도 내 공개 노트를 목록에 포함 (고정 표시는 화면에서 처리)', async () => {
       const { book, oldest, middle, newest } = await setup();
 
-      const result = await booksService.findNotes(book.id, oldest.userId, undefined, 10);
-      expect(result.items.map((item) => item.entryId)).toEqual([newest.id, middle.id]);
+      const result = await postsService.findByBook(book.id, oldest.userId, undefined, 10);
+      expect(result.items.map((item) => item.entryId)).toEqual([newest.id, middle.id, oldest.id]);
     });
 
     it('cursor가 가리키는 노트가 삭제돼도 다음 페이지에 남은 노트를 반환', async () => {
       const { book, oldest, middle, newest } = await setup();
 
-      const first = await booksService.findNotes(book.id, undefined, undefined, 2);
+      const first = await postsService.findByBook(book.id, undefined, undefined, 2);
       expect(first.items.map((item) => item.entryId)).toEqual([newest.id, middle.id]);
       await prisma.libraryEntry.delete({ where: { id: middle.id } });
 
-      const second = await booksService.findNotes(book.id, undefined, first.nextCursor!, 2);
+      const second = await postsService.findByBook(book.id, undefined, first.nextCursor!, 2);
       expect(second.items.map((item) => item.entryId)).toEqual([oldest.id]);
     });
   });

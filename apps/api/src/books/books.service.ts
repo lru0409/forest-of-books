@@ -7,8 +7,6 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import { LATEST_SORT } from 'src/common/pagination/cursor';
-import { PostListResponseDto } from 'src/posts/dto';
 import { PostItemsService, postEntryInclude } from 'src/posts/post-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -17,8 +15,6 @@ import type { AladinSearchResponse } from './lib/aladin-api.types';
 import { mapAladinCategoryToGenre } from './lib/map-aladin-category-to-genre';
 import { BookDetailResponseDto } from './dto/book-detail-response.dto';
 import { SearchBookItemDto, SearchBooksResponseDto } from './dto/search-book-response.dto';
-
-const DEFAULT_NOTES_LIMIT = 20;
 
 @Injectable()
 export class BooksService {
@@ -121,38 +117,6 @@ export class BooksService {
       completedCount,
       myNoteId: myEntry?.id ?? null,
       myPublicNote: myPublicNote ?? null,
-    };
-  }
-
-  async findNotes(
-    bookId: string,
-    viewerId: string | undefined,
-    cursor?: string,
-    limit = DEFAULT_NOTES_LIMIT,
-  ): Promise<PostListResponseDto> {
-    const book = await this.prisma.book.findUnique({ where: { id: bookId }, select: { id: true } });
-    if (!book) throw new NotFoundException('책을 찾을 수 없습니다.');
-
-    const rows = await this.prisma.libraryEntry.findMany({
-      where: {
-        bookId,
-        isPublic: true,
-        ...(viewerId && { userId: { not: viewerId } }), // 내 노트는 목록에서는 뺀다
-        ...LATEST_SORT.where(cursor),
-      },
-      orderBy: LATEST_SORT.orderBy,
-      take: limit + 1,
-      include: postEntryInclude,
-    });
-
-    const hasMore = rows.length > limit;
-    const page = rows.slice(0, limit);
-    const last = page[page.length - 1];
-
-    return {
-      items: await this.postItemsService.toPostItems(page, viewerId),
-      nextCursor:
-        hasMore && last ? LATEST_SORT.encode({ createdAt: last.createdAt, id: last.id }) : null,
     };
   }
 }

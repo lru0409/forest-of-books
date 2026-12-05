@@ -4,13 +4,14 @@ import type { Request } from 'express';
 
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 
-import { PostsController } from './posts.controller';
+import { BookPostsController, PostsController } from './posts.controller';
 import { PostsService } from './posts.service';
 
 const mockJwtAuthGuard = { canActivate: () => true };
 
 type MockPostsService = {
   findOne: jest.Mock;
+  findByBook: jest.Mock;
   like: jest.Mock;
   unlike: jest.Mock;
   recordView: jest.Mock;
@@ -21,18 +22,20 @@ const requestWithUser = (userId?: string, ip = '1.2.3.4'): Request =>
 
 describe('PostsController', () => {
   let controller: PostsController;
+  let bookPostsController: BookPostsController;
   let mockPostsService: MockPostsService;
 
   beforeEach(async () => {
     mockPostsService = {
       findOne: jest.fn(),
+      findByBook: jest.fn(),
       like: jest.fn(),
       unlike: jest.fn(),
       recordView: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
-      controllers: [PostsController],
+      controllers: [PostsController, BookPostsController],
       providers: [{ provide: PostsService, useValue: mockPostsService }],
     })
       .overrideGuard(JwtAuthGuard)
@@ -42,6 +45,7 @@ describe('PostsController', () => {
       .compile();
 
     controller = module.get<PostsController>(PostsController);
+    bookPostsController = module.get<BookPostsController>(BookPostsController);
   });
 
   afterEach(() => {
@@ -91,6 +95,20 @@ describe('PostsController', () => {
       await controller.recordView('entry-1', requestWithUser());
 
       expect(mockPostsService.recordView).toHaveBeenCalledWith('entry-1', undefined, '1.2.3.4');
+    });
+  });
+
+  describe('findByBook', () => {
+    it('책 id, 조회자 id, cursor, limit을 서비스에 전달', async () => {
+      mockPostsService.findByBook.mockResolvedValue({ items: [], nextCursor: null });
+
+      await bookPostsController.findByBook(
+        'book-1',
+        { cursor: 'c', limit: 5 },
+        requestWithUser('user-1'),
+      );
+
+      expect(mockPostsService.findByBook).toHaveBeenCalledWith('book-1', 'user-1', 'c', 5);
     });
   });
 });

@@ -1,9 +1,10 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
+import { LATEST_SORT } from 'src/common/pagination/cursor';
 import { PrismaService } from 'src/prisma/prisma.service';
 
-import { PostItemsService, postWithBookEntryInclude } from './post-items.service';
+import { PostItemsService, postEntryInclude, postWithBookEntryInclude } from './post-items.service';
 import { PostsService } from './posts.service';
 
 type MockTx = {
@@ -13,10 +14,11 @@ type MockTx = {
 };
 
 type MockPrismaService = {
-  libraryEntry: { findUnique: jest.Mock };
+  book: { findUnique: jest.Mock };
+  libraryEntry: { findUnique: jest.Mock; findMany: jest.Mock };
   $transaction: jest.Mock;
 };
-type MockPostItemsService = { toPostWithBookItems: jest.Mock };
+type MockPostItemsService = { toPostItems: jest.Mock; toPostWithBookItems: jest.Mock };
 
 const entry = { id: 'entry-1', userId: 'author-1', isPublic: true, note: '전체 노트' };
 const feedItem = { entryId: 'entry-1', notePreview: '전체 노트' };
@@ -34,12 +36,16 @@ describe('PostsService', () => {
       libraryEntry: { update: jest.fn() },
     };
     mockPrisma = {
-      libraryEntry: { findUnique: jest.fn() },
+      book: { findUnique: jest.fn() },
+      libraryEntry: { findUnique: jest.fn(), findMany: jest.fn() },
       $transaction: jest
         .fn()
         .mockImplementation((callback: (tx: MockTx) => Promise<unknown>) => callback(mockTx)),
     };
-    mockPostItems = { toPostWithBookItems: jest.fn().mockResolvedValue([feedItem]) };
+    mockPostItems = {
+      toPostItems: jest.fn(),
+      toPostWithBookItems: jest.fn().mockResolvedValue([feedItem]),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -254,6 +260,70 @@ describe('PostsService', () => {
       await expect(service.recordView('missing', 'viewer-1', '1.2.3.4')).rejects.toBeInstanceOf(
         NotFoundException,
       );
+    });
+  });
+
+  describe('findByBook', () => {
+    const t = (day: number) => new Date(`2026-01-0${day}T00:00:00.000Z`);
+
+    beforeEach(() => {
+      mockPrisma.book.findUnique.mockResolvedValue({ id: 'book-1' });
+      mockPrisma.libraryEntry.findMany.mockResolvedValue([]);
+      mockPostItems.toPostItems.mockImplementation((rows: unknown[]) => Promise.resolve(rows));
+    });
+
+    it('책이 없으면 NotFoundException', async () => {
+      mockPrisma.book.findUnique.mockResolvedValue(null);
+
+      await expect(service.findByBook('missing', undefined)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(mockPrisma.libraryEntry.findMany).not.toHaveBeenCalled();
+    });
+
+    it('그 책의 공개 노트를 최신순으로 limit+1개 조회', async () => {
+      await service.findByBook('book-1', undefined, undefined, 10);
+
+      expect(mockPrisma.libraryEntry.findMany).toHaveBeenCalledWith({
+        where: { bookId: 'book-1', isPublic: true },
+        orderBy: LATEST_SORT.orderBy,
+        take: 11,
+        include: postEntryInclude,
+      });
+    });
+
+    it('cursor가 있으면 keyset 조건을 추가', async () => {
+      const cursor = LATEST_SORT.encode({ createdAt: t(5), id: 'e-9' });
+
+      await service.findByBook('book-1', undefined, cursor, 10);
+
+      expect(mockPrisma.libraryEntry.findMany).toHaveBeenCalledWith({
+        where: {
+          bookId: 'book-1',
+          isPublic: true,
+          OR: [{ createdAt: { lt: t(5) } }, { createdAt: t(5), id: { lt: 'e-9' } }],
+        },
+        orderBy: LATEST_SORT.orderBy,
+        take: 11,
+        include: postEntryInclude,
+      });
+    });
+
+    it('limit+1개가 조회되면 limit개만 변환하고 마지막 항목으로 nextCursor 생성', async () => {
+      const rows = [
+        { id: 'e-3', createdAt: t(3) },
+        { id: 'e-2', createdAt: t(2) },
+        { id: 'e-1', createdAt: t(1) },
+      ];
+      mockPrisma.libraryEntry.findMany.mockResolvedValue(rows);
+
+      const result = await service.findByBook('book-1', 'user-1', undefined, 2);
+
+      expect(mockPostItems.toPostItems).toHaveBeenCalledWith(rows.slice(0, 2), 'user-1');
+      expect(result).toEqual({
+        items: rows.slice(0, 2),
+        nextCursor: LATEST_SORT.encode({ createdAt: t(2), id: 'e-2' }),
+      });
     });
   });
 });

@@ -3,12 +3,12 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from 'src/auth/auth.module';
 
 import { PostItemsService } from './post-items.service';
-import { PostsController } from './posts.controller';
+import { BookPostsController, PostsController } from './posts.controller';
 import { PostsService } from './posts.service';
 
 @Module({
   imports: [AuthModule],
-  controllers: [PostsController],
+  controllers: [PostsController, BookPostsController],
   providers: [PostsService, PostItemsService],
   exports: [PostItemsService],
 })
