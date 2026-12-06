@@ -40,6 +40,7 @@ describe('isNavItemActive', () => {
     it('matches by prefix', () => {
       expect(isNavItemActive('/notes/add', '/notes')).toBe(true);
       expect(isNavItemActive('/settings/password', '/settings')).toBe(true);
+      expect(isNavItemActive('/saved', '/saved')).toBe(true);
     });
 
     it('does not match unrelated paths', () => {

@@ -14,5 +14,6 @@ export const GUEST_ONLY_ROUTES: { pattern: string; redirectTo: string }[] = [
 
 export const AUTH_NOTICE_ROUTES: { pattern: string; description: string }[] = [
   { pattern: '/notes', description: '로그인하고 나만의 서재를 확인해보세요.' },
+  { pattern: '/saved', description: '로그인하고 저장한 노트를 모아보세요.' },
   { pattern: '/profile', description: '로그인하고 내 프로필을 확인해보세요.' },
 ];

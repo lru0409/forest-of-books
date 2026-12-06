@@ -86,7 +86,7 @@ function PostDetailContent({ post }: { post: PostDetail }) {
         <PostByline user={user} createdAt={createdAt} />
         <PostBook book={book} rating={rating} />
         {note ? (
-          <p className="text-primary/90 max-w-[34em] text-[17px] leading-[1.9] whitespace-pre-wrap">
+          <p className="text-primary/90 text-[17px] leading-[1.9] whitespace-pre-wrap">
             {note}
           </p>
         ) : (

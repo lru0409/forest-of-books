@@ -12,7 +12,7 @@ export function MobileBottomNavigation() {
     <div className="fixed bottom-3 z-40 flex w-full justify-center md:hidden">
       <nav
         aria-label="주요 메뉴"
-        className="bg-primary flex items-center gap-7 rounded-full p-1.5 shadow-lg"
+        className="bg-primary flex items-center gap-5 rounded-full p-1.5 shadow-lg"
       >
         {navItems.map(({ href, icon: Icon, label, isActive }) => {
           return (
