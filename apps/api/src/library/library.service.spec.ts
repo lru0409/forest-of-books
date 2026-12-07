@@ -161,9 +161,7 @@ describe('LibraryService', () => {
     it('비공개 항목이고 본인이 아니면 NotFoundException', async () => {
       mockPrisma.libraryEntry.findUnique.mockResolvedValue({ ...entry, isPublic: false });
 
-      await expect(service.findOne('entry-1', 'user-2')).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
+      await expect(service.findOne('entry-1', 'user-2')).rejects.toBeInstanceOf(NotFoundException);
     });
 
     it('비공개 항목이어도 본인이면 조회 가능', async () => {
@@ -230,6 +228,31 @@ describe('LibraryService', () => {
       expect(mockPrisma.book.create).not.toHaveBeenCalled();
     });
 
+    it('book에 정의되지 않은 필드(id 등)는 저장하지 않음', async () => {
+      mockPrisma.book.upsert.mockResolvedValue(book);
+      mockPrisma.libraryEntry.create.mockResolvedValue(entry);
+
+      const withExtraId = { ...bookInput, id: 'kakao-id' };
+      await service.create('user-1', { book: withExtraId, note: noteInput });
+
+      const [[upsertArgs]] = mockPrisma.book.upsert.mock.calls as [[{ create: object }]];
+      expect(upsertArgs.create).not.toHaveProperty('id');
+    });
+
+    it('genre가 없으면 OTHER로 저장', async () => {
+      mockPrisma.book.create.mockResolvedValue({ ...book, isbn: null, genre: 'OTHER' });
+      mockPrisma.libraryEntry.create.mockResolvedValue(entry);
+
+      await service.create('user-1', {
+        book: { title: '수동입력', author: '작가' },
+        note: noteInput,
+      });
+
+      expect(mockPrisma.book.create).toHaveBeenCalledWith({
+        data: { title: '수동입력', author: '작가', genre: 'OTHER' },
+      });
+    });
+
     it('isbn이 없으면 항상 새 book 생성', async () => {
       const manualBook = { title: '수동입력', author: '작가', genre: 'ESSAY' as const };
       mockPrisma.book.create.mockResolvedValue({ ...book, isbn: null });
@@ -289,9 +312,9 @@ describe('LibraryService', () => {
       const otherError = new Error('db down');
       mockPrisma.libraryEntry.create.mockRejectedValue(otherError);
 
-      await expect(
-        service.create('user-1', { book: bookInput, note: noteInput }),
-      ).rejects.toBe(otherError);
+      await expect(service.create('user-1', { book: bookInput, note: noteInput })).rejects.toBe(
+        otherError,
+      );
     });
 
     describe('bookId로 등록', () => {
@@ -397,9 +420,7 @@ describe('LibraryService', () => {
     it('항목이 없으면 NotFoundException', async () => {
       mockPrisma.libraryEntry.findUnique.mockResolvedValue(null);
 
-      await expect(service.remove('missing', 'user-1')).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
+      await expect(service.remove('missing', 'user-1')).rejects.toBeInstanceOf(NotFoundException);
       expect(mockPrisma.libraryEntry.delete).not.toHaveBeenCalled();
     });
 
@@ -414,18 +435,14 @@ describe('LibraryService', () => {
     it('남의 공개 항목이면 ForbiddenException', async () => {
       mockPrisma.libraryEntry.findUnique.mockResolvedValue({ ...entry, isPublic: true });
 
-      await expect(service.remove('entry-1', 'user-2')).rejects.toBeInstanceOf(
-        ForbiddenException,
-      );
+      await expect(service.remove('entry-1', 'user-2')).rejects.toBeInstanceOf(ForbiddenException);
       expect(mockPrisma.libraryEntry.delete).not.toHaveBeenCalled();
     });
 
     it('남의 비공개 항목이면 NotFoundException', async () => {
       mockPrisma.libraryEntry.findUnique.mockResolvedValue({ ...entry, isPublic: false });
 
-      await expect(service.remove('entry-1', 'user-2')).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
+      await expect(service.remove('entry-1', 'user-2')).rejects.toBeInstanceOf(NotFoundException);
       expect(mockPrisma.libraryEntry.delete).not.toHaveBeenCalled();
     });
   });

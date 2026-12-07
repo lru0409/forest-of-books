@@ -15,8 +15,7 @@
 ## 보안/입력 검증
 
 - [ ] `ValidationPipe`에 `whitelist: true` 적용 (`apps/api/src/main.ts`)
-  - 지금은 DTO에 없는 필드도 남아서 `library.service.ts`의 `book.create({ ...dto.book })`에 `id`, `createdAt` 같은 컬럼이 섞여 들어갈 수 있음 (코드상 추정, 미검증)
-  - 또는 `create`에 필드를 명시해서 넘기기
+  - `library.service.ts`의 book 생성은 필드를 명시해서 넘기도록 바꿨음. 다른 곳에도 spread로 DTO를 넘기는지 확인
 - [ ] `POST /library`의 `book`을 서버가 검증하지 않아 임의 정보로 isbn을 선점/오염시킬 수 있음 (먼저 등록된 값이 모두에게 공유됨)
   - 알라딘 조회로 isbn 정보 검증, isbn 형식 검증, 신뢰할 수 없는 책은 공유하지 않기, 어드민 수정 기능 중 검토
 
@@ -34,11 +33,6 @@
 
 ## 책 정보 API
 
-- [ ] 알라딘 OpenAPI 종료 대응 (책 검색이 지금 동작하지 않음)
-  - 알라딘 공지상 2026-10-30에 기존 인증키 호출 종료 ([공지](https://blog.aladin.co.kr/openapi/17486624))
-  - 2026-12-04 직접 호출 결과: `errorCode 999`, "www.aladin.co.kr 도메인을 통한 OpenAPI서비스는 종료되었습니다." (`aladin.co.kr`, `ttb.aladin.co.kr`도 같음)
-  - 영향: `apps/api/src/books/books.service.ts`의 `search`, `notes/add` 책 검색, 장르 매핑(`map-aladin-category-to-genre`)
-  - 대체 후보 비교 후 교체: 카카오 책 검색, 네이버 책 검색, 국립중앙도서관 (장르/카테고리 제공 여부, 표지, 설명 필드, 호출 제한)
 - [ ] 책 상세에 책 소개(설명) 표시
   - 알라딘은 종료돼서 불가. 기본형도 목차·소개는 제공하지 않았고 프리미엄만 제공했음
   - 대체 API의 설명 필드(카카오 `contents`, 네이버 `description` 등, 둘 다 요약 수준)로 가능한지 위 교체 때 같이 확인

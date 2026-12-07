@@ -116,13 +116,13 @@ export class LibraryService {
       throw new BadRequestException('book 또는 bookId가 필요합니다.');
     }
 
-    return dto.book.isbn
-      ? this.prisma.book.upsert({
-          where: { isbn: dto.book.isbn },
-          update: {},
-          create: { ...dto.book },
-        })
-      : this.prisma.book.create({ data: { ...dto.book } });
+    // 클라이언트가 보낸 필드만 골라 쓴다 (검색 결과의 id 같은 값이 Book에 섞이지 않도록)
+    const { title, author, genre, publisher, coverUrl, isbn } = dto.book;
+    const data = { title, author, genre: genre ?? 'OTHER', publisher, coverUrl, isbn };
+
+    return isbn
+      ? this.prisma.book.upsert({ where: { isbn }, update: {}, create: data })
+      : this.prisma.book.create({ data });
   }
 
   private async ensureCanEdit(entryId: string, currentUserId: string): Promise<void> {

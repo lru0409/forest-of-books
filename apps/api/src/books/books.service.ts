@@ -1,7 +1,6 @@
 import {
   Injectable,
   InternalServerErrorException,
-  BadRequestException,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
@@ -10,9 +9,8 @@ import { ConfigService } from '@nestjs/config';
 import { PostItemsService, postEntryInclude } from 'src/community/posts/post-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
-import { ALADIN_SEARCH_URL } from './lib/constants';
-import type { AladinSearchResponse } from './lib/aladin-api.types';
-import { mapAladinCategoryToGenre } from './lib/map-aladin-category-to-genre';
+import { KAKAO_BOOK_SEARCH_MAX_PAGE, KAKAO_BOOK_SEARCH_URL } from './lib/constants';
+import type { KakaoBookSearchResponse } from './lib/kakao-book-api.types';
 import { BookDetailResponseDto } from './dto/book-detail-response.dto';
 import { SearchBookItemDto, SearchBooksResponseDto } from './dto/search-book-response.dto';
 
@@ -27,47 +25,48 @@ export class BooksService {
   ) {}
 
   async search(query: string, page = 1, limit = 10): Promise<SearchBooksResponseDto> {
-    const ttbKey = this.configService.get<string>('API_ALADIN_TTB_KEY');
-    if (!ttbKey) {
+    const restKey = this.configService.get<string>('API_KAKAO_REST_KEY');
+    if (!restKey) {
       throw new InternalServerErrorException('도서 검색 기능을 사용할 수 없습니다.');
     }
 
     const params = new URLSearchParams({
-      ttbkey: ttbKey,
-      Query: query,
-      QueryType: 'Keyword',
-      SearchTarget: 'Book',
-      start: String(page),
-      MaxResults: String(limit),
-      Version: '20131101',
-      Output: 'JS',
+      query,
+      page: String(page),
+      size: String(limit),
     });
 
-    const response = await fetch(`${ALADIN_SEARCH_URL}?${params.toString()}`);
+    const response = await fetch(`${KAKAO_BOOK_SEARCH_URL}?${params.toString()}`, {
+      headers: { Authorization: `KakaoAK ${restKey}` },
+    });
 
     if (!response.ok) {
-      this.logger.error(`Aladin book search failed: ${response.status}`);
+      this.logger.error(`Kakao book search failed: ${response.status}`);
       throw new InternalServerErrorException('도서 검색에 실패했습니다.');
     }
 
-    const data = (await response.json()) as AladinSearchResponse;
+    const data = (await response.json()) as KakaoBookSearchResponse;
 
-    if (data.errorCode) {
-      this.logger.error(`Aladin book search error: ${data.errorCode} ${data.errorMessage}`);
-      throw new BadRequestException('검색어를 확인해 주세요.');
-    }
+    const items: SearchBookItemDto[] = data.documents.map((doc) => {
+      // 카카오 isbn은 "ISBN10 ISBN13" 형태라 13자리를 우선 고른다
+      const isbnCandidates = doc.isbn.split(' ').filter(Boolean);
+      const isbn = isbnCandidates.find((value) => value.length === 13) ?? isbnCandidates[0] ?? '';
+      return {
+        id: isbn || doc.url,
+        title: doc.title,
+        author: doc.authors.join(', '),
+        ...(doc.publisher && { publisher: doc.publisher }),
+        ...(isbn && { isbn }),
+        ...(doc.thumbnail && { coverUrl: doc.thumbnail }),
+      };
+    });
 
-    const items: SearchBookItemDto[] = (data.item ?? []).map((item) => ({
-      id: String(item.itemId),
-      title: item.title,
-      author: item.author,
-      publisher: item.publisher,
-      isbn: item.isbn13,
-      coverUrl: item.cover,
-      genre: item.categoryName ? mapAladinCategoryToGenre(item.categoryName) : 'OTHER',
-    }));
+    // 카카오는 page를 최대 50까지만 허용하므로, 웹이 더 불러올 수 있는 범위까지만 total로 알려준다
+    const total = data.meta.is_end
+      ? (page - 1) * limit + items.length
+      : Math.min(data.meta.pageable_count, KAKAO_BOOK_SEARCH_MAX_PAGE * limit);
 
-    return { total: data.totalResults, items };
+    return { total, items };
   }
 
   async findOne(bookId: string, viewerId?: string): Promise<BookDetailResponseDto> {

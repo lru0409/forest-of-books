@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  InternalServerErrorException,
-  NotFoundException,
-} from '@nestjs/common';
+import { InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 
@@ -10,7 +6,7 @@ import { PostItemsService, postEntryInclude } from 'src/community/posts/post-ite
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { BooksService } from './books.service';
-import { ALADIN_SEARCH_URL } from './lib/constants';
+import { KAKAO_BOOK_SEARCH_URL } from './lib/constants';
 
 type MockConfigService = {
   get: jest.Mock;
@@ -56,7 +52,7 @@ describe('BooksService', () => {
   let fetchSpy: jest.SpyInstance;
 
   beforeEach(async () => {
-    mockConfigService = createMockConfigService({ API_ALADIN_TTB_KEY: 'test-ttb-key' });
+    mockConfigService = createMockConfigService({ API_KAKAO_REST_KEY: 'test-kakao-key' });
     mockPrisma = createMockPrisma();
     mockPostItems = { toPostItems: jest.fn() };
     fetchSpy = jest.spyOn(global, 'fetch');
@@ -78,7 +74,38 @@ describe('BooksService', () => {
   });
 
   describe('search', () => {
-    it('API_ALADIN_TTB_KEY 없으면 InternalServerErrorException', async () => {
+    const makeKakaoDoc = (overrides: Record<string, unknown> = {}) => ({
+      title: '토지',
+      contents: '박경리 대하소설',
+      url: 'https://search.daum.net/search?q=토지',
+      isbn: '8930057007 9788930057000',
+      datetime: '1994-01-01T00:00:00.000+09:00',
+      authors: ['박경리'],
+      publisher: '나남출판',
+      translators: [],
+      price: 10000,
+      sale_price: 9000,
+      thumbnail: 'https://search1.kakaocdn.net/thumb/R120x174/cover.jpg',
+      status: '정상',
+      ...overrides,
+    });
+
+    const makeKakaoResponse = (
+      documents: unknown[],
+      meta: { total_count?: number; pageable_count?: number; is_end?: boolean } = {},
+    ) =>
+      makeFetchResponse({
+        json: {
+          meta: {
+            total_count: meta.total_count ?? documents.length,
+            pageable_count: meta.pageable_count ?? documents.length,
+            is_end: meta.is_end ?? true,
+          },
+          documents,
+        },
+      }) as unknown as Response;
+
+    it('API_KAKAO_REST_KEY 없으면 InternalServerErrorException', async () => {
       mockConfigService = createMockConfigService({});
       const module: TestingModule = await Test.createTestingModule({
         providers: [
@@ -90,49 +117,32 @@ describe('BooksService', () => {
       }).compile();
       service = module.get<BooksService>(BooksService);
 
-      await expect(service.search('토지')).rejects.toThrow(InternalServerErrorException);
+      await expect(service.search('토지')).rejects.toBeInstanceOf(InternalServerErrorException);
       expect(fetchSpy).not.toHaveBeenCalled();
     });
 
-    it('Aladin 응답이 실패(ok: false)면 InternalServerErrorException', async () => {
+    it('카카오 응답이 실패(ok: false)면 InternalServerErrorException', async () => {
       fetchSpy.mockResolvedValue(
         makeFetchResponse({ ok: false, status: 500, json: {} }) as unknown as Response,
       );
 
-      await expect(service.search('토지')).rejects.toThrow(InternalServerErrorException);
+      await expect(service.search('토지')).rejects.toBeInstanceOf(InternalServerErrorException);
     });
 
-    it('Aladin 응답에 errorCode가 있으면 BadRequestException', async () => {
-      fetchSpy.mockResolvedValue(
-        makeFetchResponse({
-          json: { totalResults: 0, errorCode: 100, errorMessage: '잘못된 요청' },
-        }) as unknown as Response,
+    it('query/page/limit와 REST 키 헤더로 카카오 API를 호출', async () => {
+      fetchSpy.mockResolvedValue(makeKakaoResponse([]));
+
+      await service.search('토지', 2, 20);
+
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${KAKAO_BOOK_SEARCH_URL}?query=%ED%86%A0%EC%A7%80&page=2&size=20`,
+        { headers: { Authorization: 'KakaoAK test-kakao-key' } },
       );
-
-      await expect(service.search('토지')).rejects.toThrow(BadRequestException);
     });
 
-    it('정상 케이스: item 배열을 SearchBookItemDto로 매핑', async () => {
+    it('정상 케이스: documents를 SearchBookItemDto로 매핑', async () => {
       fetchSpy.mockResolvedValue(
-        makeFetchResponse({
-          json: {
-            totalResults: 1,
-            item: [
-              {
-                itemId: 123456,
-                title: '토지',
-                author: '박경리',
-                pubDate: '1994-01-01',
-                description: '설명',
-                publisher: '나남출판',
-                isbn13: '9788930057000',
-                cover: 'https://image.aladin.co.kr/cover.jpg',
-                categoryName: '국내도서>소설/시/희곡>한국소설',
-                bestRank: 1,
-              },
-            ],
-          },
-        }) as unknown as Response,
+        makeKakaoResponse([makeKakaoDoc({ authors: ['박경리', '홍길동'] })]),
       );
 
       const result = await service.search('토지');
@@ -141,73 +151,63 @@ describe('BooksService', () => {
         total: 1,
         items: [
           {
-            id: '123456',
+            id: '9788930057000',
             title: '토지',
-            author: '박경리',
+            author: '박경리, 홍길동',
             publisher: '나남출판',
             isbn: '9788930057000',
-            coverUrl: 'https://image.aladin.co.kr/cover.jpg',
-            genre: 'NOVEL',
+            coverUrl: 'https://search1.kakaocdn.net/thumb/R120x174/cover.jpg',
           },
         ],
       });
     });
 
-    it('data.item이 없으면 빈 배열 반환', async () => {
+    it('ISBN13이 없으면 ISBN10을 쓰고, ISBN이 아예 없으면 id는 url로 대체', async () => {
       fetchSpy.mockResolvedValue(
-        makeFetchResponse({ json: { totalResults: 0 } }) as unknown as Response,
+        makeKakaoResponse([
+          makeKakaoDoc({ isbn: '8930057007' }),
+          makeKakaoDoc({ isbn: '', url: 'https://search.daum.net/no-isbn' }),
+        ]),
       );
 
-      const result = await service.search('없는책');
+      const result = await service.search('토지');
 
-      expect(result).toEqual({ total: 0, items: [] });
+      expect(result.items[0]).toHaveProperty('id', '8930057007');
+      expect(result.items[0]).toHaveProperty('isbn', '8930057007');
+      expect(result.items[1]).toHaveProperty('id', 'https://search.daum.net/no-isbn');
+      expect(result.items[1]).not.toHaveProperty('isbn');
     });
 
-    it('categoryName이 없는 item이면 genre: OTHER', async () => {
+    it('빈 문자열인 출판사/표지는 응답에서 생략', async () => {
       fetchSpy.mockResolvedValue(
-        makeFetchResponse({
-          json: {
-            totalResults: 1,
-            item: [
-              {
-                itemId: 111,
-                title: '분류없음',
-                author: '작가',
-                pubDate: '2020-01-01',
-                description: '',
-                publisher: '출판사',
-                isbn13: '9780000000000',
-                cover: 'https://image.aladin.co.kr/none.jpg',
-                categoryName: '',
-                bestRank: 0,
-              },
-            ],
-          },
-        }) as unknown as Response,
+        makeKakaoResponse([makeKakaoDoc({ publisher: '', thumbnail: '' })]),
       );
 
-      const result = await service.search('분류없음');
+      const result = await service.search('토지');
 
-      expect(result.items[0]?.genre).toBe('OTHER');
+      expect(result.items).toStrictEqual([
+        { id: '9788930057000', title: '토지', author: '박경리', isbn: '9788930057000' },
+      ]);
     });
 
-    it('query/page/limit로 Aladin API를 올바른 파라미터로 호출', async () => {
+    it('마지막 페이지가 아니면 total은 pageable_count와 50페이지 한도 중 작은 값', async () => {
       fetchSpy.mockResolvedValue(
-        makeFetchResponse({ json: { totalResults: 0 } }) as unknown as Response,
+        makeKakaoResponse([makeKakaoDoc()], { pageable_count: 800, is_end: false }),
       );
 
-      await service.search('토지', 2, 20);
+      const result = await service.search('토지', 1, 10);
 
-      const calledUrl = fetchSpy.mock.calls[0][0] as string;
-      expect(calledUrl.startsWith(ALADIN_SEARCH_URL)).toBe(true);
+      expect(result.total).toBe(500);
+    });
 
-      const calledParams = new URLSearchParams(calledUrl.split('?')[1]);
-      expect(calledParams.get('ttbkey')).toBe('test-ttb-key');
-      expect(calledParams.get('Query')).toBe('토지');
-      expect(calledParams.get('QueryType')).toBe('Keyword');
-      expect(calledParams.get('SearchTarget')).toBe('Book');
-      expect(calledParams.get('start')).toBe('2');
-      expect(calledParams.get('MaxResults')).toBe('20');
+    it('마지막 페이지면 total은 지금까지 받은 건수', async () => {
+      fetchSpy.mockResolvedValue(
+        makeKakaoResponse([makeKakaoDoc(), makeKakaoDoc()], { pageable_count: 30, is_end: true }),
+      );
+
+      const result = await service.search('토지', 3, 10);
+
+      expect(result.total).toBe(22);
     });
   });
 

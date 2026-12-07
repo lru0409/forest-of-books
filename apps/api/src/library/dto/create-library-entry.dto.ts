@@ -25,8 +25,10 @@ export class CreateLibraryEntryBookDto {
   @IsString()
   author!: string;
 
+  // 생략하면 OTHER로 저장한다
+  @IsOptional()
   @IsEnum(Genre)
-  genre!: Genre;
+  genre?: Genre;
 
   @IsOptional()
   @IsString()

@@ -1,6 +1,6 @@
 import {
   type ApiResponse,
-  type Book,
+  type SearchBook,
   type BookDetail,
   type PostPage,
   apiRequest,
@@ -9,7 +9,7 @@ import {
 
 interface SearchBooksData {
   total: number;
-  items: Book[];
+  items: SearchBook[];
 }
 
 function searchBooks(query: string, page = 1, limit = 10): Promise<ApiResponse<SearchBooksData>> {

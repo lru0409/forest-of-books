@@ -14,11 +14,11 @@ import { Button } from '@/components/ui';
 import { Modal } from '@/components/layout';
 import { useDialog } from '@/context/dialog';
 import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
-import type { Book } from '@/lib';
+import type { NewBookInput, SearchBook } from '@/lib';
 import { useBookSearch } from './useBookSearch';
 
 interface SearchTabProps {
-  onAdd: (book: Book, color: string) => Promise<'success' | 'conflict' | 'error'>;
+  onAdd: (book: NewBookInput, color: string) => Promise<'success' | 'conflict' | 'error'>;
   onGoToManual: () => void;
 }
 
@@ -28,8 +28,9 @@ export function SearchTab({ onAdd, onGoToManual }: SearchTabProps) {
   const { query, setQuery, results, error, isLoadingMore, hasMore, viewState, sentinelRef } =
     useBookSearch();
 
-  const handleConfirmAdd = async (book: Book, color: string) => {
-    const result = await onAdd(book, color);
+  const handleConfirmAdd = async (book: SearchBook, color: string) => {
+    const { title, author, publisher, isbn, coverUrl } = book;
+    const result = await onAdd({ title, author, publisher, isbn, coverUrl }, color);
     if (result === 'success') {
       closeDialog();
       return;

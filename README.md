@@ -31,7 +31,6 @@
 | 구현 완료 | 인증, 서재, 피드, 좋아요, 팔로우, 랭킹, 프로필·설정, 책 상세  |
 | 진행 중   | 북마크(저장함), 노트 작성(위지윅 에디터 추가), 배포 환경 구성 |
 
-- **알려진 이슈**: 책 검색에 쓰던 알라딘 OpenAPI가 종료되어 현재 책 검색이 동작하지 않습니다. 대체 API(카카오, 네이버, 국립중앙도서관)를 비교해 교체할 예정입니다.
 - 세부 계획과 진행 사항은 [TODO.md](TODO.md)에서 관리합니다.
 
 ## 기술 스택
@@ -96,7 +95,7 @@ pnpm dev
 | `apps/api/.env`                     | `API_NAVER_*`, `API_KAKAO_*`, `API_GOOGLE_*` | 소셜 로그인 (CLIENT_ID, CLIENT_SECRET, CALLBACK_URL) |
 | `apps/api/.env`                     | `API_SMTP_*`, `API_EMAIL_FROM`               | 이메일 인증 코드 발송                                |
 | `apps/api/.env`                     | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`  | 프로필 이미지 스토리지                               |
-| `apps/api/.env`                     | `API_ALADIN_TTB_KEY`                         | 책 검색 (알라딘 종료로 교체 예정)                    |
+| `apps/api/.env`                     | `API_KAKAO_REST_KEY`                         | 책 검색 (카카오 책 검색 API)                         |
 | `apps/api/.env`, `packages/db/.env` | `DATABASE_URL`                               | DB 연결                                              |
 | `packages/db/.env`                  | `DIRECT_URL`                                 | 마이그레이션용 직접 연결                             |
 

@@ -1,6 +1,6 @@
 import {
   type ApiResponse,
-  type Book,
+  type NewBookInput,
   type LibraryEntryListItem,
   type LibraryEntryDetailItem,
   type LibraryEntryNotePatch,
@@ -32,7 +32,7 @@ function getLibraryEntry(
 }
 
 function createEntry(
-  book: Omit<Book, 'id'>,
+  book: NewBookInput,
   color: string,
   token: string,
 ): Promise<ApiResponse<LibraryEntryDetailItem>> {

@@ -3,13 +3,13 @@
 import { useMemo, useState } from 'react';
 
 import type { InputState } from '@/components/ui/input';
-import type { Book, Genre } from '@/lib';
+import type { Genre, NewBookInput } from '@/lib';
 
 type Feedback = { state: InputState; message?: string };
 type TouchedField = 'title' | 'author' | 'genre' | 'color';
 
 export function useManualBookForm(
-  onAdd: (book: Omit<Book, 'id'>, color: string) => Promise<'success' | 'conflict' | 'error'>,
+  onAdd: (book: NewBookInput, color: string) => Promise<'success' | 'conflict' | 'error'>,
 ) {
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');

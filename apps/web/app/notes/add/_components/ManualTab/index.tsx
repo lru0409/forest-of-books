@@ -9,12 +9,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { BookColorPicker } from '@/components/common';
-import { GENRES, GENRE_LABELS, type Book, type Genre } from '@/lib';
+import { GENRES, GENRE_LABELS, type Genre, type NewBookInput } from '@/lib';
 import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
 import { useManualBookForm } from './useManualBookForm';
 
 interface ManualTabProps {
-  onAdd: (book: Omit<Book, 'id'>, color: string) => Promise<'success' | 'conflict' | 'error'>;
+  onAdd: (book: NewBookInput, color: string) => Promise<'success' | 'conflict' | 'error'>;
 }
 
 export function ManualTab({ onAdd }: ManualTabProps) {

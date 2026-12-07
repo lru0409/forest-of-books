@@ -1,1 +1,3 @@
-export const ALADIN_SEARCH_URL = 'http://www.aladin.co.kr/ttb/api/ItemSearch.aspx';
+export const KAKAO_BOOK_SEARCH_URL = 'https://dapi.kakao.com/v3/search/book';
+export const KAKAO_BOOK_SEARCH_MAX_PAGE = 50;
+export const KAKAO_BOOK_SEARCH_MAX_SIZE = 50;

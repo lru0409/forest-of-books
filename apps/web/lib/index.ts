@@ -32,7 +32,7 @@ export { PROFILE_IMAGE_ACCEPTED_TYPES, PROFILE_IMAGE_MAX_FILE_SIZE } from './con
 export { savePostLoginRedirect, consumePostLoginRedirect } from './post-login-redirect';
 export { apiRequest } from './api-request';
 export type { ApiResponse } from './types/api';
-export type { Genre, Book } from './types/book';
+export type { Genre, SearchBook, NewBookInput } from './types/book';
 export type { Me, PublicUserProfile, LoginProvider } from './types/user';
 export type { FollowUser, FollowList } from './types/follow';
 export type {

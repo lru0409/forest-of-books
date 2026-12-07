@@ -6,7 +6,7 @@ import { ChevronLeft } from 'lucide-react';
 
 import { Container } from '@/components/layout';
 import { SegmentedToggle, type SegmentedToggleOption } from '@/components/common';
-import { type Book } from '@/lib';
+import { type NewBookInput } from '@/lib';
 import { useAuthStore } from '@/store/authStore';
 import LibraryService from '@/services/library';
 import { SearchTab, ManualTab } from './_components';
@@ -23,7 +23,7 @@ export default function AddBookPage() {
   const [mode, setMode] = useState<Mode>('search');
 
   const handleAdd = async (
-    book: Omit<Book, 'id'>,
+    book: NewBookInput,
     color: string,
   ): Promise<'success' | 'conflict' | 'error'> => {
     if (!token) return 'error';

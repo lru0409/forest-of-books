@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
-import { useDebounce, type Book } from '@/lib';
+import { useDebounce, type SearchBook } from '@/lib';
 import booksService from '@/services/books';
 
 interface SearchState {
-  results: Book[];
+  results: SearchBook[];
   total: number;
   page: number;
   isLoading: boolean;
@@ -26,10 +26,10 @@ const initialSearchState: SearchState = {
 type SearchAction =
   | { type: 'RESET' }
   | { type: 'FETCH_START' }
-  | { type: 'FETCH_SUCCESS'; results: Book[]; total: number }
+  | { type: 'FETCH_SUCCESS'; results: SearchBook[]; total: number }
   | { type: 'FETCH_ERROR' }
   | { type: 'LOAD_MORE_START' }
-  | { type: 'LOAD_MORE_SUCCESS'; results: Book[] }
+  | { type: 'LOAD_MORE_SUCCESS'; results: SearchBook[] }
   | { type: 'LOAD_MORE_ERROR' };
 
 function searchReducer(state: SearchState, action: SearchAction): SearchState {
