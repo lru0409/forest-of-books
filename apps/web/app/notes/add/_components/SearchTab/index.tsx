@@ -29,8 +29,8 @@ export function SearchTab({ onAdd, onGoToManual }: SearchTabProps) {
     useBookSearch();
 
   const handleConfirmAdd = async (book: SearchBook, color: string) => {
-    const { title, author, publisher, isbn, coverUrl } = book;
-    const result = await onAdd({ title, author, publisher, isbn, coverUrl }, color);
+    const { title, author, publisher, isbn, coverUrl, description } = book;
+    const result = await onAdd({ title, author, publisher, isbn, coverUrl, description }, color);
     if (result === 'success') {
       closeDialog();
       return;

@@ -41,6 +41,11 @@ export class CreateLibraryEntryBookDto {
   @IsOptional()
   @IsString()
   isbn?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  description?: string;
 }
 
 export class CreateLibraryEntryNoteDto {

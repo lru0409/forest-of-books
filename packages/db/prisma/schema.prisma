@@ -58,14 +58,15 @@ model User {
 }
 
 model Book {
-  id        String   @id @default(cuid())
-  isbn      String?  @unique
-  title     String
-  author    String
-  genre     Genre
-  publisher String?
-  coverUrl  String?
-  createdAt DateTime @default(now())
+  id          String   @id @default(cuid())
+  isbn        String?  @unique
+  title       String
+  author      String
+  genre       Genre
+  publisher   String?
+  coverUrl    String?
+  description String?
+  createdAt   DateTime @default(now())
 
   libraryEntries LibraryEntry[]
 }
@@ -85,8 +86,8 @@ model LibraryEntry {
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
 
-  user      User       @relation(fields: [userId], references: [id])
-  book      Book       @relation(fields: [bookId], references: [id])
+  user      User        @relation(fields: [userId], references: [id])
+  book      Book        @relation(fields: [bookId], references: [id])
   likes     Like[]
   bookmarks Bookmark[]
   views     EntryView[]

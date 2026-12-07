@@ -4,6 +4,9 @@ import { Star } from 'lucide-react';
 import { BookCover, GenreBadge } from '@/components/common';
 import { type BookDetail, formatCount, formatRatingLabel } from '@/lib';
 
+// 카카오 책 검색 contents는 약 250자에서 문장 중간에 잘림
+const TRUNCATED_DESCRIPTION_LENGTH = 250;
+
 export function BookHeader({ book }: { book: BookDetail }) {
   return (
     <header className="border-primary/15 grid grid-cols-[auto_1fr] gap-x-5 gap-y-6 border-b pb-8 sm:gap-x-8">
@@ -42,6 +45,16 @@ export function BookHeader({ book }: { book: BookDetail }) {
         <BookStat label="읽는 중" value={formatCount(book.readingCount)} />
         <BookStat label="다 읽음" value={formatCount(book.completedCount)} />
       </dl>
+
+      {book.description && (
+        <section aria-label="책 소개" className="col-span-2">
+          <h2 className="text-primary mb-2 text-sm font-semibold">책 소개</h2>
+          <p className="text-secondary text-sm leading-relaxed break-keep whitespace-pre-line">
+            {book.description}
+            {book.description.length >= TRUNCATED_DESCRIPTION_LENGTH && '…'}
+          </p>
+        </section>
+      )}
     </header>
   );
 }

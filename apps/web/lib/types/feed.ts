@@ -57,6 +57,7 @@ export interface BookDetail {
   genre: Genre;
   publisher: string | null;
   coverUrl: string | null;
+  description?: string | null;
   publicNoteCount: number;
   averageRating: number | null; // 공개된 노트의 별점 평균
   readingCount: number; // '읽는 중'으로 설정한 서재 항목 수 (비공개 포함)

@@ -157,6 +157,7 @@ describe('BooksService', () => {
             publisher: '나남출판',
             isbn: '9788930057000',
             coverUrl: 'https://search1.kakaocdn.net/thumb/R120x174/cover.jpg',
+            description: '박경리 대하소설',
           },
         ],
       });
@@ -178,9 +179,9 @@ describe('BooksService', () => {
       expect(result.items[1]).not.toHaveProperty('isbn');
     });
 
-    it('빈 문자열인 출판사/표지는 응답에서 생략', async () => {
+    it('빈 문자열인 출판사/표지/소개는 응답에서 생략', async () => {
       fetchSpy.mockResolvedValue(
-        makeKakaoResponse([makeKakaoDoc({ publisher: '', thumbnail: '' })]),
+        makeKakaoResponse([makeKakaoDoc({ publisher: '', thumbnail: '', contents: '' })]),
       );
 
       const result = await service.search('토지');
@@ -219,6 +220,7 @@ describe('BooksService', () => {
       genre: 'NOVEL',
       publisher: '나남출판',
       coverUrl: 'cover.png',
+      description: '책 소개',
     };
 
     const setupCounts = (average: number | null) => {
@@ -248,6 +250,7 @@ describe('BooksService', () => {
         genre: 'NOVEL',
         publisher: '나남출판',
         coverUrl: 'cover.png',
+        description: '책 소개',
         publicNoteCount: 7,
         averageRating: 4.3,
         readingCount: 3,

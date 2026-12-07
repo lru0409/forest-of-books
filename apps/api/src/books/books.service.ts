@@ -58,6 +58,7 @@ export class BooksService {
         ...(doc.publisher && { publisher: doc.publisher }),
         ...(isbn && { isbn }),
         ...(doc.thumbnail && { coverUrl: doc.thumbnail }),
+        ...(doc.contents && { description: doc.contents }),
       };
     });
 
@@ -110,6 +111,7 @@ export class BooksService {
       genre: book.genre,
       publisher: book.publisher,
       coverUrl: book.coverUrl,
+      description: book.description,
       publicNoteCount,
       averageRating: average === null ? null : Math.round(average * 10) / 10,
       readingCount,

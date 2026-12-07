@@ -117,8 +117,8 @@ export class LibraryService {
     }
 
     // 클라이언트가 보낸 필드만 골라 쓴다 (검색 결과의 id 같은 값이 Book에 섞이지 않도록)
-    const { title, author, genre, publisher, coverUrl, isbn } = dto.book;
-    const data = { title, author, genre: genre ?? 'OTHER', publisher, coverUrl, isbn };
+    const { title, author, genre, publisher, coverUrl, isbn, description } = dto.book;
+    const data = { title, author, genre: genre ?? 'OTHER', publisher, coverUrl, isbn, description };
 
     return isbn
       ? this.prisma.book.upsert({ where: { isbn }, update: {}, create: data })
