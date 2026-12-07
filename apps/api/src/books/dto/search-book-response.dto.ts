@@ -7,6 +7,7 @@ export class SearchBookItemDto {
   isbn?: string;
   coverUrl?: string;
   description?: string;
+  sourceUrl?: string;
 }
 
 export class SearchBooksResponseDto {

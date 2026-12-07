@@ -58,6 +58,7 @@ export interface BookDetail {
   publisher: string | null;
   coverUrl: string | null;
   description?: string | null;
+  sourceUrl?: string | null; // 외부 책 페이지 (카카오 검색 url)
   publicNoteCount: number;
   averageRating: number | null; // 공개된 노트의 별점 평균
   readingCount: number; // '읽는 중'으로 설정한 서재 항목 수 (비공개 포함)

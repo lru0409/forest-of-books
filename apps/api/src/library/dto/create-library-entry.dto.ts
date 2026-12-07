@@ -7,6 +7,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUrl,
   Max,
   MaxLength,
   Min,
@@ -46,6 +47,12 @@ export class CreateLibraryEntryBookDto {
   @IsString()
   @MaxLength(2000)
   description?: string;
+
+  // 화면에서 링크로 열리므로 http(s) 주소만 받는다
+  @IsOptional()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
+  @MaxLength(2000)
+  sourceUrl?: string;
 }
 
 export class CreateLibraryEntryNoteDto {

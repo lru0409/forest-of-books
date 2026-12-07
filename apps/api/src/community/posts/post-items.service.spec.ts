@@ -44,6 +44,7 @@ const makeEntry = (overrides: Partial<PostWithBookEntry> = {}): PostWithBookEntr
     publisher: null,
     coverUrl: 'cover.png',
     description: null,
+    sourceUrl: null,
     createdAt,
   },
   ...overrides,

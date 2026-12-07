@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { Star } from 'lucide-react';
+import { ExternalLink, Star } from 'lucide-react';
 
 import { BookCover, GenreBadge } from '@/components/common';
 import { type BookDetail, formatCount, formatRatingLabel } from '@/lib';
@@ -46,13 +46,26 @@ export function BookHeader({ book }: { book: BookDetail }) {
         <BookStat label="다 읽음" value={formatCount(book.completedCount)} />
       </dl>
 
-      {book.description && (
+      {(book.description || book.sourceUrl) && (
         <section aria-label="책 소개" className="col-span-2">
           <h2 className="text-primary mb-2 text-sm font-semibold">책 소개</h2>
-          <p className="text-secondary text-sm leading-relaxed break-keep whitespace-pre-line">
-            {book.description}
-            {book.description.length >= TRUNCATED_DESCRIPTION_LENGTH && '…'}
-          </p>
+          {book.description && (
+            <p className="text-secondary text-sm leading-relaxed break-keep whitespace-pre-line">
+              {book.description}
+              {book.description.length >= TRUNCATED_DESCRIPTION_LENGTH && '…'}
+            </p>
+          )}
+          {book.sourceUrl && (
+            <a
+              href={book.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-secondary hover:text-primary mt-2 inline-flex items-center gap-1 text-xs underline-offset-4 hover:underline"
+            >
+              다음 책에서 더보기
+              <ExternalLink className="size-3" aria-hidden="true" />
+            </a>
+          )}
         </section>
       )}
     </header>

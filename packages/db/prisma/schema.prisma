@@ -66,6 +66,7 @@ model Book {
   publisher   String?
   coverUrl    String?
   description String?
+  sourceUrl   String?
   createdAt   DateTime @default(now())
 
   libraryEntries LibraryEntry[]

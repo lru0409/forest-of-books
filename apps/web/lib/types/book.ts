@@ -23,6 +23,7 @@ export type SearchBook = {
   isbn?: string;
   coverUrl?: string;
   description?: string;
+  sourceUrl?: string;
 };
 
 // 새 책으로 서재에 등록할 때 보내는 정보. genre를 생략하면 서버가 추정한다
