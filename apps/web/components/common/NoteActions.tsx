@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { BookOpen, Eye, PenLine } from 'lucide-react';
+import { BookOpen, Eye, PenLine, Pin } from 'lucide-react';
 
 import { type PostWithBookItem, type PostItem, cn, formatCount } from '@/lib';
 import { useMyNoteLink } from '@/lib/hooks/useMyNoteLink';
@@ -67,21 +67,26 @@ export function NoteActions({ item, className }: NoteActionsProps) {
 
 function MyNoteLink({ item }: { item: PostWithBookItem }) {
   const myNote = useMyNoteLink({ bookId: item.book.id, myLibraryEntryId: item.myLibraryEntryId });
+  const isMine = item.entryId === item.myLibraryEntryId;
+  const label = isMine ? '내 노트' : myNote.hasNote ? '내 노트 보기' : '내 노트 쓰기';
 
   return (
     <Link
       href={myNote.href}
-      aria-label={myNote.hasNote ? '내 노트 보기' : '내 노트 쓰기'}
+      aria-label={label}
       onClick={myNote.onClick}
       className="text-primary hover:bg-primary/5 focus-visible:ring-ring/50 relative z-10 -mr-2 ml-auto flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3"
     >
-      {myNote.hasNote ? (
+      {isMine ? (
+        <Pin className="size-4" aria-hidden="true" />
+      ) : myNote.hasNote ? (
         <BookOpen className="size-4" aria-hidden="true" />
       ) : (
         <PenLine className="size-4" aria-hidden="true" />
       )}
       <span aria-hidden="true">
-        내 노트<span className="hidden sm:inline">{myNote.hasNote ? ' 보기' : ' 쓰기'}</span>
+        내 노트
+        {!isMine && <span className="hidden sm:inline">{myNote.hasNote ? ' 보기' : ' 쓰기'}</span>}
       </span>
     </Link>
   );

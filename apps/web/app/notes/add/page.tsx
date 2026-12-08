@@ -1,41 +1,30 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
 
+import { Spinner } from '@/components/common';
 import { Container } from '@/components/layout';
-import { SegmentedToggle, type SegmentedToggleOption } from '@/components/common';
-import { type NewBookInput } from '@/lib';
-import { useAuthStore } from '@/store/authStore';
-import LibraryService from '@/services/library';
-import { SearchTab, ManualTab } from './_components';
-import { type Mode } from './types';
-
-const MODE_OPTIONS: SegmentedToggleOption<Mode>[] = [
-  { value: 'search', label: '검색' },
-  { value: 'manual', label: '직접 입력' },
-];
+import { PrefillBook, RegisterTabs } from './_components';
 
 export default function AddBookPage() {
+  return (
+    <Suspense
+      fallback={
+        <Container className="flex items-center justify-center">
+          <Spinner className="text-primary size-10" />
+        </Container>
+      }
+    >
+      <AddBookContent />
+    </Suspense>
+  );
+}
+
+function AddBookContent() {
   const router = useRouter();
-  const token = useAuthStore((state) => state.token);
-  const [mode, setMode] = useState<Mode>('search');
-
-  const handleAdd = async (
-    book: NewBookInput,
-    color: string,
-  ): Promise<'success' | 'conflict' | 'error'> => {
-    if (!token) return 'error';
-
-    const result = await LibraryService.createEntry(book, color, token);
-    if (result.isSuccess) {
-      router.push('/notes');
-      return 'success';
-    }
-    if (result.statusCode === 409) return 'conflict';
-    return 'error';
-  };
+  const bookId = useSearchParams().get('bookId');
 
   return (
     <Container className="flex items-start justify-center">
@@ -49,23 +38,7 @@ export default function AddBookPage() {
           돌아가기
         </button>
         <h1 className="mb-2 text-3xl font-bold">책 등록하기</h1>
-        <p className="text-secondary mb-3 text-base">검색해서 등록하거나 직접 입력해주세요.</p>
-        <div className="mb-4">
-          <SegmentedToggle
-            value={mode}
-            onChange={setMode}
-            options={MODE_OPTIONS}
-            ariaLabel="책 등록 방식"
-            fullWidth
-          />
-        </div>
-        <div className="flex flex-1 flex-col">
-          {mode === 'search' ? (
-            <SearchTab onAdd={handleAdd} onGoToManual={() => setMode('manual')} />
-          ) : (
-            <ManualTab onAdd={handleAdd} />
-          )}
-        </div>
+        {bookId ? <PrefillBook bookId={bookId} /> : <RegisterTabs />}
       </div>
     </Container>
   );

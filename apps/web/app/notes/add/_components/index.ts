@@ -1,2 +1,2 @@
-export { SearchTab } from './SearchTab';
-export { ManualTab } from './ManualTab';
+export { RegisterTabs } from './RegisterTabs';
+export { PrefillBook } from './PrefillBook';

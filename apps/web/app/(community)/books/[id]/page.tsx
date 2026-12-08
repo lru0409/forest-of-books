@@ -7,8 +7,8 @@ import { FileXCorner, TriangleAlert } from 'lucide-react';
 import { Spinner, StatusNotice } from '@/components/common';
 import { Button } from '@/components/ui';
 import { type BookDetail, formatCount } from '@/lib';
+import { useBookDetail } from '@/lib/hooks/useBookDetail';
 import { BookHeader, BookNotesList, MyNoteSlot } from './_components';
-import { useBookDetail } from './_hooks/useBookDetail';
 
 export default function BookDetailPage() {
   const { id } = useParams<{ id: string }>();

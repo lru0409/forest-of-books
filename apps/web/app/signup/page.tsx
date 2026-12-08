@@ -4,13 +4,14 @@ import { Suspense } from 'react';
 
 import { Step, TOTAL_STEPS } from './constants';
 import { Container } from '@/components/layout';
+import { LoadingScreen } from '@/components/screens/LoadingScreen';
 import { EmailPasswordStep, GenresStep, ProfileStep, ProgressBar } from './_components';
 import useStepGuard from './_hooks/useStepGuard';
 import useRegistration from './_hooks/useRegistration';
 
 export default function SignUpPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<LoadingScreen />}>
       <SignUpContent />
     </Suspense>
   );
