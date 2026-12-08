@@ -96,6 +96,7 @@ pnpm dev
 | `apps/api/.env`                     | `API_SMTP_*`, `API_EMAIL_FROM`               | 이메일 인증 코드 발송                                |
 | `apps/api/.env`                     | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`  | 프로필 이미지 스토리지                               |
 | `apps/api/.env`                     | `API_KAKAO_REST_KEY`                         | 책 검색 (카카오 책 검색 API)                         |
+| `apps/api/.env`                     | `API_NLK_CERT_KEY`                           | 책 장르 추정 (국립중앙도서관 ISBN 서지정보 API)      |
 | `apps/api/.env`, `packages/db/.env` | `DATABASE_URL`                               | DB 연결                                              |
 | `packages/db/.env`                  | `DIRECT_URL`                                 | 마이그레이션용 직접 연결                             |
 

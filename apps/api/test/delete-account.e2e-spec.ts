@@ -64,7 +64,7 @@ describeWithDb('delete account (real db)', () => {
     const other = await createUser('other');
     const createBook = (suffix: string) =>
       prisma.book.create({
-        data: { title: `${BOOK_TITLE_PREFIX}${suffix}`, author: 'author', genre: 'NOVEL' },
+        data: { title: `${BOOK_TITLE_PREFIX}${suffix}`, author: 'author', genre: 'LITERATURE' },
       });
     const firstBook = await createBook('1');
     const secondBook = await createBook('2');

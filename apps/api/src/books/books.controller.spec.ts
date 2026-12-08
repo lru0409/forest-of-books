@@ -71,7 +71,7 @@ describe('BooksController', () => {
             publisher: '나남출판',
             isbn: '9788930057000',
             coverUrl: 'https://image.aladin.co.kr/cover.jpg',
-            genre: 'NOVEL',
+            genre: 'LITERATURE',
           },
         ],
       };

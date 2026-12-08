@@ -68,7 +68,7 @@ describeWithDb('post interactions (real db)', () => {
 
   const createBook = (name: string) =>
     prisma.book.create({
-      data: { title: `${BOOK_TITLE_PREFIX}${name}`, author: 'author', genre: 'NOVEL' },
+      data: { title: `${BOOK_TITLE_PREFIX}${name}`, author: 'author', genre: 'LITERATURE' },
     });
 
   const createEntry = (userId: string, bookId: string, isPublic = true) =>

@@ -17,7 +17,7 @@
 - [ ] `ValidationPipe`에 `whitelist: true` 적용 (`apps/api/src/main.ts`)
   - `library.service.ts`의 book 생성은 필드를 명시해서 넘기도록 바꿨음. 다른 곳에도 spread로 DTO를 넘기는지 확인
 - [ ] `POST /library`의 `book`을 서버가 검증하지 않아 임의 정보로 isbn을 선점/오염시킬 수 있음 (먼저 등록된 값이 모두에게 공유됨)
-  - 알라딘 조회로 isbn 정보 검증, isbn 형식 검증, 신뢰할 수 없는 책은 공유하지 않기, 어드민 수정 기능 중 검토
+  - 국립중앙도서관 서지정보(이미 장르 추정에 사용) 조회로 isbn 정보 검증, isbn 형식 검증, 신뢰할 수 없는 책은 공유하지 않기, 어드민 수정 기능 중 검토
 
 ## 커뮤니티
 

@@ -52,7 +52,7 @@ const user: User = {
   naverId: null,
   kakaoId: null,
   googleId: null,
-  preferredGenres: ['NOVEL'],
+  preferredGenres: ['LITERATURE'],
   createdAt: new Date('2026-01-01'),
   updatedAt: new Date('2026-01-02'),
 };
@@ -99,7 +99,7 @@ describe('UsersService', () => {
         naverId: null,
         kakaoId: null,
         googleId: null,
-        preferredGenres: ['NOVEL'],
+        preferredGenres: ['LITERATURE'],
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
         hasPassword: true,
@@ -138,7 +138,7 @@ describe('UsersService', () => {
         nickname: 'tester',
         bio: '안녕하세요',
         profileImage: user.profileImage,
-        preferredGenres: ['NOVEL'],
+        preferredGenres: ['LITERATURE'],
         createdAt: user.createdAt,
         followerCount: 3,
         followingCount: 5,
@@ -208,12 +208,12 @@ describe('UsersService', () => {
 
       await service.updateMyProfile('user-1', {
         bio: '새 소개',
-        preferredGenres: ['ESSAY'],
+        preferredGenres: ['HISTORY'],
       });
 
       expect(mockPrisma.user.update).toHaveBeenCalledWith({
         where: { id: 'user-1' },
-        data: { bio: '새 소개', preferredGenres: ['ESSAY'] },
+        data: { bio: '새 소개', preferredGenres: ['HISTORY'] },
       });
     });
   });

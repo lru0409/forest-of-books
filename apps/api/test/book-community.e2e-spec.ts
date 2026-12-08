@@ -49,17 +49,16 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
     const { BooksService } = await import('src/books/books.service');
     const { RankingsService } = await import('src/community/rankings/rankings.service');
     const { LibraryService } = await import('src/library/library.service');
+    const { BookGenreService } = await import('src/books/book-genre.service');
     const { PostsService } = await import('src/community/posts/posts.service');
     const prismaService = new PrismaService();
     const postItems = new PostItemsService(prismaService);
-    booksService = new BooksService(
-      { get: () => undefined } as unknown as ConfigService,
-      prismaService,
-      postItems,
-    );
+    const emptyConfig = { get: () => undefined } as unknown as ConfigService;
+    booksService = new BooksService(emptyConfig, prismaService, postItems);
     postsService = new PostsService(prismaService, postItems);
     rankingsService = new RankingsService(prismaService);
-    libraryService = new LibraryService(prismaService);
+    // 인증키가 없으면 장르 조회 없이 OTHER로 처리된다 (외부 API 호출 없음)
+    libraryService = new LibraryService(prismaService, new BookGenreService(emptyConfig));
   });
 
   const deleteTestData = async () => {
@@ -82,7 +81,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
 
   const createBook = (name: string) =>
     prisma.book.create({
-      data: { title: `${BOOK_TITLE_PREFIX}${name}`, author: 'author', genre: 'NOVEL' },
+      data: { title: `${BOOK_TITLE_PREFIX}${name}`, author: 'author', genre: 'LITERATURE' },
     });
 
   type EntryOptions = {

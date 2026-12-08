@@ -253,7 +253,7 @@ describe('FeedService', () => {
 
     it('선호 장르가 있으면 팔로잉 조회 없이 장르 또는 팔로잉 필터로 내 노트를 제외하고 조회', async () => {
       await service.getFeed(
-        makeViewer({ preferredGenres: ['NOVEL', 'ESSAY'] }),
+        makeViewer({ preferredGenres: ['LITERATURE', 'HISTORY'] }),
         'recommended',
         undefined,
         10,
@@ -267,7 +267,7 @@ describe('FeedService', () => {
               isPublic: true,
               userId: { not: 'viewer-1' },
               OR: [
-                { book: { genre: { in: ['NOVEL', 'ESSAY'] } } },
+                { book: { genre: { in: ['LITERATURE', 'HISTORY'] } } },
                 { user: { followers: { some: { followerId: 'viewer-1' } } } },
               ],
             },

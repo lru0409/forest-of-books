@@ -26,7 +26,7 @@ export class CreateLibraryEntryBookDto {
   @IsString()
   author!: string;
 
-  // 생략하면 OTHER로 저장한다
+  // 생략하면 서버가 ISBN으로 장르를 추정한다 (실패 시 OTHER)
   @IsOptional()
   @IsEnum(Genre)
   genre?: Genre;

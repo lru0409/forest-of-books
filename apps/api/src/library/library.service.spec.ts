@@ -6,8 +6,10 @@ import {
 } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { LibraryService } from './library.service';
+import { BookGenreService } from 'src/books/book-genre.service';
 import { PrismaService } from 'src/prisma/prisma.service';
+
+import { LibraryService } from './library.service';
 
 type MockPrismaService = {
   libraryEntry: {
@@ -44,7 +46,7 @@ const book = {
   isbn: '9780000000000',
   title: '토지',
   author: '박경리',
-  genre: 'NOVEL',
+  genre: 'LITERATURE',
   publisher: '나남출판',
   coverUrl: 'https://image.example.com/cover.jpg',
 };
@@ -67,12 +69,18 @@ const entry = {
 describe('LibraryService', () => {
   let service: LibraryService;
   let mockPrisma: MockPrismaService;
+  let mockGenreService: { resolveByIsbn: jest.Mock };
 
   beforeEach(async () => {
     mockPrisma = createMockPrisma();
+    mockGenreService = { resolveByIsbn: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [LibraryService, { provide: PrismaService, useValue: mockPrisma }],
+      providers: [
+        LibraryService,
+        { provide: PrismaService, useValue: mockPrisma },
+        { provide: BookGenreService, useValue: mockGenreService },
+      ],
     }).compile();
 
     service = module.get<LibraryService>(LibraryService);
@@ -132,7 +140,7 @@ describe('LibraryService', () => {
           id: 'entry-1',
           title: '토지',
           author: '박경리',
-          genre: 'NOVEL',
+          genre: 'LITERATURE',
           coverUrl: book.coverUrl,
           status: 'READING',
           color: '#A27873',
@@ -186,7 +194,7 @@ describe('LibraryService', () => {
         id: 'entry-1',
         title: '토지',
         author: '박경리',
-        genre: 'NOVEL',
+        genre: 'LITERATURE',
         coverUrl: book.coverUrl,
         status: 'READING',
         color: '#A27873',
@@ -208,7 +216,7 @@ describe('LibraryService', () => {
     const bookInput = {
       title: '토지',
       author: '박경리',
-      genre: 'NOVEL' as const,
+      genre: 'LITERATURE' as const,
       isbn: '9780000000000',
     };
 
@@ -225,10 +233,56 @@ describe('LibraryService', () => {
         update: {},
         create: bookInput,
       });
+      expect(mockGenreService.resolveByIsbn).not.toHaveBeenCalled();
       expect(mockPrisma.book.create).not.toHaveBeenCalled();
     });
 
+    it('이미 등록된 isbn이면 기존 book을 쓰고 장르 조회/upsert 하지 않음', async () => {
+      mockPrisma.book.findUnique.mockResolvedValue(book);
+      mockPrisma.libraryEntry.create.mockResolvedValue(entry);
+
+      const withoutGenre = {
+        title: bookInput.title,
+        author: bookInput.author,
+        isbn: bookInput.isbn,
+      };
+      await service.create('user-1', { book: withoutGenre, note: noteInput });
+
+      expect(mockPrisma.book.findUnique).toHaveBeenCalledWith({ where: { isbn: bookInput.isbn } });
+      expect(mockGenreService.resolveByIsbn).not.toHaveBeenCalled();
+      expect(mockPrisma.book.upsert).not.toHaveBeenCalled();
+      expect(mockPrisma.libraryEntry.create).toHaveBeenCalledWith({
+        data: { userId: 'user-1', bookId: book.id, color: noteInput.color },
+        include: { book: true },
+      });
+    });
+
+    it('처음 보는 isbn에 genre가 없으면 ISBN으로 장르를 조회해 저장', async () => {
+      mockPrisma.book.findUnique.mockResolvedValue(null);
+      mockGenreService.resolveByIsbn.mockResolvedValue('HISTORY');
+      mockPrisma.book.upsert.mockResolvedValue(book);
+      mockPrisma.libraryEntry.create.mockResolvedValue(entry);
+
+      const searchedBook = {
+        title: '토지',
+        author: '박경리',
+        isbn: '9780000000000',
+        coverUrl: 'cover.jpg',
+        description: '책 소개',
+        sourceUrl: 'https://search.daum.net/search?q=토지',
+      };
+      await service.create('user-1', { book: searchedBook, note: noteInput });
+
+      expect(mockGenreService.resolveByIsbn).toHaveBeenCalledWith('9780000000000');
+      expect(mockPrisma.book.upsert).toHaveBeenCalledWith({
+        where: { isbn: '9780000000000' },
+        update: {},
+        create: { ...searchedBook, genre: 'HISTORY' },
+      });
+    });
+
     it('book에 정의되지 않은 필드(id 등)는 저장하지 않음', async () => {
+      mockPrisma.book.findUnique.mockResolvedValue(null);
       mockPrisma.book.upsert.mockResolvedValue(book);
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
@@ -239,7 +293,7 @@ describe('LibraryService', () => {
       expect(upsertArgs.create).not.toHaveProperty('id');
     });
 
-    it('genre가 없으면 OTHER로 저장', async () => {
+    it('isbn과 genre가 모두 없으면 OTHER로 새 book 생성', async () => {
       mockPrisma.book.create.mockResolvedValue({ ...book, isbn: null, genre: 'OTHER' });
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
@@ -251,10 +305,11 @@ describe('LibraryService', () => {
       expect(mockPrisma.book.create).toHaveBeenCalledWith({
         data: { title: '수동입력', author: '작가', genre: 'OTHER' },
       });
+      expect(mockGenreService.resolveByIsbn).not.toHaveBeenCalled();
     });
 
     it('isbn이 없으면 항상 새 book 생성', async () => {
-      const manualBook = { title: '수동입력', author: '작가', genre: 'ESSAY' as const };
+      const manualBook = { title: '수동입력', author: '작가', genre: 'HISTORY' as const };
       mockPrisma.book.create.mockResolvedValue({ ...book, isbn: null });
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 

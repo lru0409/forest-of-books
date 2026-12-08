@@ -18,7 +18,7 @@ const makeBook = (id: string) => ({
   id,
   title: `title-${id}`,
   author: 'author',
-  genre: 'NOVEL',
+  genre: 'LITERATURE',
   publisher: null,
   coverUrl: null,
   isbn: null,
@@ -92,12 +92,24 @@ describe('RankingsService', () => {
       });
       expect(result).toEqual([
         {
-          book: { id: 'b-2', title: 'title-b-2', author: 'author', coverUrl: null, genre: 'NOVEL' },
+          book: {
+            id: 'b-2',
+            title: 'title-b-2',
+            author: 'author',
+            coverUrl: null,
+            genre: 'LITERATURE',
+          },
           noteCount: 2,
           likeCount: 9,
         },
         {
-          book: { id: 'b-1', title: 'title-b-1', author: 'author', coverUrl: null, genre: 'NOVEL' },
+          book: {
+            id: 'b-1',
+            title: 'title-b-1',
+            author: 'author',
+            coverUrl: null,
+            genre: 'LITERATURE',
+          },
           noteCount: 1,
           likeCount: 0,
         },

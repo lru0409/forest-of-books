@@ -69,12 +69,12 @@ describeWithDb('feed & post detail (real db)', () => {
   afterEach(deleteTestData);
   afterAll(() => prisma.$disconnect());
 
-  const createUser = (name: string, preferredGenres: ('NOVEL' | 'ESSAY')[] = []) =>
+  const createUser = (name: string, preferredGenres: ('LITERATURE' | 'HISTORY')[] = []) =>
     prisma.user.create({
       data: { nickname: `${NICKNAME_PREFIX}${name}`, bio: '', profileImage: '', preferredGenres },
     });
 
-  const createBook = (name: string, genre: 'NOVEL' | 'ESSAY' = 'NOVEL') =>
+  const createBook = (name: string, genre: 'LITERATURE' | 'HISTORY' = 'LITERATURE') =>
     prisma.book.create({
       data: { title: `${BOOK_TITLE_PREFIX}${name}`, author: 'author', genre },
     });
@@ -243,17 +243,17 @@ describeWithDb('feed & post detail (real db)', () => {
 
   describe('recommended', () => {
     it('선호 장르 또는 팔로잉 노트만 보이고 내 노트는 제외', async () => {
-      const viewerWithTaste = await createUser('taste', ['ESSAY']);
+      const viewerWithTaste = await createUser('taste', ['HISTORY']);
       const followed = await createUser('followed');
       const stranger = await createUser('stranger');
       await prisma.follow.create({
         data: { followerId: viewerWithTaste.id, followingId: followed.id },
       });
       const [novel, essay, mineBook, followedBook] = await Promise.all([
-        createBook('novel', 'NOVEL'),
-        createBook('essay', 'ESSAY'),
-        createBook('mine', 'ESSAY'),
-        createBook('followed', 'NOVEL'),
+        createBook('novel', 'LITERATURE'),
+        createBook('essay', 'HISTORY'),
+        createBook('mine', 'HISTORY'),
+        createBook('followed', 'LITERATURE'),
       ]);
       await createEntry(stranger.id, novel!.id, { order: 1 });
       const genreMatch = await createEntry(stranger.id, essay!.id, { order: 2 });
