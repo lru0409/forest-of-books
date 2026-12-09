@@ -39,24 +39,26 @@ enum ReadingStatus {
 }
 
 model User {
-  id              String   @id @default(cuid())
-  email           String?  @unique
-  password        String?
-  nickname        String   @unique
-  bio             String
-  profileImage    String
-  naverId         String?  @unique
-  kakaoId         String?  @unique
-  googleId        String?  @unique
-  preferredGenres Genre[]
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                String   @id @default(cuid())
+  email             String?  @unique
+  password          String?
+  nickname          String   @unique
+  bio               String
+  profileImage      String
+  naverId           String?  @unique
+  kakaoId           String?  @unique
+  googleId          String?  @unique
+  preferredGenres   Genre[]
+  selectedBadgeCode String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
   libraryEntries LibraryEntry[]
   following      Follow[]       @relation("Follower")
   followers      Follow[]       @relation("Following")
   likes          Like[]
   bookmarks      Bookmark[]
+  badges         UserBadge[]
 }
 
 model Book {
@@ -151,6 +153,17 @@ model Follow {
   @@unique([followerId, followingId])
   @@index([followingId, createdAt(sort: Desc), id])
   @@index([followerId, createdAt(sort: Desc), id])
+}
+
+model UserBadge {
+  id        String   @id @default(cuid())
+  userId    String
+  badgeCode String
+  earnedAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeCode])
 }
 
 model EmailVerificationCode {
