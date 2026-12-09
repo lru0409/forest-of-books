@@ -53,6 +53,7 @@ const user: User = {
   kakaoId: null,
   googleId: null,
   preferredGenres: ['LITERATURE'],
+  selectedBadgeCode: null,
   createdAt: new Date('2026-01-01'),
   updatedAt: new Date('2026-01-02'),
 };
@@ -100,6 +101,7 @@ describe('UsersService', () => {
         kakaoId: null,
         googleId: null,
         preferredGenres: ['LITERATURE'],
+        selectedBadgeCode: null,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
         hasPassword: true,

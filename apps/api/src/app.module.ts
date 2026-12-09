@@ -13,6 +13,7 @@ import { LibraryModule } from './library/library.module';
 import { UsersModule } from './users/users.module';
 import { FollowModule } from './follow/follow.module';
 import { CommunityModule } from './community/community.module';
+import { BadgesModule } from './badges/badges.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { CommunityModule } from './community/community.module';
     UsersModule,
     FollowModule,
     CommunityModule,
+    BadgesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

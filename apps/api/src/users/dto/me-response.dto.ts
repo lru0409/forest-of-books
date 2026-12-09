@@ -10,6 +10,7 @@ export class MeResponseDto implements Omit<User, 'password'> {
   kakaoId!: string | null;
   googleId!: string | null;
   preferredGenres!: Genre[];
+  selectedBadgeCode!: string | null;
   createdAt!: Date;
   updatedAt!: Date;
   hasPassword!: boolean;
