@@ -42,10 +42,12 @@ describeWithDb('post interactions (real db)', () => {
     const { PostItemsService } = await import('src/community/posts/post-items.service');
     const { PostsService } = await import('src/community/posts/posts.service');
     const { BookmarksService } = await import('src/community/bookmarks/bookmarks.service');
+    const { BadgesService } = await import('src/badges/badges.service');
     const prismaService = new PrismaService();
+    const badgesService = new BadgesService(prismaService);
     const postItems = new PostItemsService(prismaService);
-    postsService = new PostsService(prismaService, postItems);
-    bookmarksService = new BookmarksService(prismaService, postItems);
+    postsService = new PostsService(prismaService, postItems, badgesService);
+    bookmarksService = new BookmarksService(prismaService, postItems, badgesService);
   });
 
   const deleteTestData = async () => {

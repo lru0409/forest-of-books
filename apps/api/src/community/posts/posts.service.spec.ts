@@ -2,6 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { LATEST_SORT } from 'src/common/pagination/cursor';
+import { BadgesService } from 'src/badges/badges.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { PostItemsService, postEntryInclude, postWithBookEntryInclude } from './post-items.service';
@@ -28,8 +29,10 @@ describe('PostsService', () => {
   let mockPrisma: MockPrismaService;
   let mockPostItems: MockPostItemsService;
   let mockTx: MockTx;
+  let mockBadges: { evaluateSafely: jest.Mock };
 
   beforeEach(async () => {
+    mockBadges = { evaluateSafely: jest.fn() };
     mockTx = {
       like: { createMany: jest.fn(), deleteMany: jest.fn() },
       entryView: { createMany: jest.fn() },
@@ -52,6 +55,7 @@ describe('PostsService', () => {
         PostsService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: PostItemsService, useValue: mockPostItems },
+        { provide: BadgesService, useValue: mockBadges },
       ],
     }).compile();
 
@@ -106,14 +110,14 @@ describe('PostsService', () => {
 
   describe('like', () => {
     it('공개 노트면 좋아요를 만들고 새로 생긴 경우에만 likeCount를 올림', async () => {
-      mockPrisma.libraryEntry.findUnique.mockResolvedValue({ isPublic: true });
+      mockPrisma.libraryEntry.findUnique.mockResolvedValue({ isPublic: true, userId: 'author-1' });
       mockTx.like.createMany.mockResolvedValue({ count: 1 });
 
       await service.like('entry-1', 'user-1');
 
       expect(mockPrisma.libraryEntry.findUnique).toHaveBeenCalledWith({
         where: { id: 'entry-1' },
-        select: { isPublic: true },
+        select: { isPublic: true, userId: true },
       });
       expect(mockTx.like.createMany).toHaveBeenCalledWith({
         data: [{ userId: 'user-1', entryId: 'entry-1' }],
@@ -125,13 +129,25 @@ describe('PostsService', () => {
       });
     });
 
-    it('이미 좋아요한 상태면 likeCount를 올리지 않음 (멱등)', async () => {
-      mockPrisma.libraryEntry.findUnique.mockResolvedValue({ isPublic: true });
+    it('새로 좋아요하면 누른 유저의 좋아요 요정, 작성자의 사랑받는 기록 뱃지를 판정', async () => {
+      mockPrisma.libraryEntry.findUnique.mockResolvedValue({ isPublic: true, userId: 'author-1' });
+      mockTx.like.createMany.mockResolvedValue({ count: 1 });
+
+      await service.like('entry-1', 'user-1');
+
+      expect(mockBadges.evaluateSafely).toHaveBeenCalledTimes(2);
+      expect(mockBadges.evaluateSafely).toHaveBeenCalledWith('user-1', ['LIKE_FAIRY']);
+      expect(mockBadges.evaluateSafely).toHaveBeenCalledWith('author-1', ['LOVED_WRITER']);
+    });
+
+    it('이미 좋아요한 상태면 likeCount를 올리지 않고 뱃지도 판정하지 않음 (멱등)', async () => {
+      mockPrisma.libraryEntry.findUnique.mockResolvedValue({ isPublic: true, userId: 'author-1' });
       mockTx.like.createMany.mockResolvedValue({ count: 0 });
 
       await service.like('entry-1', 'user-1');
 
       expect(mockTx.libraryEntry.update).not.toHaveBeenCalled();
+      expect(mockBadges.evaluateSafely).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -207,6 +223,7 @@ describe('PostsService', () => {
         where: { id: 'entry-1' },
         data: { viewCount: { increment: 1 } },
       });
+      expect(mockBadges.evaluateSafely).toHaveBeenCalledWith('author-1', ['HOT_NOTE']);
     });
 
     it('비로그인은 IP 해시를 키로 쓰고 IP 원문은 저장하지 않음', async () => {
@@ -228,13 +245,14 @@ describe('PostsService', () => {
       });
     });
 
-    it('이미 오늘 센 조회자면 viewCount를 올리지 않음', async () => {
+    it('이미 오늘 센 조회자면 viewCount를 올리지 않고 뱃지도 판정하지 않음', async () => {
       mockPrisma.libraryEntry.findUnique.mockResolvedValue(publicEntry);
       mockTx.entryView.createMany.mockResolvedValue({ count: 0 });
 
       await service.recordView('entry-1', 'viewer-1', '1.2.3.4');
 
       expect(mockTx.libraryEntry.update).not.toHaveBeenCalled();
+      expect(mockBadges.evaluateSafely).not.toHaveBeenCalled();
     });
 
     it('작성자 본인의 조회는 비공개 노트여도 조용히 무시', async () => {

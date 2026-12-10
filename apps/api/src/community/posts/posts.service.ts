@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { Injectable, NotFoundException } from '@nestjs/common';
 
+import { BadgesService } from 'src/badges/badges.service';
 import { LATEST_SORT } from 'src/common/pagination/cursor';
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -15,6 +16,7 @@ export class PostsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly postItemsService: PostItemsService,
+    private readonly badgesService: BadgesService,
   ) {}
 
   async findOne(entryId: string, viewerId?: string): Promise<PostDetailResponseDto> {
@@ -65,9 +67,9 @@ export class PostsService {
   }
 
   async like(entryId: string, userId: string): Promise<void> {
-    await this.ensurePublic(entryId);
+    const { userId: authorId } = await this.ensurePublic(entryId);
 
-    await this.prisma.$transaction(async (tx) => {
+    const liked = await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.like.createMany({
         data: [{ userId, entryId }],
         skipDuplicates: true,
@@ -78,7 +80,15 @@ export class PostsService {
           data: { likeCount: { increment: 1 } },
         });
       }
+      return count > 0;
     });
+
+    if (liked) {
+      await Promise.all([
+        this.badgesService.evaluateSafely(userId, ['LIKE_FAIRY']),
+        this.badgesService.evaluateSafely(authorId, ['LOVED_WRITER']),
+      ]);
+    }
   }
 
   async unlike(entryId: string, userId: string): Promise<void> {
@@ -105,7 +115,7 @@ export class PostsService {
     const viewerKey = viewerId ? `user:${viewerId}` : `ip:${this.hashIp(ip)}`; // 같은 조회자(유저 또는 IP)는 하루에 한 번만 센다.
     const day = this.toUtcDate(new Date());
 
-    await this.prisma.$transaction(async (tx) => {
+    const viewed = await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.entryView.createMany({
         data: [{ entryId, viewerKey, day }],
         skipDuplicates: true,
@@ -116,15 +126,19 @@ export class PostsService {
           data: { viewCount: { increment: 1 } },
         });
       }
+      return count > 0;
     });
+
+    if (viewed) await this.badgesService.evaluateSafely(entry.userId, ['HOT_NOTE']);
   }
 
-  private async ensurePublic(entryId: string): Promise<void> {
+  private async ensurePublic(entryId: string): Promise<{ userId: string }> {
     const entry = await this.prisma.libraryEntry.findUnique({
       where: { id: entryId },
-      select: { isPublic: true },
+      select: { isPublic: true, userId: true },
     });
     if (!entry?.isPublic) throw new NotFoundException('노트를 찾을 수 없습니다.');
+    return { userId: entry.userId };
   }
 
   // IP 원문은 저장하지 않는다

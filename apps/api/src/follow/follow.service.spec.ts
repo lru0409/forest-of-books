@@ -1,6 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
+import { BadgesService } from 'src/badges/badges.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { FollowService } from './follow.service';
@@ -56,12 +57,18 @@ const followerUser = (id: string) => ({
 describe('FollowService', () => {
   let service: FollowService;
   let mockPrisma: MockPrismaService;
+  let mockBadges: { evaluateSafely: jest.Mock };
 
   beforeEach(async () => {
     mockPrisma = createMockPrisma();
+    mockBadges = { evaluateSafely: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [FollowService, { provide: PrismaService, useValue: mockPrisma }],
+      providers: [
+        FollowService,
+        { provide: PrismaService, useValue: mockPrisma },
+        { provide: BadgesService, useValue: mockBadges },
+      ],
     }).compile();
 
     service = module.get<FollowService>(FollowService);
@@ -97,6 +104,16 @@ describe('FollowService', () => {
         update: {},
         create: { followerId: 'user-1', followingId: 'user-2' },
       });
+    });
+
+    it('팔로우하면 팔로우한 유저의 탐험가, 대상 유저의 인싸 뱃지를 판정', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(targetUser);
+
+      await service.follow('user-1', 'user-2');
+
+      expect(mockBadges.evaluateSafely).toHaveBeenCalledTimes(2);
+      expect(mockBadges.evaluateSafely).toHaveBeenCalledWith('user-1', ['EXPLORER']);
+      expect(mockBadges.evaluateSafely).toHaveBeenCalledWith('user-2', ['SOCIAL_BUTTERFLY']);
     });
   });
 

@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 import type { User } from '@repo/db';
+import { BadgesService } from 'src/badges/badges.service';
 import { LATEST_SORT } from 'src/common/pagination/cursor';
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -10,7 +11,10 @@ const DEFAULT_LIMIT = 20;
 
 @Injectable()
 export class FollowService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly badgesService: BadgesService,
+  ) {}
 
   async follow(followerId: string, followingId: string): Promise<void> {
     if (followerId === followingId) {
@@ -25,6 +29,11 @@ export class FollowService {
       update: {},
       create: { followerId, followingId },
     });
+
+    await Promise.all([
+      this.badgesService.evaluateSafely(followerId, ['EXPLORER']),
+      this.badgesService.evaluateSafely(followingId, ['SOCIAL_BUTTERFLY']),
+    ]);
   }
 
   async unfollow(followerId: string, followingId: string): Promise<void> {

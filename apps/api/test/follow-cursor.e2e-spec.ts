@@ -37,7 +37,9 @@ describeWithDb('follow list cursor (real db)', () => {
     ({ prisma } = await import('@repo/db'));
     const { PrismaService } = await import('src/prisma/prisma.service');
     const { FollowService } = await import('src/follow/follow.service');
-    service = new FollowService(new PrismaService());
+    const { BadgesService } = await import('src/badges/badges.service');
+    const prismaService = new PrismaService();
+    service = new FollowService(prismaService, new BadgesService(prismaService));
   });
 
   const deleteTestUsers = () =>

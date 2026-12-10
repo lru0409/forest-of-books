@@ -7,6 +7,11 @@ import {
 } from '@nestjs/common';
 
 import type { Book, LibraryEntry } from '@repo/db';
+import {
+  ENTRY_CONTENT_BADGES,
+  ENTRY_CREATE_BADGES,
+} from 'src/badges/constants/badge-triggers.constant';
+import { BadgesService } from 'src/badges/badges.service';
 import { BookGenreService } from 'src/books/book-genre.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -22,6 +27,7 @@ export class LibraryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly bookGenreService: BookGenreService,
+    private readonly badgesService: BadgesService,
   ) {}
 
   async findByUser(userId: string, viewerId?: string): Promise<LibraryEntryListItemResponseDto[]> {
@@ -66,6 +72,8 @@ export class LibraryService {
         include: { book: true },
       });
 
+      await this.badgesService.evaluateSafely(userId, ENTRY_CREATE_BADGES);
+
       return toDetailDto(entry);
     } catch (error) {
       if (error instanceof Error && 'code' in error && error.code === 'P2002') {
@@ -94,6 +102,8 @@ export class LibraryService {
       },
       include: { book: true },
     });
+
+    await this.badgesService.evaluateSafely(currentUserId, ENTRY_CONTENT_BADGES);
 
     return toDetailDto(entry);
   }

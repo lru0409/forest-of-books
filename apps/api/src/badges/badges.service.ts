@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -7,7 +7,21 @@ import { UserBadgesResponseDto } from './dto';
 
 @Injectable()
 export class BadgesService {
+  private readonly logger = new Logger(BadgesService.name);
+
   constructor(private readonly prisma: PrismaService) {}
+
+  // 뱃지 판정 실패 시 에러를 로그로만 남긴다
+  async evaluateSafely(userId: string, badgeCodes: readonly BadgeCode[]): Promise<void> {
+    try {
+      await this.evaluate(userId, badgeCodes);
+    } catch (error) {
+      this.logger.error(
+        `뱃지 판정 실패 (userId=${userId}, badgeCodes=${badgeCodes.join(',')})`,
+        error instanceof Error ? error.stack : String(error),
+      );
+    }
+  }
 
   // 아직 없는 뱃지만 조건을 검사해 부여한다. 한 번 얻은 뱃지는 조건이 깨져도 유지된다.
   async evaluate(userId: string, badgeCodes: readonly BadgeCode[]): Promise<void> {

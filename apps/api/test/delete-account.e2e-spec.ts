@@ -37,8 +37,10 @@ describeWithDb('delete account (real db)', () => {
     const { PrismaService } = await import('src/prisma/prisma.service');
     const { FollowService } = await import('src/follow/follow.service');
     const { UsersService } = await import('src/users/users.service');
+    const { BadgesService } = await import('src/badges/badges.service');
     const prismaService = new PrismaService();
-    service = new UsersService(prismaService, new FollowService(prismaService));
+    const badgesService = new BadgesService(prismaService);
+    service = new UsersService(prismaService, new FollowService(prismaService, badgesService));
   });
 
   const cleanUp = async () => {

@@ -51,14 +51,20 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
     const { LibraryService } = await import('src/library/library.service');
     const { BookGenreService } = await import('src/books/book-genre.service');
     const { PostsService } = await import('src/community/posts/posts.service');
+    const { BadgesService } = await import('src/badges/badges.service');
     const prismaService = new PrismaService();
+    const badgesService = new BadgesService(prismaService);
     const postItems = new PostItemsService(prismaService);
     const emptyConfig = { get: () => undefined } as unknown as ConfigService;
     booksService = new BooksService(emptyConfig, prismaService, postItems);
-    postsService = new PostsService(prismaService, postItems);
+    postsService = new PostsService(prismaService, postItems, badgesService);
     rankingsService = new RankingsService(prismaService);
     // 인증키가 없으면 장르 조회 없이 OTHER로 처리된다 (외부 API 호출 없음)
-    libraryService = new LibraryService(prismaService, new BookGenreService(emptyConfig));
+    libraryService = new LibraryService(
+      prismaService,
+      new BookGenreService(emptyConfig),
+      badgesService,
+    );
   });
 
   const deleteTestData = async () => {

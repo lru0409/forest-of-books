@@ -6,6 +6,11 @@ import {
 } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
+import {
+  ENTRY_CONTENT_BADGES,
+  ENTRY_CREATE_BADGES,
+} from 'src/badges/constants/badge-triggers.constant';
+import { BadgesService } from 'src/badges/badges.service';
 import { BookGenreService } from 'src/books/book-genre.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -70,16 +75,19 @@ describe('LibraryService', () => {
   let service: LibraryService;
   let mockPrisma: MockPrismaService;
   let mockGenreService: { resolveByIsbn: jest.Mock };
+  let mockBadges: { evaluateSafely: jest.Mock };
 
   beforeEach(async () => {
     mockPrisma = createMockPrisma();
     mockGenreService = { resolveByIsbn: jest.fn() };
+    mockBadges = { evaluateSafely: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         LibraryService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: BookGenreService, useValue: mockGenreService },
+        { provide: BadgesService, useValue: mockBadges },
       ],
     }).compile();
 
@@ -237,6 +245,15 @@ describe('LibraryService', () => {
       expect(mockPrisma.book.create).not.toHaveBeenCalled();
     });
 
+    it('등록하면 등록 관련 뱃지를 판정', async () => {
+      mockPrisma.book.upsert.mockResolvedValue(book);
+      mockPrisma.libraryEntry.create.mockResolvedValue(entry);
+
+      await service.create('user-1', { book: bookInput, note: noteInput });
+
+      expect(mockBadges.evaluateSafely).toHaveBeenCalledWith('user-1', ENTRY_CREATE_BADGES);
+    });
+
     it('이미 등록된 isbn이면 기존 book을 쓰고 장르 조회/upsert 하지 않음', async () => {
       mockPrisma.book.findUnique.mockResolvedValue(book);
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
@@ -352,7 +369,7 @@ describe('LibraryService', () => {
       });
     });
 
-    it('이미 서재에 있는 책이면 ConflictException (P2002)', async () => {
+    it('이미 서재에 있는 책이면 ConflictException (P2002), 뱃지는 판정하지 않음', async () => {
       mockPrisma.book.upsert.mockResolvedValue(book);
       const p2002Error = Object.assign(new Error('unique constraint'), { code: 'P2002' });
       mockPrisma.libraryEntry.create.mockRejectedValue(p2002Error);
@@ -360,6 +377,7 @@ describe('LibraryService', () => {
       await expect(
         service.create('user-1', { book: bookInput, note: noteInput }),
       ).rejects.toBeInstanceOf(ConflictException);
+      expect(mockBadges.evaluateSafely).not.toHaveBeenCalled();
     });
 
     it('P2002가 아닌 에러는 그대로 던짐', async () => {
@@ -447,6 +465,7 @@ describe('LibraryService', () => {
         data: { isPublic: false },
         include: { book: true },
       });
+      expect(mockBadges.evaluateSafely).toHaveBeenCalledWith('user-1', ENTRY_CONTENT_BADGES);
     });
 
     it('남의 공개 항목이면 ForbiddenException', async () => {

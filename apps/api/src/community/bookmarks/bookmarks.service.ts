@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
+import { BadgesService } from 'src/badges/badges.service';
 import { LATEST_SORT } from 'src/common/pagination/cursor';
 import { PostItemsService, postWithBookEntryInclude } from 'src/community/posts/post-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -13,6 +14,7 @@ export class BookmarksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly postItemsService: PostItemsService,
+    private readonly badgesService: BadgesService,
   ) {}
 
   async findMine(
@@ -60,14 +62,21 @@ export class BookmarksService {
   async add(entryId: string, userId: string): Promise<void> {
     const entry = await this.prisma.libraryEntry.findUnique({
       where: { id: entryId },
-      select: { isPublic: true },
+      select: { isPublic: true, userId: true },
     });
     if (!entry?.isPublic) throw new NotFoundException('노트를 찾을 수 없습니다.');
 
-    await this.prisma.bookmark.createMany({
+    const { count } = await this.prisma.bookmark.createMany({
       data: [{ userId, entryId }],
       skipDuplicates: true,
     });
+
+    if (count > 0) {
+      await Promise.all([
+        this.badgesService.evaluateSafely(userId, ['COLLECTOR']),
+        this.badgesService.evaluateSafely(entry.userId, ['KEEPER_PICK']),
+      ]);
+    }
   }
 
   async remove(entryId: string, userId: string): Promise<void> {

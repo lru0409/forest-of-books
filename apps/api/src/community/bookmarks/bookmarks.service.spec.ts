@@ -1,6 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
+import { BadgesService } from 'src/badges/badges.service';
 import { LATEST_SORT } from 'src/common/pagination/cursor';
 import {
   PostWithBookEntry,
@@ -36,8 +37,10 @@ describe('BookmarksService', () => {
   let service: BookmarksService;
   let mockPrisma: MockPrismaService;
   let mockPostItems: MockPostItemsService;
+  let mockBadges: { evaluateSafely: jest.Mock };
 
   beforeEach(async () => {
+    mockBadges = { evaluateSafely: jest.fn() };
     mockPrisma = {
       libraryEntry: { findUnique: jest.fn() },
       bookmark: {
@@ -59,6 +62,7 @@ describe('BookmarksService', () => {
         BookmarksService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: PostItemsService, useValue: mockPostItems },
+        { provide: BadgesService, useValue: mockBadges },
       ],
     }).compile();
 
@@ -162,14 +166,39 @@ describe('BookmarksService', () => {
 
   describe('add', () => {
     it('공개 노트면 중복 없이 저장', async () => {
-      mockPrisma.libraryEntry.findUnique.mockResolvedValue({ isPublic: true });
+      mockPrisma.libraryEntry.findUnique.mockResolvedValue({ isPublic: true, userId: 'author-1' });
+      mockPrisma.bookmark.createMany.mockResolvedValue({ count: 1 });
 
       await service.add('entry-1', 'user-1');
 
+      expect(mockPrisma.libraryEntry.findUnique).toHaveBeenCalledWith({
+        where: { id: 'entry-1' },
+        select: { isPublic: true, userId: true },
+      });
       expect(mockPrisma.bookmark.createMany).toHaveBeenCalledWith({
         data: [{ userId: 'user-1', entryId: 'entry-1' }],
         skipDuplicates: true,
       });
+    });
+
+    it('새로 저장하면 저장한 유저의 수집가, 작성자의 소장각 뱃지를 판정', async () => {
+      mockPrisma.libraryEntry.findUnique.mockResolvedValue({ isPublic: true, userId: 'author-1' });
+      mockPrisma.bookmark.createMany.mockResolvedValue({ count: 1 });
+
+      await service.add('entry-1', 'user-1');
+
+      expect(mockBadges.evaluateSafely).toHaveBeenCalledTimes(2);
+      expect(mockBadges.evaluateSafely).toHaveBeenCalledWith('user-1', ['COLLECTOR']);
+      expect(mockBadges.evaluateSafely).toHaveBeenCalledWith('author-1', ['KEEPER_PICK']);
+    });
+
+    it('이미 저장한 노트면 뱃지를 판정하지 않음', async () => {
+      mockPrisma.libraryEntry.findUnique.mockResolvedValue({ isPublic: true, userId: 'author-1' });
+      mockPrisma.bookmark.createMany.mockResolvedValue({ count: 0 });
+
+      await service.add('entry-1', 'user-1');
+
+      expect(mockBadges.evaluateSafely).not.toHaveBeenCalled();
     });
 
     it('비공개 노트는 NotFoundException', async () => {

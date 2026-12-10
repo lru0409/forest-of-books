@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Logger, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { Genre, ReadingStatus } from '@repo/db';
@@ -97,6 +97,30 @@ describe('BadgesService', () => {
       await service.evaluate('user-1', ['FIRST_COMPLETE']);
 
       expect(mockPrisma.userBadge.createMany).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─────────────────────────────────────────────
+  // evaluateSafely
+  // ─────────────────────────────────────────────
+  describe('evaluateSafely', () => {
+    it('판정에 성공하면 evaluate와 같이 뱃지를 부여한다', async () => {
+      mockPrisma.libraryEntry.count.mockResolvedValue(1);
+
+      await service.evaluateSafely('user-1', ['FIRST_COMPLETE']);
+
+      expectAwarded('FIRST_COMPLETE');
+    });
+
+    it('판정 중 에러가 나도 던지지 않고 로그만 남긴다', async () => {
+      const loggerError = jest.spyOn(Logger.prototype, 'error').mockImplementation();
+      mockPrisma.libraryEntry.count.mockRejectedValue(new Error('db down'));
+
+      await expect(service.evaluateSafely('user-1', ['FIRST_COMPLETE'])).resolves.toBeUndefined();
+
+      expect(loggerError).toHaveBeenCalledTimes(1);
+      expect(mockPrisma.userBadge.createMany).not.toHaveBeenCalled();
+      loggerError.mockRestore();
     });
   });
 
