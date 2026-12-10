@@ -129,7 +129,7 @@ describe('UsersService', () => {
     });
 
     it('공개 프로필 필드와 팔로우 정보를 매핑해서 반환', async () => {
-      mockPrisma.user.findUnique.mockResolvedValue(user);
+      mockPrisma.user.findUnique.mockResolvedValue({ ...user, selectedBadgeCode: 'CRITIC' });
       mockFollowService.getCounts.mockResolvedValue({ followerCount: 3, followingCount: 5 });
       mockFollowService.isFollowing.mockResolvedValue(true);
 
@@ -140,6 +140,7 @@ describe('UsersService', () => {
         nickname: 'tester',
         bio: '안녕하세요',
         profileImage: user.profileImage,
+        selectedBadgeCode: 'CRITIC',
         preferredGenres: ['LITERATURE'],
         createdAt: user.createdAt,
         followerCount: 3,

@@ -135,6 +135,7 @@ function toProfileDto(
     nickname: user.nickname,
     bio: user.bio,
     profileImage: user.profileImage,
+    selectedBadgeCode: user.selectedBadgeCode,
     preferredGenres: user.preferredGenres,
     createdAt: user.createdAt,
     followerCount,

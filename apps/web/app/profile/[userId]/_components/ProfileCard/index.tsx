@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { Pencil } from 'lucide-react';
 
@@ -7,11 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Avatar, GenreBadge } from '@/components/common';
 import { type Badge, type PublicUserProfile, useFollowToggle } from '@/lib';
 import { useAuthStore } from '@/store/authStore';
+import BadgesService from '@/services/badges';
 import { useDialog } from '@/context/dialog';
 import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
 import { BadgeCollectionModal } from './BadgeCollectionModal';
 import { FollowListModal } from './FollowListModal';
-import { useBadges } from '../../useBadges';
 
 interface ProfileCardProps {
   user: PublicUserProfile;
@@ -29,19 +30,28 @@ export function ProfileCard({
   onProfileRefresh,
 }: ProfileCardProps) {
   const { openDialog, closeDialog } = useDialog();
-  const isLoggedIn = useAuthStore((state) => state.token !== null);
+  const token = useAuthStore((state) => state.token);
+  const isLoggedIn = token !== null;
+  const { showActionFailed } = useCommonDialog();
 
-  const { earnedBadgeCodes, selectedBadgeCode, selectBadge } = useBadges(user.id);
+  const [selectedBadgeCode, setSelectedBadgeCode] = useState(user.selectedBadgeCode);
 
   const handleSelectBadge = async (badge: Badge) => {
-    const isSuccess = await selectBadge(badge.code === selectedBadgeCode ? null : badge.code);
-    if (isSuccess) closeDialog();
+    if (!token) return;
+    const badgeCode = badge.code === selectedBadgeCode ? null : badge.code;
+    const result = await BadgesService.selectBadge(badgeCode, token);
+    if (result.isSuccess) {
+      setSelectedBadgeCode(badgeCode);
+      closeDialog();
+    } else if (result.statusCode !== 401) {
+      showActionFailed('대표 뱃지 변경');
+    }
   };
 
   const handleOpenBadges = () => {
     openDialog(
       <BadgeCollectionModal
-        earnedBadgeCodes={earnedBadgeCodes}
+        userId={user.id}
         selectedBadgeCode={selectedBadgeCode}
         isOwner={isOwner}
         onSelect={handleSelectBadge}

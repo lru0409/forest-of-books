@@ -1,46 +1,94 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { TriangleAlert } from 'lucide-react';
 
-import { Spinner } from '@/components/common';
+import { Spinner, StatusNotice } from '@/components/common';
 import { Modal } from '@/components/layout';
+import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { BADGE_LIST, cn, type Badge } from '@/lib';
+import BadgesService from '@/services/badges';
 
 interface BadgeCollectionModalProps {
-  earnedBadgeCodes: string[];
+  userId: string;
   selectedBadgeCode: string | null;
   isOwner: boolean;
   onSelect?: (badge: Badge) => Promise<void>;
 }
 
-export function BadgeCollectionModal({
-  earnedBadgeCodes,
-  selectedBadgeCode,
-  isOwner,
-  onSelect,
-}: BadgeCollectionModalProps) {
+export function BadgeCollectionModal({ userId, ...gridProps }: BadgeCollectionModalProps) {
+  const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
+  const [earnedBadgeCodes, setEarnedBadgeCodes] = useState<string[]>([]);
+  const [retryCount, setRetryCount] = useState(0); // 바뀌면 다시 불러온다
+
+  useEffect(() => {
+    let ignore = false;
+    BadgesService.getUserBadges(userId).then((result) => {
+      if (ignore) return;
+      if (result.isSuccess) {
+        setEarnedBadgeCodes(result.data.earned.map((badge) => badge.badgeCode));
+        setStatus('success');
+      } else {
+        setStatus('error');
+      }
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [userId, retryCount]);
+
   return (
     <Modal
       title="획득한 뱃지"
       content={
-        <BadgeGrid
-          earnedBadgeCodes={earnedBadgeCodes}
-          selectedBadgeCode={selectedBadgeCode}
-          isOwner={isOwner}
-          onSelect={onSelect}
-        />
+        <div className="relative">
+          <BadgeGrid earnedBadgeCodes={earnedBadgeCodes} {...gridProps} />
+          {status === 'loading' && (
+            <div className="absolute inset-0 flex items-center justify-center bg-white/80">
+              <Spinner className="text-primary size-8" />
+            </div>
+          )}
+          {status === 'error' && (
+            <div className="absolute inset-0 flex items-center justify-center bg-white">
+              <StatusNotice
+                size="sm"
+                className="min-h-60 py-6"
+                icon={
+                  <TriangleAlert
+                    className="text-primary size-10"
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                  />
+                }
+                title="뱃지를 불러오지 못했어요"
+                description="잠시 후 다시 시도해주세요."
+                action={
+                  <Button
+                    size="sm"
+                    className="px-4"
+                    onClick={() => {
+                      setStatus('loading');
+                      setRetryCount((count) => count + 1);
+                    }}
+                  >
+                    다시 시도
+                  </Button>
+                }
+              />
+            </div>
+          )}
+        </div>
       }
     />
   );
 }
 
-function BadgeGrid({
-  earnedBadgeCodes,
-  selectedBadgeCode,
-  isOwner,
-  onSelect,
-}: BadgeCollectionModalProps) {
+type BadgeGridProps = Omit<BadgeCollectionModalProps, 'userId'> & {
+  earnedBadgeCodes: string[];
+};
+
+function BadgeGrid({ earnedBadgeCodes, selectedBadgeCode, isOwner, onSelect }: BadgeGridProps) {
   const [pendingCode, setPendingCode] = useState<string | null>(null);
 
   const handleSelect = async (badge: Badge) => {

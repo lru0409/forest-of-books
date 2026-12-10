@@ -5,6 +5,7 @@ interface UserProfileBase {
   nickname: string;
   bio: string;
   profileImage: string;
+  selectedBadgeCode: string | null;
   preferredGenres: Genre[];
   createdAt: string;
   followerCount: number;

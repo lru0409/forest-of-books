@@ -5,6 +5,7 @@ export class UserProfileResponseDto {
   nickname!: string;
   bio!: string;
   profileImage!: string;
+  selectedBadgeCode!: string | null;
   preferredGenres!: Genre[];
   createdAt!: Date;
   followerCount!: number;
