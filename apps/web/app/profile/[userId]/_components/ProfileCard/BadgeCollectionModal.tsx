@@ -1,19 +1,22 @@
+'use client';
+
+import { useState } from 'react';
+
+import { Spinner } from '@/components/common';
 import { Modal } from '@/components/layout';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
-import { cn, type Badge } from '@/lib';
+import { BADGE_LIST, cn, type Badge } from '@/lib';
 
 interface BadgeCollectionModalProps {
-  totalBadges: Badge[];
-  earnedBadgeIds: string[];
-  selectedBadgeId: string | null;
+  earnedBadgeCodes: string[];
+  selectedBadgeCode: string | null;
   isOwner: boolean;
-  onSelect?: (badge: Badge) => void;
+  onSelect?: (badge: Badge) => Promise<void>;
 }
 
 export function BadgeCollectionModal({
-  totalBadges,
-  earnedBadgeIds,
-  selectedBadgeId,
+  earnedBadgeCodes,
+  selectedBadgeCode,
   isOwner,
   onSelect,
 }: BadgeCollectionModalProps) {
@@ -22,9 +25,8 @@ export function BadgeCollectionModal({
       title="획득한 뱃지"
       content={
         <BadgeGrid
-          totalBadges={totalBadges}
-          earnedBadgeIds={earnedBadgeIds}
-          selectedBadgeId={selectedBadgeId}
+          earnedBadgeCodes={earnedBadgeCodes}
+          selectedBadgeCode={selectedBadgeCode}
           isOwner={isOwner}
           onSelect={onSelect}
         />
@@ -34,31 +36,45 @@ export function BadgeCollectionModal({
 }
 
 function BadgeGrid({
-  totalBadges,
-  earnedBadgeIds,
-  selectedBadgeId,
+  earnedBadgeCodes,
+  selectedBadgeCode,
   isOwner,
   onSelect,
 }: BadgeCollectionModalProps) {
+  const [pendingCode, setPendingCode] = useState<string | null>(null);
+
+  const handleSelect = async (badge: Badge) => {
+    if (!onSelect || pendingCode) return;
+    setPendingCode(badge.code);
+    try {
+      await onSelect(badge);
+    } finally {
+      setPendingCode(null);
+    }
+  };
+
   return (
     <TooltipProvider>
       <div className="grid grid-cols-4 gap-3 p-3">
-        {totalBadges.map((badge) => {
-          const isEarned = earnedBadgeIds.includes(badge.id);
-          const isSelected = badge.id === selectedBadgeId;
+        {BADGE_LIST.map((badge) => {
+          const isEarned = earnedBadgeCodes.includes(badge.code);
+          const isSelected = badge.code === selectedBadgeCode;
+          const isPending = badge.code === pendingCode;
 
           return (
-            <Tooltip key={badge.id} disableHoverableContent>
+            <Tooltip key={badge.code} disableHoverableContent>
               <TooltipTrigger asChild>
                 <button
                   type="button"
                   className={cn(
-                    'group relative flex flex-col items-center justify-center gap-0 rounded-lg py-1 text-center',
-                    isOwner && isEarned && 'cursor-pointer',
-                    isOwner && !isEarned && 'cursor-not-allowed',
+                    'group relative flex flex-col items-center justify-center gap-0 rounded-lg py-1 text-center transition-opacity',
+                    isOwner && isEarned && !pendingCode && 'cursor-pointer',
+                    isOwner && (!isEarned || pendingCode) && 'cursor-not-allowed',
+                    pendingCode && 'opacity-50',
                   )}
+                  aria-busy={isPending}
                   onClick={() => {
-                    if (isOwner && isEarned && onSelect) onSelect(badge);
+                    if (isOwner && isEarned) void handleSelect(badge);
                   }}
                 >
                   <span
@@ -80,9 +96,13 @@ function BadgeGrid({
                         : undefined
                     }
                   >
-                    <badge.icon
-                      className={cn('size-8', isEarned ? 'text-white' : 'text-muted-foreground')}
-                    />
+                    {isPending ? (
+                      <Spinner className="size-8 text-white" strokeWidth={3} />
+                    ) : (
+                      <badge.icon
+                        className={cn('size-8', isEarned ? 'text-white' : 'text-muted-foreground')}
+                      />
+                    )}
                   </span>
                   <span
                     className={cn(

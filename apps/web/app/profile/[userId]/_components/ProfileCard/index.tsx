@@ -1,17 +1,17 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { Pencil } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Avatar, GenreBadge } from '@/components/common';
-import { MOCK_BADGES, type Badge, type PublicUserProfile, useFollowToggle } from '@/lib';
+import { type Badge, type PublicUserProfile, useFollowToggle } from '@/lib';
 import { useAuthStore } from '@/store/authStore';
 import { useDialog } from '@/context/dialog';
 import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
 import { BadgeCollectionModal } from './BadgeCollectionModal';
 import { FollowListModal } from './FollowListModal';
+import { useBadges } from '../../useBadges';
 
 interface ProfileCardProps {
   user: PublicUserProfile;
@@ -31,26 +31,18 @@ export function ProfileCard({
   const { openDialog, closeDialog } = useDialog();
   const isLoggedIn = useAuthStore((state) => state.token !== null);
 
-  const [selectedBadge, setSelectedBadge] = useState<Badge | null>(MOCK_BADGES[0] ?? null);
+  const { earnedBadgeCodes, selectedBadgeCode, selectBadge } = useBadges(user.id);
 
-  const handleSelectBadge = (badge: Badge) => {
-    setSelectedBadge(badge);
-    closeDialog();
+  const handleSelectBadge = async (badge: Badge) => {
+    const isSuccess = await selectBadge(badge.code === selectedBadgeCode ? null : badge.code);
+    if (isSuccess) closeDialog();
   };
 
   const handleOpenBadges = () => {
     openDialog(
       <BadgeCollectionModal
-        totalBadges={MOCK_BADGES}
-        earnedBadgeIds={[
-          'first-complete',
-          'book-worm',
-          'social-butterfly',
-          'comment-rich',
-          'first-sentence-killer',
-          'critic',
-        ]}
-        selectedBadgeId={selectedBadge?.id ?? null}
+        earnedBadgeCodes={earnedBadgeCodes}
+        selectedBadgeCode={selectedBadgeCode}
         isOwner={isOwner}
         onSelect={handleSelectBadge}
       />,
@@ -73,7 +65,8 @@ export function ProfileCard({
           profileImageUrl={user.profileImage}
           nickname={user.nickname}
           className="size-36"
-          badge={selectedBadge ?? undefined}
+          badgeCode={selectedBadgeCode}
+          emptyBadgeSlot={isOwner ? 'select' : 'view'}
           onClickBadge={handleOpenBadges}
         />
       </div>

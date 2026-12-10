@@ -1,17 +1,27 @@
-import { User } from 'lucide-react';
+import { Award, Plus, User } from 'lucide-react';
 
-import { type Badge } from '@/lib';
+import { BADGE_MAP } from '@/lib';
 import { cn } from '@/lib/utils';
 
 interface AvatarProps {
   profileImageUrl: string;
   nickname: string;
-  badge?: Badge;
+  badgeCode?: string | null;
+  emptyBadgeSlot?: 'select' | 'view'; // 대표 뱃지가 없을 때 빈 슬롯 (select: 본인, view: 타인)
   onClickBadge?: () => void;
   className?: string;
 }
 
-export function Avatar({ profileImageUrl, nickname, badge, onClickBadge, className }: AvatarProps) {
+export function Avatar({
+  profileImageUrl,
+  nickname,
+  badgeCode,
+  emptyBadgeSlot,
+  onClickBadge,
+  className,
+}: AvatarProps) {
+  const badge = badgeCode ? BADGE_MAP.get(badgeCode) : undefined;
+
   return (
     <div className="relative">
       {profileImageUrl ? (
@@ -41,6 +51,24 @@ export function Avatar({ profileImageUrl, nickname, badge, onClickBadge, classNa
           style={{ backgroundImage: badge.bgGradient }}
         >
           <badge.icon className="size-6 text-white" />
+        </button>
+      )}
+
+      {!badge && emptyBadgeSlot && (
+        <button
+          type="button"
+          aria-label={emptyBadgeSlot === 'select' ? '대표 뱃지 선택하기' : '뱃지 콜렉션 보기'}
+          title={emptyBadgeSlot === 'select' ? '대표 뱃지 선택하기' : undefined}
+          onClick={onClickBadge}
+          className="group bg-primary absolute right-0 bottom-0 flex size-12 cursor-pointer rounded-full border-3"
+        >
+          <span className="flex size-full items-center justify-center rounded-full border-2 border-dashed border-white/70 bg-white/15 transition-colors group-hover:border-white group-hover:bg-white/30">
+            {emptyBadgeSlot === 'select' ? (
+              <Plus className="size-5 text-white" strokeWidth={2.5} />
+            ) : (
+              <Award className="size-5 text-white/70" />
+            )}
+          </span>
         </button>
       )}
     </div>
