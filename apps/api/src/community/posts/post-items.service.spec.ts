@@ -193,6 +193,23 @@ describe('PostItemsService', () => {
       expect(item?.notePreview).toBe(`${'a'.repeat(200)}…`);
     });
 
+    it('HTML 본문은 평문으로 바꿔서 반환', async () => {
+      const note =
+        '<h2>제목</h2><p>A &amp; B</p><blockquote data-page="3"><p>문장</p></blockquote>';
+
+      const [item] = await service.toPostWithBookItems([makeEntry({ note })], undefined);
+
+      expect(item?.notePreview).toBe('제목\nA & B\n문장');
+    });
+
+    it('평문 기준 200자를 넘을 때만 자름 (태그 길이는 세지 않음)', async () => {
+      const note = `<p><strong>${'a'.repeat(200)}</strong></p>`;
+
+      const [item] = await service.toPostWithBookItems([makeEntry({ note })], undefined);
+
+      expect(item?.notePreview).toBe('a'.repeat(200));
+    });
+
     it('이모지 같은 서로게이트 쌍을 중간에 자르지 않음', async () => {
       const note = '😀'.repeat(201);
 

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import type { Prisma } from '@repo/db';
+import { noteHtmlToText } from 'src/common/note-html/note-html';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { PostWithBookItemResponseDto, PostItemResponseDto } from './dto';
@@ -143,9 +144,8 @@ function emptyPostViewerState(): PostViewerState {
 
 function toNotePreview(note: string | null): string | null {
   if (note === null) return null;
-
-  // 서로게이트 쌍(이모지 등)이 중간에 잘리지 않도록 코드 포인트 기준으로 자른다
-  const chars = Array.from(note);
-  if (chars.length <= NOTE_PREVIEW_LENGTH) return note;
+  const text = noteHtmlToText(note); // html을 평문으로 변환
+  const chars = Array.from(text); // 서로게이트 쌍(이모지 등)이 중간에 잘리지 않도록 코드 포인트 기준으로 자름
+  if (chars.length <= NOTE_PREVIEW_LENGTH) return text;
   return `${chars.slice(0, NOTE_PREVIEW_LENGTH).join('')}…`;
 }

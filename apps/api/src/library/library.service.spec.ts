@@ -468,6 +468,34 @@ describe('LibraryService', () => {
       expect(mockBadges.evaluateSafely).toHaveBeenCalledWith('user-1', ENTRY_CONTENT_BADGES);
     });
 
+    it('note HTML은 sanitize해서 저장', async () => {
+      mockPrisma.libraryEntry.findUnique.mockResolvedValue(entry);
+      mockPrisma.libraryEntry.update.mockResolvedValue(entry);
+
+      await service.update('entry-1', 'user-1', {
+        note: '<p onclick="x()">본문</p><script>alert(1)</script>',
+      });
+
+      expect(mockPrisma.libraryEntry.update).toHaveBeenCalledWith({
+        where: { id: 'entry-1' },
+        data: { note: '<p>본문</p>' },
+        include: { book: true },
+      });
+    });
+
+    it('note에 글자가 없으면 null로 저장', async () => {
+      mockPrisma.libraryEntry.findUnique.mockResolvedValue(entry);
+      mockPrisma.libraryEntry.update.mockResolvedValue(entry);
+
+      await service.update('entry-1', 'user-1', { note: '<p></p>' });
+
+      expect(mockPrisma.libraryEntry.update).toHaveBeenCalledWith({
+        where: { id: 'entry-1' },
+        data: { note: null },
+        include: { book: true },
+      });
+    });
+
     it('남의 공개 항목이면 ForbiddenException', async () => {
       mockPrisma.libraryEntry.findUnique.mockResolvedValue({ ...entry, isPublic: true });
 

@@ -13,6 +13,7 @@ import {
 } from 'src/badges/constants/badge-triggers.constant';
 import { BadgesService } from 'src/badges/badges.service';
 import { BookGenreService } from 'src/books/book-genre.service';
+import { sanitizeNoteHtml } from 'src/common/note-html/note-html';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import {
@@ -67,7 +68,7 @@ export class LibraryService {
           ...(dto.note.isPublic !== undefined && { isPublic: dto.note.isPublic }),
           ...(dto.note.rating !== undefined && { rating: dto.note.rating }),
           ...(dto.note.comment !== undefined && { comment: dto.note.comment }),
-          ...(dto.note.note !== undefined && { note: dto.note.note }),
+          ...(dto.note.note !== undefined && { note: sanitizeNoteHtml(dto.note.note) }),
         },
         include: { book: true },
       });
@@ -98,7 +99,7 @@ export class LibraryService {
         ...(dto.isPublic !== undefined && { isPublic: dto.isPublic }),
         ...(dto.rating !== undefined && { rating: dto.rating }),
         ...(dto.comment !== undefined && { comment: dto.comment }),
-        ...(dto.note !== undefined && { note: dto.note }),
+        ...(dto.note !== undefined && { note: sanitizeNoteHtml(dto.note) }),
       },
       include: { book: true },
     });
