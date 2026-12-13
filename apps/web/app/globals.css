@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+@import '../styles/note-content.css';
 
 @theme inline {
   --font-heading: var(--font-sans);

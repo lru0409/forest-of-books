@@ -86,9 +86,7 @@ function PostDetailContent({ post }: { post: PostDetail }) {
         <PostByline user={user} createdAt={createdAt} />
         <PostBook book={book} rating={rating} />
         {note ? (
-          <p className="text-primary/90 text-[17px] leading-[1.9] whitespace-pre-wrap">
-            {note}
-          </p>
+          <div className="note-content" dangerouslySetInnerHTML={{ __html: note }} />
         ) : (
           <StatusNotice
             className="flex-1 py-6 font-serif break-keep"

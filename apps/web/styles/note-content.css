@@ -1,0 +1,58 @@
+/*
+ * 노트 본문(HTML) 스타일. 작성 에디터와 포스트 상세, 서재 패널이 같은 .note-content를 써서
+ * 쓰는 화면과 읽는 화면이 똑같이 보이게 한다. globals.css에서 import한다.
+ */
+@layer components {
+  .note-content {
+    @apply text-primary/90 font-serif text-[17px] leading-[1.9] break-keep;
+    overflow-wrap: anywhere;
+  }
+  .note-content > * + * {
+    @apply mt-4;
+  }
+  .note-content p:empty::before {
+    content: '\00a0';
+  }
+  .note-content h2 {
+    @apply text-primary mt-10 text-2xl leading-snug font-bold tracking-tight;
+  }
+  .note-content h3 {
+    @apply text-primary mt-8 text-xl leading-snug font-bold;
+  }
+  .note-content strong {
+    @apply text-primary font-bold;
+  }
+  .note-content ul {
+    @apply list-disc pl-6;
+  }
+  .note-content ol {
+    @apply list-decimal pl-6;
+  }
+  .note-content li + li {
+    @apply mt-1;
+  }
+  .note-content li::marker {
+    @apply text-secondary;
+  }
+  .note-content hr {
+    @apply border-primary/20 mx-auto my-10 w-16 border-t-2;
+  }
+  .note-content blockquote {
+    @apply border-secondary bg-primary-foreground/40 text-primary relative my-8 rounded-r-lg border-l-4 py-4 pr-5 pl-6 text-[16px] leading-[1.85];
+  }
+  .note-content blockquote > * + * {
+    @apply mt-2;
+  }
+  .note-content blockquote[data-page]::after {
+    @apply text-secondary mt-2 block text-right font-sans text-xs tracking-wide;
+    content: 'p. ' attr(data-page);
+  }
+
+  .note-content.ProseMirror {
+    @apply min-h-40 outline-none;
+  }
+  .note-content .is-editor-empty:first-child::before {
+    @apply text-secondary/70 pointer-events-none float-left h-0;
+    content: attr(data-placeholder);
+  }
+}
