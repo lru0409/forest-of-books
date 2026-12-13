@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
   cn,
+  useIsScrolled,
   useLocalStorage,
   useMediaQuery,
   type LibraryEntryDetailItem,
@@ -134,6 +135,8 @@ function BookDetailPanel({
 }) {
   const { showActionFailed } = useCommonDialog();
   const token = useAuthStore((state) => state.token);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const isScrolled = useIsScrolled(scrollRef);
 
   const [detail, setDetail] = useState<LibraryEntryDetailItem | null>(null);
   const [isDetailLoading, setIsDetailLoading] = useState(false);
@@ -166,14 +169,24 @@ function BookDetailPanel({
   };
 
   return (
-    <div className="border-primary/15 h-full w-full flex-col overflow-y-auto overscroll-contain border-l bg-white px-2 pt-3.5 pb-6 md:px-3.5 md:pt-5 md:pb-8">
-      <PanelToolBar
-        isFullscreen={isFullscreen}
-        showFullscreenToggle={showFullscreenToggle}
-        onToggleFullscreen={onToggleFullscreen}
-        deleteItem={deleteItem}
-      />
-      <div className="mx-auto w-full max-w-2xl min-w-2xs px-4">
+    <div
+      ref={scrollRef}
+      className="border-primary/15 h-full w-full flex-col overflow-y-auto overscroll-contain border-l bg-white pb-6 md:pb-8"
+    >
+      <div
+        className={cn(
+          'sticky top-0 z-10 mb-4 border-b bg-white px-2 py-2 transition-colors md:px-3.5',
+          isScrolled ? 'border-primary/15' : 'border-transparent',
+        )}
+      >
+        <PanelToolBar
+          isFullscreen={isFullscreen}
+          showFullscreenToggle={showFullscreenToggle}
+          onToggleFullscreen={onToggleFullscreen}
+          deleteItem={deleteItem}
+        />
+      </div>
+      <div className="mx-auto w-full max-w-2xl min-w-2xs px-6 md:px-7.5">
         <BookSummary
           item={item}
           publisher={detail?.publisher}

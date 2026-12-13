@@ -41,7 +41,7 @@ export const PanelToolBar = ({
   };
 
   return (
-    <div className="mb-4 flex items-center gap-1">
+    <div className="flex items-center gap-1">
       <button
         type="button"
         aria-label="상세 패널 닫기"

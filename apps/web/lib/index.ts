@@ -10,6 +10,7 @@ export { formatDate, formatRelativeTime } from './date';
 export { getLoginProvider } from './user';
 export { useDebounce } from './hooks/useDebounce';
 export { useMediaQuery } from './hooks/useMediaQuery';
+export { useIsScrolled } from './hooks/useIsScrolled';
 export { useLocalStorage } from './hooks/useLocalStorage';
 export { useFollowToggle } from './hooks/useFollowToggle';
 export { useCursorList } from './hooks/useCursorList';
