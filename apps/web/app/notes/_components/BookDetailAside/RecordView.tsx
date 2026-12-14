@@ -1,0 +1,163 @@
+import { type ReactNode } from 'react';
+import Link from 'next/link';
+import { PenLine, TriangleAlert } from 'lucide-react';
+
+import { cn, type LibraryEntryDetailItem, type LibraryEntryNotePatch } from '@/lib';
+import { RatingStars, Spinner, StatusNotice } from '@/components/common';
+import { Button, Switch } from '@/components/ui';
+import { Modal } from '@/components/layout';
+import { useDialog } from '@/context/dialog';
+import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
+
+interface RecordViewProps {
+  detail: LibraryEntryDetailItem | null;
+  isLoading: boolean;
+  isError: boolean;
+  updateItem: (patch: LibraryEntryNotePatch) => Promise<boolean>;
+  isPublic: boolean;
+}
+
+export const RecordView = ({
+  detail,
+  isLoading,
+  isError,
+  updateItem,
+  isPublic,
+}: RecordViewProps) => {
+  const { openDialog, closeDialog } = useDialog();
+  const { showActionFailed } = useCommonDialog();
+
+  const onTogglePublic = async (nextIsPublic: boolean) => {
+    if (!nextIsPublic) {
+      const success = await updateItem({ isPublic: false });
+      if (!success) showActionFailed('저장');
+      return;
+    }
+
+    openDialog(
+      <Modal
+        title="이 기록을 공개할까요?"
+        content={'공개로 전환하면 다른 사용자도 이 기록을 볼 수 있어요.'}
+        buttons={[
+          <Button key="cancel" variant="outline" onClick={closeDialog}>
+            취소
+          </Button>,
+          <Button
+            key="confirm"
+            onClick={async () => {
+              closeDialog();
+              const success = await updateItem({ isPublic: true });
+              if (!success) showActionFailed('저장');
+            }}
+          >
+            공개
+          </Button>,
+        ]}
+      />,
+    );
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-1.5">
+        <Spinner className="text-secondary size-6" strokeWidth={3} />
+        <p className="text-secondary text-sm">불러오는 중...</p>
+      </div>
+    );
+  }
+
+  if (isError || !detail) {
+    return (
+      <StatusNotice
+        className="min-h-[60vh]"
+        icon={
+          <TriangleAlert className="text-primary size-14" strokeWidth={1.6} aria-hidden="true" />
+        }
+        title="상세 정보를 불러오지 못했어요"
+        description="잠시 후 다시 시도해주세요."
+      />
+    );
+  }
+
+  const { id, rating, comment, note } = detail;
+  const hasRecord = rating !== null || !!comment || !!note;
+
+  return (
+    <>
+      <RecordHeader
+        entryId={id}
+        hasRecord={hasRecord}
+        isPublic={isPublic}
+        onTogglePublic={onTogglePublic}
+      />
+
+      <article className="flex flex-col gap-4">
+        {rating !== null ? (
+          <RatingStars value={rating} size="sm" />
+        ) : (
+          <EmptySlot>별점을 아직 매기지 않았어요</EmptySlot>
+        )}
+        {comment ? (
+          <p className="text-primary font-serif text-[26px] leading-[1.3] font-bold tracking-tight break-keep">
+            {comment}
+          </p>
+        ) : (
+          <EmptySlot>제목을 아직 쓰지 않았어요</EmptySlot>
+        )}
+        {note ? (
+          <div
+            className="note-content mt-2"
+            dangerouslySetInnerHTML={{ __html: note }} // 서버가 저장 시점에 허용 태그만 남기도록 sanitize한 HTML
+          />
+        ) : (
+          <EmptySlot className="py-10">노트를 아직 쓰지 않았어요</EmptySlot>
+        )}
+      </article>
+    </>
+  );
+};
+
+interface RecordHeaderProps {
+  entryId: string;
+  hasRecord: boolean;
+  isPublic: boolean;
+  onTogglePublic: (isPublic: boolean) => void;
+}
+
+function RecordHeader({ entryId, hasRecord, isPublic, onTogglePublic }: RecordHeaderProps) {
+  return (
+    <div className="mb-6 flex items-center gap-2">
+      <h3 className="sr-only">내 기록</h3>
+      <label className="bg-primary/5 hover:bg-primary/10 flex h-9 cursor-pointer items-center gap-2 rounded-md px-3 transition-colors">
+        <Switch
+          checked={isPublic}
+          onCheckedChange={onTogglePublic}
+          aria-label={isPublic ? '기록 비공개로 전환' : '기록 공개로 전환'}
+        />
+        <span className="text-sm font-semibold whitespace-nowrap">
+          {isPublic ? '공개 중' : '나만 보는 중'}
+        </span>
+      </label>
+      <Link
+        href={`/notes/${entryId}/write`}
+        className="text-primary bg-primary/5 hover:bg-primary/10 focus-visible:ring-ring/50 flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3"
+      >
+        <PenLine className="size-4" aria-hidden="true" />
+        {hasRecord ? '수정하기' : '기록 쓰기'}
+      </Link>
+    </div>
+  );
+}
+
+function EmptySlot({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <p
+      className={cn(
+        'border-primary/40 text-secondary rounded-lg border border-dashed px-4 py-3 text-center text-sm',
+        className,
+      )}
+    >
+      {children}
+    </p>
+  );
+}

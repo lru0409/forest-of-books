@@ -19,9 +19,20 @@
 - [ ] `POST /library`의 `book`을 서버가 검증하지 않아 임의 정보로 isbn을 선점/오염시킬 수 있음 (먼저 등록된 값이 모두에게 공유됨)
   - 국립중앙도서관 서지정보(이미 장르 추정에 사용) 조회로 isbn 정보 검증, isbn 형식 검증, 신뢰할 수 없는 책은 공유하지 않기, 어드민 수정 기능 중 검토
 
+## 독서 기록
+
+- [ ] 반별점 저장 실패: `RatingInput`(`apps/web/app/notes/[entryId]/write/_components/RatingInput.tsx`)은 드래그하면 0.5 단위 값을 내지만, API(`@IsInt @Min(1) @Max(5)`)와 DB(`rating Int?`)는 1~5 정수만 받음
+  - 반별점을 지원할지(DB 타입·검증·표시 변경) 정수만 받을지(입력을 정수로 스냅) 결정 필요
+- [ ] 별점 지우는 방법이 드러나지 않음: 지금은 별을 맨 왼쪽까지 끌거나 ← 키로 0까지 내려야 별점 없음(`null`)이 됨 (0점은 유효한 별점이 아님, 1~5만 허용)
+  - 같은 별을 다시 누르면 지우기, 또는 별점 옆에 '지우기' 버튼 추가 검토
+- [ ] 기록 작성·수정 시각이 없음: `LibraryEntry.createdAt`은 책을 서재에 담은 시점, `updatedAt`은 상태·색상·공개 여부만 바꿔도 갱신돼서 기록 날짜로 쓸 수 없음 (서재 패널에서 날짜 표시를 뺀 상태)
+  - 별점·제목·노트가 바뀔 때만 갱신되는 `recordUpdatedAt`(필요하면 처음 기록한 시점도) 필드 추가 후 서재 패널에 다시 표시
+  - 같은 문제: 포스트 상세 날짜(`createdAt`), 작성 페이지 임시저장 비교(`entry.updatedAt`)
+
 ## 커뮤니티
 
 - [ ] 좋아요/조회수 큰 숫자 축약 표시 (예: 1.3천, 1.5만). `apps/web/lib/utils.ts`의 `formatCount`를 `Intl.NumberFormat('ko-KR', { notation: 'compact' })`로 교체
+  - 노트 에디터 글자수 카운터(`NoteEditor`)도 `formatCount`를 써서 정확한 숫자가 필요함. 교체할 때 축약용 함수를 따로 만들거나 카운터는 기존 방식 유지
 - [ ] 계정 삭제 시 다른 노트의 `likeCount` 보정 (`apps/api/src/users/users.service.ts`의 `deleteMe`)
   - `Like`는 유저 삭제 때 cascade로 지워지지만 `LibraryEntry.likeCount`는 그대로라서 실제보다 크게 남음 (인기 정렬, 표시 개수에 영향)
   - 삭제 트랜잭션 안에서 그 유저의 좋아요를 노트별로 집계(`groupBy`)해서 `likeCount`를 감소시키기
@@ -39,8 +50,7 @@
   - DB/API: `User.role`(USER/ADMIN), `Report`(대상 종류/ID, 사유, 상태), 노트·댓글 `hiddenAt`, `LibraryEntry.isSpoiler`, 관리자 가드
   - 비속어: 서버 금칙어 검사, 걸리면 `PROFANITY_DETECTED` errorCode로 거절 (노트/댓글 생성·수정)
   - 웹: 신고 모달, 스포일러 접힘 카드, 최소 관리자 화면 `/admin/reports` (신고 메뉴에 shadcn `dropdown-menu` 사용 예정)
-- [ ] 에디터: 위지윅(Tiptap 제안), `note` 저장 포맷을 JSON으로 전환 + 기존 평문 마이그레이션, 인용 카드, 글자 가림(스포일러) 마크
-  - 피드/상세는 읽기 전용 렌더러, 미리보기·비속어 검사용 평문 추출 함수. 착수 전에 라이브러리·포맷·마이그레이션 별도 설계 필요
+- [ ] 에디터: 글자 가림(스포일러) 마크 추가 (`apps/web/app/notes/[entryId]/write/_components/NoteEditor`, 서버 sanitize 허용 태그도 함께 갱신)
 - [ ] 추천 탭 점수 정렬: 지금은 '선호 장르 또는 팔로잉' 필터 + 최신순. 점수 기반 정렬은 커서 페이지네이션과 함께 설계 필요
 - [ ] 인기 탭 페이지 넘기는 중 좋아요 수가 바뀌면 중복/누락이 생길 수 있음 (최근 30일 `likeCount` 정렬, 1차 허용한 상태)
 - [ ] 모바일에서 인기 책/유저 패널이 숨겨져 있음 (`xl` 이상에서만 표시)

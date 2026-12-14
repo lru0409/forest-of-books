@@ -13,8 +13,7 @@ export interface LibraryEntryListItem {
   isPublic: boolean;
 }
 
-export interface LibraryEntryDetailItem {
-  id: string;
+export interface LibraryEntryDetailItem extends LibraryEntryListItem {
   publisher: string | null;
   rating: number | null;
   comment: string | null;

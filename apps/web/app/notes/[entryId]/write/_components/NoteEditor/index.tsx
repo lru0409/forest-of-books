@@ -11,15 +11,9 @@ import { NOTE_TEXT_MAX_LENGTH } from '../../constants';
 import { BookQuote } from './BookQuote';
 import { NoteToolbar } from './NoteToolbar';
 
-export interface NoteEditorChange {
-  html: string;
-  isEmpty: boolean;
-  characters: number;
-}
-
 interface NoteEditorProps {
   initialContent: string | null;
-  onChange: (change: NoteEditorChange) => void;
+  onChange: (html: string) => void;
 }
 
 export function NoteEditor({ initialContent, onChange }: NoteEditorProps) {
@@ -51,11 +45,7 @@ export function NoteEditor({ initialContent, onChange }: NoteEditorProps) {
       },
     },
     onUpdate: ({ editor: e }) => {
-      onChange({
-        html: e.getHTML(),
-        isEmpty: e.isEmpty,
-        characters: e.storage.characterCount.characters(),
-      });
+      onChange(e.getHTML());
     },
   });
 

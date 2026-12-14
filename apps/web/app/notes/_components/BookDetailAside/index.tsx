@@ -17,7 +17,7 @@ import { useAuthStore } from '@/store/authStore';
 import LibraryService from '@/services/library';
 
 import { PanelToolBar } from './PanelToolBar';
-import { BookSummary } from './BookSummary';
+import { BookSummary } from '../BookSummary';
 import { RecordView } from './RecordView';
 
 const PANEL_DEFAULT_WIDTH = 672;

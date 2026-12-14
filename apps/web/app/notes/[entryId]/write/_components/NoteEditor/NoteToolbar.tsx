@@ -41,7 +41,7 @@ export function NoteToolbar({ editor }: { editor: Editor }) {
     <div
       role="toolbar"
       aria-label="본문 서식"
-      className="bg-background border-primary/15 sticky top-0 z-10 flex items-center gap-0.5 overflow-x-auto border-y px-2 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="bg-background border-primary/15 sticky top-[var(--note-toolbar-offset,0px)] z-10 flex items-center gap-0.5 overflow-x-auto border-y px-2 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       <ToolButton
         label="제목"

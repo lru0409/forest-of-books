@@ -1,5 +1,3 @@
-'use client';
-
 import { useRef, useState } from 'react';
 import { Star } from 'lucide-react';
 
@@ -11,15 +9,18 @@ const INTEGER_SNAP_ZONE = 0.2;
 const DRAG_THRESHOLD_PX = 5;
 
 interface RatingInputProps {
-  rating: number;
-  onChange: (rating: number) => void;
+  rating: number | null;
+  onChange: (rating: number | null) => void;
 }
 
+// 별점은 1~5만 유효하다. 별을 하나도 안 칠한 상태(0)는 별점 없음(null)으로 주고받는다
 export function RatingInput({ rating, onChange }: RatingInputProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const dragStartXRef = useRef<number | null>(null);
   const isDraggingRef = useRef(false);
   const [liveValue, setLiveValue] = useState<number | null>(null);
+  const value = rating ?? 0;
+  const commit = (next: number) => onChange(next === 0 ? null : next);
 
   const getValueFromPointer = (clientX: number) => {
     if (!containerRef.current) return 0;
@@ -49,9 +50,9 @@ export function RatingInput({ rating, onChange }: RatingInputProps) {
 
     const handlePointerUp = (upEvent: PointerEvent) => {
       if (isDraggingRef.current) {
-        onChange(getValueFromPointer(upEvent.clientX));
+        commit(getValueFromPointer(upEvent.clientX));
       } else {
-        onChange(Math.round(getValueFromPointer(upEvent.clientX)));
+        commit(Math.round(getValueFromPointer(upEvent.clientX)));
       }
 
       dragStartXRef.current = null;
@@ -69,14 +70,14 @@ export function RatingInput({ rating, onChange }: RatingInputProps) {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
       e.preventDefault();
-      onChange(Math.min(rating + RATING_STEP, RATING_MAX));
+      commit(Math.min(value + RATING_STEP, RATING_MAX));
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
       e.preventDefault();
-      onChange(Math.max(rating - RATING_STEP, 0));
+      commit(Math.max(value - RATING_STEP, 0));
     }
   };
 
-  const displayValue = liveValue ?? rating;
+  const displayValue = liveValue ?? value;
 
   return (
     <div className="flex items-center gap-3">
@@ -87,7 +88,7 @@ export function RatingInput({ rating, onChange }: RatingInputProps) {
         aria-valuenow={displayValue}
         aria-valuemin={0}
         aria-valuemax={RATING_MAX}
-        aria-valuetext={`${formatRatingLabel(displayValue)}점`}
+        aria-valuetext={displayValue === 0 ? '별점 없음' : `${formatRatingLabel(displayValue)}점`}
         tabIndex={0}
         onPointerDown={handlePointerDown}
         onKeyDown={handleKeyDown}

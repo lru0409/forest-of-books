@@ -1,5 +1,6 @@
 export const LOGIN_REQUIRED_ROUTES: { pattern: string; redirectTo: string }[] = [
   { pattern: '/notes/add', redirectTo: '/notes' },
+  { pattern: '/notes/*/write', redirectTo: '/notes' },
   { pattern: '/profile/edit', redirectTo: '/profile' },
   { pattern: '/settings', redirectTo: '/' },
   { pattern: '/settings/password', redirectTo: '/' },
