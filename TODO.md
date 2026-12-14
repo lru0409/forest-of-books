@@ -8,6 +8,10 @@
   - `apps/api/src/auth/guards/jwt-auth.guard.ts`에서 쿠키 기반 토큰 파싱으로 변경
   - `apps/web/store/authStore.ts`는 user 상태만 남기고 토큰은 store에서 제거 (XSS 방지)
   - `apps/web/lib/api-request.ts`: `credentials: 'include'` 기본값화, 수동 Authorization 헤더 첨부 제거
+  - 로그아웃 API(`POST /auth/logout`) 추가: 쿠키 삭제 + refresh token 폐기. 지금 로그아웃은 클라이언트 상태만 지움
+- [ ] 비밀번호 찾기/재설정: 이메일 가입자가 비밀번호를 잊으면 복구 수단이 없음
+  - 기존 이메일 인증 코드(`email-verification.service.ts`) 재사용 또는 재설정 링크 토큰 방식 검토
+  - 로그인 화면에 '비밀번호 찾기' 진입점 추가. 소셜 전용 계정은 안내 문구로 처리
 - [ ] 인증 이메일 발신 도메인 실제 값으로 교체 (`apps/api/src/auth/email-verification.service.ts`)
 
 - [ ] 최근 로그인 방식 알려주는 장치 추가
@@ -18,6 +22,19 @@
   - `library.service.ts`의 book 생성은 필드를 명시해서 넘기도록 바꿨음. 다른 곳에도 spread로 DTO를 넘기는지 확인
 - [ ] `POST /library`의 `book`을 서버가 검증하지 않아 임의 정보로 isbn을 선점/오염시킬 수 있음 (먼저 등록된 값이 모두에게 공유됨)
   - 국립중앙도서관 서지정보(이미 장르 추정에 사용) 조회로 isbn 정보 검증, isbn 형식 검증, 신뢰할 수 없는 책은 공유하지 않기, 어드민 수정 기능 중 검토
+- [ ] rate limit 적용: `ThrottlerModule`만 등록돼 있고 `APP_GUARD`가 없어서 지금은 조회수 API에만 걸려 있음
+  - `ThrottlerGuard`를 전역 가드로 등록(기본 60회/분)하고, 민감한 엔드포인트는 `@Throttle`로 더 엄격하게
+  - `POST /auth/login`: 비밀번호 무차별 대입 방지
+  - `POST /auth/email-verifications`: 아무 이메일 주소로 메일을 반복 발송시킬 수 있음 (메일 서비스 비용·쿼터 소모, 타인 메일함 스팸, 발신 도메인 평판 하락). IP 제한 + 같은 이메일 재발송 쿨다운(예: 60초)
+  - `POST /auth/email-verifications/verify`: 코드당 5회 제한은 있지만 재발송하면 새 코드로 다시 시도 가능. 발송 제한과 함께 IP 제한
+  - `POST /auth/register`, `POST /auth/social/register`: 봇 대량 가입 방지
+  - `PATCH /users/me/password`: 현재 비밀번호 대입 방지 (토큰 탈취 상황)
+  - `GET /books/search`, `POST /library`: 외부 API(카카오 책 검색, 국립중앙도서관) 쿼터 소모
+  - `POST /upload/profile-image`: 스토리지 비용
+  - `GET /auth/check-nickname`: 닉네임 대량 조회 (우선순위 낮음)
+- [ ] `helmet` 적용 (`apps/api/src/main.ts`): 보안 관련 HTTP 응답 헤더를 한 번에 설정하는 Express 미들웨어
+  - `X-Powered-By` 제거, `X-Content-Type-Options: nosniff`, `Strict-Transport-Security`, `X-Frame-Options` 등
+  - API는 JSON만 응답해서 효과가 크진 않지만 설정 한 줄로 기본 방어가 생김
 
 ## 독서 기록
 
@@ -28,6 +45,15 @@
 - [ ] 기록 작성·수정 시각이 없음: `LibraryEntry.createdAt`은 책을 서재에 담은 시점, `updatedAt`은 상태·색상·공개 여부만 바꿔도 갱신돼서 기록 날짜로 쓸 수 없음 (서재 패널에서 날짜 표시를 뺀 상태)
   - 별점·제목·노트가 바뀔 때만 갱신되는 `recordUpdatedAt`(필요하면 처음 기록한 시점도) 필드 추가 후 서재 패널에 다시 표시
   - 같은 문제: 포스트 상세 날짜(`createdAt`), 작성 페이지 임시저장 비교(`entry.updatedAt`)
+- [ ] 읽기 시작일/완독일 기록: 상태를 '읽는 중'/'다 읽음'으로 바꿀 때 자동 기록, 사용자가 직접 수정 가능
+  - DB: `LibraryEntry.startedAt`, `finishedAt`. 보류 뱃지 '첫 문장 킬러' 판정에도 필요
+- [ ] 독서 진행률: 읽은 쪽수(또는 퍼센트) 기록, 서재·카드에 진행 바 표시
+  - 카카오 책 검색 응답에 쪽수가 없어서 전체 쪽수 입력 방식 결정 필요 (직접 입력 또는 퍼센트만)
+- [ ] 책 출간일 저장: 카카오 책 검색 응답의 `datetime`을 버리고 있음
+  - DB: `Book.publishedAt`. 책 상세에 표시하고 보류 뱃지 '고전러버'/'얼리어답터' 판정에 활용
+- [ ] 연간 독서 목표: "올해 N권 읽기" 목표를 정하고 완독할 때마다 진행률 표시 (예: 프로필에 12/24권 · 50% 진행 바)
+  - 완독일(`finishedAt`)이 있어야 올해 완독 수를 셀 수 있어서 '읽기 시작일/완독일 기록' 이후 진행
+  - DB: `ReadingGoal(userId, year, targetCount)`. 목표 설정 화면, 진행 표시, 달성 뱃지 검토
 
 ## 커뮤니티
 
@@ -37,6 +63,8 @@
   - `Like`는 유저 삭제 때 cascade로 지워지지만 `LibraryEntry.likeCount`는 그대로라서 실제보다 크게 남음 (인기 정렬, 표시 개수에 영향)
   - 삭제 트랜잭션 안에서 그 유저의 좋아요를 노트별로 집계(`groupBy`)해서 `likeCount`를 감소시키기
   - 어긋남을 바로잡는 안전망으로 `likeCount = Like 개수` 재계산 스케줄러(`@nestjs/schedule`)도 검토
+- [ ] 유저 검색: 랭킹에 없는 유저는 찾아서 팔로우할 방법이 없음 (닉네임 검색 API + 커뮤니티 화면 검색창)
+- [ ] 노트 공유 버튼: 링크 복사(클립보드) 또는 모바일 Web Share API. 페이지별 OG 태그 작업과 함께 하면 효과가 큼
 - [ ] 인기 책의 좋아요 수가 책 자체가 받은 좋아요로 오해될 수 있음
   - 지금 숫자는 최근 30일 동안 쓰인 공개 노트들의 좋아요 합 (`apps/api/src/community/community.service.ts`의 `getPopularBooks`)
   - 임시로 패널에 '최근 30일 공개 노트 기준' 안내와 스크린리더 라벨('공개 노트', '노트 좋아요')을 달아둠
@@ -90,6 +118,7 @@
 
 - [ ] 웹 테스트 프레임워크 도입 (Vitest + Testing Library, E2E는 Playwright)
 - [ ] 테스트를 turbo 파이프라인 및 GitHub Actions CI에 연결
+- [ ] GitHub Actions CI 구성 (`.github/workflows` 없음): PR마다 lint, typecheck, test, build 실행
 
 ## 공통 컴포넌트화
 
@@ -108,8 +137,26 @@
   - 검색 API는 page/total 방식이라 `fetchPage`에서 page ↔ cursor 변환 필요 (`nextCursor = page * limit < total ? String(page + 1) : null`)
   - 검색어가 비어 있는 idle 상태: 검색어가 있을 때만 결과 컴포넌트를 마운트하고 그 안에서 훅 사용 (`resetKey`는 디바운스된 검색어)
 
+## 메타데이터/SEO
+
+- [ ] 루트 metadata 교체: 지금 `title: 'Create Next App'` 그대로 (`apps/web/app/layout.tsx`). 서비스명, 설명, title 템플릿(`%s | 서비스명`) 설정
+- [ ] 페이지별 metadata와 OG 태그: 책 상세·노트 상세 링크를 공유하면 미리보기가 안 나옴
+  - 두 페이지 모두 client 컴포넌트라 `generateMetadata`를 쓰려면 page를 서버 컴포넌트로 감싸고 서버에서 데이터 조회하는 구조로 변경 필요
+  - 비공개 노트는 메타데이터에 내용 노출 금지
+- [ ] `not-found.tsx`, `error.tsx` 추가: 없는 주소나 런타임 에러 때 Next 기본 화면이 뜸. 기존 `StatusNotice` 스타일로 맞추기
+
+## 디자인
+
+- [ ] 전체 화면 디자인 통일: 모든 화면을 돌며 글꼴(sans/serif 사용처), 색, 간격, 분위기가 페이지마다 다른 부분을 맞추기
+  - 먼저 화면별 현황을 캡처해 기준(타이포 스케일, 제목·본문 글꼴 규칙, 카드·여백 규칙)을 정하고 적용
+  - '공통 컴포넌트화' 항목들과 겹치므로 함께 진행 검토
+
 ## 운영/어드민
 
+- [ ] 헬스체크 엔드포인트 `GET /health` (DB ping 포함): 지금 `GET /`는 기본 `getHello`. Railway 헬스체크에 연결
+- [ ] 에러 모니터링 도입 (Sentry 등): API·웹 런타임 에러 수집
+- [ ] Vercel Analytics / Speed Insights 추가: CLAUDE.md의 Core Web Vitals 수집 목표가 아직 측정되지 않음
+- [ ] API 문서화: `@nestjs/swagger`로 Swagger UI 제공 (운영 환경 노출 여부 결정 필요)
 - [ ] 어드민 페이지: 고아 프로필 이미지 수동 정리 트리거 (`apps/api/src/upload/upload.service.ts`)
 - [ ] 어드민 페이지: 만료된 이메일 인증 코드 수동 정리 트리거 (`apps/api/src/auth/email-verification.service.ts`)
 
