@@ -6,6 +6,7 @@
         "name": "next"
       }
     ],
+    "lib": ["es2022", "es2023.intl", "DOM", "DOM.Iterable"],
     "strictNullChecks": true,
     "baseUrl": ".",
     "paths": {

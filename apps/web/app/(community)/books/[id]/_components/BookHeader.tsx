@@ -42,8 +42,8 @@ export function BookHeader({ book }: { book: BookDetail }) {
             )
           }
         />
-        <BookStat label="읽는 중" value={formatCount(book.readingCount)} />
-        <BookStat label="다 읽음" value={formatCount(book.completedCount)} />
+        <BookStat label="읽는 중" value={formatCount(book.readingCount, { compact: true })} />
+        <BookStat label="다 읽음" value={formatCount(book.completedCount, { compact: true })} />
       </dl>
 
       {(book.description || book.sourceUrl) && (

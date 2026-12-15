@@ -52,8 +52,6 @@
 
 ## 커뮤니티
 
-- [ ] 좋아요/조회수 큰 숫자 축약 표시 (예: 1.3천, 1.5만). `apps/web/lib/utils.ts`의 `formatCount`를 `Intl.NumberFormat('ko-KR', { notation: 'compact' })`로 교체
-  - 노트 에디터 글자수 카운터(`NoteEditor`)도 `formatCount`를 써서 정확한 숫자가 필요함. 교체할 때 축약용 함수를 따로 만들거나 카운터는 기존 방식 유지
 - [ ] 계정 삭제 시 다른 노트의 `likeCount` 보정 (`apps/api/src/users/users.service.ts`의 `deleteMe`)
   - `Like`는 유저 삭제 때 cascade로 지워지지만 `LibraryEntry.likeCount`는 그대로라서 실제보다 크게 남음 (인기 정렬, 표시 개수에 영향)
   - 삭제 트랜잭션 안에서 그 유저의 좋아요를 노트별로 집계(`groupBy`)해서 `likeCount`를 감소시키기

@@ -36,7 +36,9 @@ export function LikeButton({
         )}
         aria-hidden="true"
       />
-      <span>{formatCount(likeCount)}</span>
+      <span title={`좋아요 ${formatCount(likeCount)}`}>
+        {formatCount(likeCount, { compact: true })}
+      </span>
     </button>
   );
 }

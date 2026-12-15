@@ -31,7 +31,7 @@ function PopularUserItem({ user }: { user: CommunityUser }) {
         <div className="min-w-0">
           <p className="text-primary truncate font-serif text-[15px] font-bold">{user.nickname}</p>
           <p className="text-secondary text-xs tabular-nums">
-            팔로워 {formatCount(user.followerCount)}
+            팔로워 {formatCount(user.followerCount, { compact: true })}
           </p>
         </div>
       </Link>

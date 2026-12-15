@@ -28,9 +28,18 @@ export function formatRatingLabel(value: number) {
   return value.toFixed(1);
 }
 
-// 좋아요/조회수 같은 개수를 천 단위 쉼표로 표시한다 (1280 -> 1,280). 음수는 0으로 표시한다.
-export function formatCount(value: number) {
-  return Math.max(0, value).toLocaleString('ko-KR');
+const compactCountFormatter = new Intl.NumberFormat('ko-KR', {
+  notation: 'compact',
+  roundingMode: 'trunc',
+});
+
+interface FormatCountOptions {
+  compact?: boolean; // true면 큰 수를 줄여서 표시 (1280 -> 1.2천, 12345 -> 1.2만)
+}
+
+export function formatCount(value: number, { compact = false }: FormatCountOptions = {}) {
+  const count = Math.max(0, value);
+  return compact ? compactCountFormatter.format(count) : count.toLocaleString('ko-KR');
 }
 
 export function matchRoute(pathname: string, pattern: string) {

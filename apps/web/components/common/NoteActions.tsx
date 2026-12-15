@@ -49,9 +49,10 @@ export function NoteActions({ item, className }: NoteActionsProps) {
       <span
         className="text-primary/50 flex items-center gap-1.5 text-sm tabular-nums"
         aria-label={`조회수 ${formatCount(item.viewCount)}`}
+        title={`조회수 ${formatCount(item.viewCount)}`}
       >
         <Eye className="size-[18px]" aria-hidden="true" />
-        <span aria-hidden="true">{formatCount(item.viewCount)}</span>
+        <span aria-hidden="true">{formatCount(item.viewCount, { compact: true })}</span>
       </span>
       <BookmarkButton
         isBookmarked={isBookmarked}

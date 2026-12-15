@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 import type { PublicUserProfile } from '@/lib/types/user';
+import { formatCount } from '@/lib/utils';
 import {
   TITLE_TEMPLATE,
   buildOpenGraph,
@@ -20,7 +21,9 @@ export async function generateMetadata({ params }: UserProfileLayoutProps): Prom
   if (!user) return buildPageMetadata('프로필');
 
   const title = `${user.nickname}님의 프로필`;
-  const followStats = `팔로워 ${user.followerCount}명 · 팔로잉 ${user.followingCount}명`;
+  const followerCount = formatCount(user.followerCount, { compact: true });
+  const followingCount = formatCount(user.followingCount, { compact: true });
+  const followStats = `팔로워 ${followerCount}명 · 팔로잉 ${followingCount}명`;
   const description = truncateDescription(user.bio ? `${followStats} · ${user.bio}` : followStats);
 
   return {

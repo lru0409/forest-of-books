@@ -75,12 +75,12 @@ function BookStats({ noteCount, likeCount }: { noteCount: number; likeCount: num
       <span className="flex items-center gap-1">
         <PenLine className="size-3" aria-hidden="true" />
         <span className="sr-only">공개 노트</span>
-        {formatCount(noteCount)}
+        {formatCount(noteCount, { compact: true })}
       </span>
       <span className="flex items-center gap-1">
         <Heart className="size-3" aria-hidden="true" />
         <span className="sr-only">노트 좋아요</span>
-        {formatCount(likeCount)}
+        {formatCount(likeCount, { compact: true })}
       </span>
     </span>
   );

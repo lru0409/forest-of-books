@@ -40,7 +40,7 @@ function PodiumUser({ user, rank }: { user: CommunityUser; rank: number }) {
             {user.nickname}
           </span>
           <span className="text-secondary text-xs tabular-nums">
-            팔로워 {formatCount(user.followerCount)}
+            팔로워 {formatCount(user.followerCount, { compact: true })}
           </span>
         </span>
       </Link>
@@ -70,7 +70,7 @@ function UserRow({ user }: { user: CommunityUser }) {
             {user.nickname}
           </span>
           <span className="text-secondary truncate text-xs">
-            팔로워 {formatCount(user.followerCount)}
+            팔로워 {formatCount(user.followerCount, { compact: true })}
           </span>
         </span>
       </Link>

@@ -65,7 +65,10 @@ function BookDetailContent({ book }: { book: BookDetail }) {
       <BookHeader book={book} />
       <section aria-labelledby="book-notes-heading" className="flex flex-1 flex-col gap-4">
         <h2 id="book-notes-heading" className="text-primary font-serif text-lg font-bold">
-          공개 노트 <span className="tabular-nums">{formatCount(book.publicNoteCount)}</span>
+          공개 노트{' '}
+          <span className="tabular-nums">
+            {formatCount(book.publicNoteCount, { compact: true })}
+          </span>
         </h2>
         <MyNoteSlot book={book} />
         <BookNotesList bookId={book.id} pinnedEntryId={book.myPost?.entryId} />

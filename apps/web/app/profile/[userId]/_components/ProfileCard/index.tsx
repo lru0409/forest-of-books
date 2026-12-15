@@ -6,7 +6,7 @@ import { Pencil } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Avatar, GenreBadge } from '@/components/common';
-import { type Badge, type PublicUserProfile, useFollowToggle } from '@/lib';
+import { type Badge, type PublicUserProfile, formatCount, useFollowToggle } from '@/lib';
 import { useAuthStore } from '@/store/authStore';
 import BadgesService from '@/services/badges';
 import { useDialog } from '@/context/dialog';
@@ -90,7 +90,7 @@ export function ProfileCard({
         <div className="flex justify-between gap-2">
           <div className="flex-1 rounded-xl bg-black/30 py-3">
             <p className="text-primary-foreground mb-1 text-xs">등록한 책</p>
-            <b className="text-lg text-white">{bookCount}</b>
+            <b className="text-lg text-white">{formatCount(bookCount, { compact: true })}</b>
           </div>
           <button
             type="button"
@@ -107,7 +107,9 @@ export function ProfileCard({
             }
           >
             <p className="text-primary-foreground mb-1 text-xs">팔로워</p>
-            <b className="text-lg text-white">{user.followerCount}</b>
+            <b className="text-lg text-white">
+              {formatCount(user.followerCount, { compact: true })}
+            </b>
           </button>
           <button
             type="button"
@@ -124,7 +126,9 @@ export function ProfileCard({
             }
           >
             <p className="text-primary-foreground mb-1 text-xs">팔로잉</p>
-            <b className="text-lg text-white">{user.followingCount}</b>
+            <b className="text-lg text-white">
+              {formatCount(user.followingCount, { compact: true })}
+            </b>
           </button>
         </div>
 

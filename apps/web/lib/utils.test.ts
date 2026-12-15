@@ -33,4 +33,20 @@ describe('formatCount', () => {
   ])('%d -> %s', (value, expected) => {
     expect(formatCount(value)).toBe(expected);
   });
+
+  it.each([
+    [0, '0'],
+    [-1, '0'],
+    [999, '999'],
+    [1000, '1천'],
+    [1280, '1.2천'],
+    [1950, '1.9천'],
+    [9999, '9.9천'],
+    [12345, '1.2만'],
+    [19999, '1.9만'],
+    [1234567, '123만'],
+    [123456789, '1.2억'],
+  ])('compact: %d -> %s', (value, expected) => {
+    expect(formatCount(value, { compact: true })).toBe(expected);
+  });
 });
