@@ -139,10 +139,6 @@
 
 ## 메타데이터/SEO
 
-- [ ] 루트 metadata 교체: 지금 `title: 'Create Next App'` 그대로 (`apps/web/app/layout.tsx`). 서비스명, 설명, title 템플릿(`%s | 서비스명`) 설정
-- [ ] 페이지별 metadata와 OG 태그: 책 상세·노트 상세 링크를 공유하면 미리보기가 안 나옴
-  - 두 페이지 모두 client 컴포넌트라 `generateMetadata`를 쓰려면 page를 서버 컴포넌트로 감싸고 서버에서 데이터 조회하는 구조로 변경 필요
-  - 비공개 노트는 메타데이터에 내용 노출 금지
 - [ ] `not-found.tsx`, `error.tsx` 추가: 없는 주소나 런타임 에러 때 Next 기본 화면이 뜸. 기존 `StatusNotice` 스타일로 맞추기
 
 ## 디자인
