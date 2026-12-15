@@ -18,8 +18,6 @@
 
 ## 보안/입력 검증
 
-- [ ] `ValidationPipe`에 `whitelist: true` 적용 (`apps/api/src/main.ts`)
-  - `library.service.ts`의 book 생성은 필드를 명시해서 넘기도록 바꿨음. 다른 곳에도 spread로 DTO를 넘기는지 확인
 - [ ] `POST /library`의 `book`을 서버가 검증하지 않아 임의 정보로 isbn을 선점/오염시킬 수 있음 (먼저 등록된 값이 모두에게 공유됨)
   - 국립중앙도서관 서지정보(이미 장르 추정에 사용) 조회로 isbn 정보 검증, isbn 형식 검증, 신뢰할 수 없는 책은 공유하지 않기, 어드민 수정 기능 중 검토
 - [ ] rate limit 적용: `ThrottlerModule`만 등록돼 있고 `APP_GUARD`가 없어서 지금은 조회수 API에만 걸려 있음
@@ -32,9 +30,6 @@
   - `GET /books/search`, `POST /library`: 외부 API(카카오 책 검색, 국립중앙도서관) 쿼터 소모
   - `POST /upload/profile-image`: 스토리지 비용
   - `GET /auth/check-nickname`: 닉네임 대량 조회 (우선순위 낮음)
-- [ ] `helmet` 적용 (`apps/api/src/main.ts`): 보안 관련 HTTP 응답 헤더를 한 번에 설정하는 Express 미들웨어
-  - `X-Powered-By` 제거, `X-Content-Type-Options: nosniff`, `Strict-Transport-Security`, `X-Frame-Options` 등
-  - API는 JSON만 응답해서 효과가 크진 않지만 설정 한 줄로 기본 방어가 생김
 
 ## 독서 기록
 
@@ -153,6 +148,7 @@
 - [ ] 에러 모니터링 도입 (Sentry 등): API·웹 런타임 에러 수집
 - [ ] Vercel Analytics / Speed Insights 추가: CLAUDE.md의 Core Web Vitals 수집 목표가 아직 측정되지 않음
 - [ ] API 문서화: `@nestjs/swagger`로 Swagger UI 제공 (운영 환경 노출 여부 결정 필요)
+  - `helmet` 기본 CSP가 Swagger UI의 인라인 스크립트·스타일을 막으므로 Swagger 경로만 CSP 완화 필요
 - [ ] 어드민 페이지: 고아 프로필 이미지 수동 정리 트리거 (`apps/api/src/upload/upload.service.ts`)
 - [ ] 어드민 페이지: 만료된 이메일 인증 코드 수동 정리 트리거 (`apps/api/src/auth/email-verification.service.ts`)
 
