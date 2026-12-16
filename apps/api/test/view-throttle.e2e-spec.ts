@@ -13,7 +13,7 @@ describe('POST /posts/:entryId/view throttling (e2e)', () => {
   let app: INestApplication<App>;
   const mockPostsService = {
     recordView: jest.fn().mockResolvedValue(undefined),
-    unbookmark: jest.fn().mockResolvedValue(undefined),
+    unlike: jest.fn().mockResolvedValue(undefined),
   };
 
   beforeEach(async () => {
@@ -51,7 +51,8 @@ describe('POST /posts/:entryId/view throttling (e2e)', () => {
 
   it('요청 제한은 조회수 엔드포인트에만 적용됨', async () => {
     for (let i = 0; i < VIEW_RATE_LIMIT_PER_MINUTE + 5; i += 1) {
-      await request(app.getHttpServer()).delete('/posts/entry-1/bookmark').expect(204);
+      await request(app.getHttpServer()).delete('/posts/entry-1/like').expect(204);
     }
+    expect(mockPostsService.unlike).toHaveBeenCalledTimes(VIEW_RATE_LIMIT_PER_MINUTE + 5);
   });
 });

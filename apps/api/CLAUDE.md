@@ -20,7 +20,7 @@
 
 ## 보안
 
-- HTTPS 필수 (Railway에서 자동)
+- HTTPS 필수 (Cloud Run에서 자동)
 - 비밀번호: bcrypt 암호화
 - XSS, CSRF, CORS 대응 필수
 - 환경변수로 시크릿 관리 (코드에 하드코딩 금지)

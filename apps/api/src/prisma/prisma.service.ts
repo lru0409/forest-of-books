@@ -16,4 +16,5 @@ export class PrismaService {
   readonly entryView: PrismaClientType['entryView'] = prisma.entryView;
   readonly userBadge: PrismaClientType['userBadge'] = prisma.userBadge;
   readonly $transaction: PrismaClientType['$transaction'] = prisma.$transaction.bind(prisma);
+  readonly $queryRaw: PrismaClientType['$queryRaw'] = prisma.$queryRaw.bind(prisma);
 }

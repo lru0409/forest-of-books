@@ -140,9 +140,13 @@
   - 먼저 화면별 현황을 캡처해 기준(타이포 스케일, 제목·본문 글꼴 규칙, 카드·여백 규칙)을 정하고 적용
   - '공통 컴포넌트화' 항목들과 겹치므로 함께 진행 검토
 
+## 배포
+
+- [ ] Cloud Run 배포 시 헬스체크 probe 등록: startup probe에 `GET /health` 연결
+  - liveness probe는 `/health`(DB 확인 포함)에 연결하지 않기: DB 장애 때 정상 컨테이너까지 재시작되는 문제. 필요하면 DB를 확인하지 않는 경로를 따로 둠
+
 ## 운영/어드민
 
-- [ ] 헬스체크 엔드포인트 `GET /health` (DB ping 포함): 지금 `GET /`는 기본 `getHello`. Railway 헬스체크에 연결
 - [ ] 에러 모니터링 도입 (Sentry 등): API·웹 런타임 에러 수집
 - [ ] Vercel Analytics / Speed Insights 추가: CLAUDE.md의 Core Web Vitals 수집 목표가 아직 측정되지 않음
 - [ ] API 문서화: `@nestjs/swagger`로 Swagger UI 제공 (운영 환경 노출 여부 결정 필요)

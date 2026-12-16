@@ -6,7 +6,7 @@
 
 ```
 apps/web       Next.js 16 (FE) → Vercel 배포
-apps/api       NestJS 11 (BE)  → Railway 배포
+apps/api       NestJS 11 (BE)  → Cloud Run 배포
 packages/db    Prisma + PostgreSQL → Supabase 호스팅
 packages/eslint-config   공유 ESLint 설정
 packages/typescript-config  공유 TypeScript 설정
