@@ -130,15 +130,15 @@
   - 검색 API는 page/total 방식이라 `fetchPage`에서 page ↔ cursor 변환 필요 (`nextCursor = page * limit < total ? String(page + 1) : null`)
   - 검색어가 비어 있는 idle 상태: 검색어가 있을 때만 결과 컴포넌트를 마운트하고 그 안에서 훅 사용 (`resetKey`는 디바운스된 검색어)
 
-## 메타데이터/SEO
-
-- [ ] `not-found.tsx`, `error.tsx` 추가: 없는 주소나 런타임 에러 때 Next 기본 화면이 뜸. 기존 `StatusNotice` 스타일로 맞추기
-
 ## 디자인
 
 - [ ] 전체 화면 디자인 통일: 모든 화면을 돌며 글꼴(sans/serif 사용처), 색, 간격, 분위기가 페이지마다 다른 부분을 맞추기
   - 먼저 화면별 현황을 캡처해 기준(타이포 스케일, 제목·본문 글꼴 규칙, 카드·여백 규칙)을 정하고 적용
   - '공통 컴포넌트화' 항목들과 겹치므로 함께 진행 검토
+- [ ] 기본 글꼴을 serif(고운바탕)로 통일하고 로드 실패 시 sans(Noto Sans KR)로 대체: '디자인 통일'과 함께 진행
+  - `globals.css`: `html { @apply font-sans }` → `font-serif`, `--font-serif: var(--font-serif), var(--font-sans)`
+  - 고운바탕은 400/700만 있어 `font-medium`(500)·`font-semibold`(600) 사용처 굵기 확인
+  - 버튼·입력창·숫자 등 sans로 남길 UI는 `font-sans` 명시 여부 결정
 
 ## 배포
 
