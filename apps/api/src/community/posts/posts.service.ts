@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto';
-
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { BadgesService } from 'src/badges/badges.service';
@@ -8,6 +6,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 
 import { PostDetailResponseDto, PostListResponseDto } from './dto';
 import { PostItemsService, postEntryInclude, postWithBookEntryInclude } from './post-items.service';
+import { toIpViewerKey, toUserViewerKey } from './lib/viewer-key';
 
 const DEFAULT_BOOK_POSTS_LIMIT = 20;
 
@@ -112,7 +111,7 @@ export class PostsService {
     if (entry.userId === viewerId) return; // 작성자 본인의 조회는 세지 않는다.
     if (!entry.isPublic) throw new NotFoundException('노트를 찾을 수 없습니다.');
 
-    const viewerKey = viewerId ? `user:${viewerId}` : `ip:${this.hashIp(ip)}`; // 같은 조회자(유저 또는 IP)는 하루에 한 번만 센다.
+    const viewerKey = viewerId ? toUserViewerKey(viewerId) : toIpViewerKey(ip); // 같은 조회자(유저 또는 IP)는 하루에 한 번만 센다.
     const day = this.toUtcDate(new Date());
 
     const viewed = await this.prisma.$transaction(async (tx) => {
@@ -139,11 +138,6 @@ export class PostsService {
     });
     if (!entry?.isPublic) throw new NotFoundException('노트를 찾을 수 없습니다.');
     return { userId: entry.userId };
-  }
-
-  // IP 원문은 저장하지 않는다
-  private hashIp(ip: string): string {
-    return createHash('sha256').update(ip).digest('hex');
   }
 
   // @db.Date 컬럼에 넣을 UTC 기준 날짜 (시각 부분은 0)

@@ -15,6 +15,10 @@ type MockPrismaService = {
     delete: jest.Mock;
   };
   libraryEntry: {
+    updateMany: jest.Mock;
+    deleteMany: jest.Mock;
+  };
+  entryView: {
     deleteMany: jest.Mock;
   };
   $transaction: jest.Mock;
@@ -32,7 +36,11 @@ const createMockPrisma = (): MockPrismaService => ({
     delete: jest.fn().mockReturnValue('delete-user-op'),
   },
   libraryEntry: {
+    updateMany: jest.fn().mockReturnValue('decrement-like-counts-op'),
     deleteMany: jest.fn().mockReturnValue('delete-library-entries-op'),
+  },
+  entryView: {
+    deleteMany: jest.fn().mockReturnValue('delete-entry-views-op'),
   },
   $transaction: jest.fn().mockResolvedValue([]),
 });
@@ -289,23 +297,39 @@ describe('UsersService', () => {
       userWithPassword = { ...user, password: await bcrypt.hash(password, 10) };
     });
 
-    const expectNothingDeleted = () => {
-      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
-      expect(mockPrisma.libraryEntry.deleteMany).not.toHaveBeenCalled();
-      expect(mockPrisma.user.delete).not.toHaveBeenCalled();
-    };
-
-    it('비밀번호 계정은 비밀번호가 맞으면 서재 기록과 유저를 한 트랜잭션으로 삭제', async () => {
-      await service.deleteMe(userWithPassword, { password });
-
+    // 좋아요는 유저 삭제 때 cascade로 지워지므로, 그 전에 좋아요를 누른 노트의 likeCount를 1씩 줄인다
+    const expectAccountDeleted = () => {
+      expect(mockPrisma.libraryEntry.updateMany).toHaveBeenCalledWith({
+        where: { likes: { some: { userId: 'user-1' } } },
+        data: { likeCount: { decrement: 1 } },
+      });
+      expect(mockPrisma.entryView.deleteMany).toHaveBeenCalledWith({
+        where: { viewerKey: 'user:user-1' },
+      });
       expect(mockPrisma.libraryEntry.deleteMany).toHaveBeenCalledWith({
         where: { userId: 'user-1' },
       });
       expect(mockPrisma.user.delete).toHaveBeenCalledWith({ where: { id: 'user-1' } });
       expect(mockPrisma.$transaction).toHaveBeenCalledWith([
+        'decrement-like-counts-op',
+        'delete-entry-views-op',
         'delete-library-entries-op',
         'delete-user-op',
       ]);
+    };
+
+    const expectNothingDeleted = () => {
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+      expect(mockPrisma.libraryEntry.updateMany).not.toHaveBeenCalled();
+      expect(mockPrisma.entryView.deleteMany).not.toHaveBeenCalled();
+      expect(mockPrisma.libraryEntry.deleteMany).not.toHaveBeenCalled();
+      expect(mockPrisma.user.delete).not.toHaveBeenCalled();
+    };
+
+    it('비밀번호 계정은 비밀번호가 맞으면 좋아요 수 보정, 조회 기록·서재 기록·유저 삭제를 한 트랜잭션으로 처리', async () => {
+      await service.deleteMe(userWithPassword, { password });
+
+      expectAccountDeleted();
     });
 
     it('비밀번호 계정은 비밀번호가 틀리면 BadRequestException (INVALID_CURRENT_PASSWORD)', async () => {
@@ -326,17 +350,10 @@ describe('UsersService', () => {
       expectNothingDeleted();
     });
 
-    it('소셜 계정은 닉네임이 맞으면 서재 기록과 유저를 한 트랜잭션으로 삭제', async () => {
+    it('소셜 계정은 닉네임이 맞으면 좋아요 수 보정, 조회 기록·서재 기록·유저 삭제를 한 트랜잭션으로 처리', async () => {
       await service.deleteMe({ ...user, password: null }, { nickname: 'tester' });
 
-      expect(mockPrisma.libraryEntry.deleteMany).toHaveBeenCalledWith({
-        where: { userId: 'user-1' },
-      });
-      expect(mockPrisma.user.delete).toHaveBeenCalledWith({ where: { id: 'user-1' } });
-      expect(mockPrisma.$transaction).toHaveBeenCalledWith([
-        'delete-library-entries-op',
-        'delete-user-op',
-      ]);
+      expectAccountDeleted();
     });
 
     it('소셜 계정은 닉네임이 다르면 BadRequestException (NICKNAME_CONFIRM_MISMATCH)', async () => {

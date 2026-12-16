@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 import { fontVariables } from '@/lib/fonts';
 import { SITE_DESCRIPTION, SITE_NAME, TITLE_TEMPLATE, buildOpenGraph } from '@/lib/metadata';
@@ -33,6 +35,8 @@ export default function RootLayout({
           </AuthGuard>
           <Toaster />
         </AuthProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

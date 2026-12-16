@@ -52,10 +52,6 @@
 
 ## 커뮤니티
 
-- [ ] 계정 삭제 시 다른 노트의 `likeCount` 보정 (`apps/api/src/users/users.service.ts`의 `deleteMe`)
-  - `Like`는 유저 삭제 때 cascade로 지워지지만 `LibraryEntry.likeCount`는 그대로라서 실제보다 크게 남음 (인기 정렬, 표시 개수에 영향)
-  - 삭제 트랜잭션 안에서 그 유저의 좋아요를 노트별로 집계(`groupBy`)해서 `likeCount`를 감소시키기
-  - 어긋남을 바로잡는 안전망으로 `likeCount = Like 개수` 재계산 스케줄러(`@nestjs/schedule`)도 검토
 - [ ] 유저 검색: 랭킹에 없는 유저는 찾아서 팔로우할 방법이 없음 (닉네임 검색 API + 커뮤니티 화면 검색창)
 - [ ] 노트 공유 버튼: 링크 복사(클립보드) 또는 모바일 Web Share API. 페이지별 OG 태그 작업과 함께 하면 효과가 큼
 - [ ] 인기 책의 좋아요 수가 책 자체가 받은 좋아요로 오해될 수 있음
@@ -75,6 +71,8 @@
 - [ ] 추천 탭 점수 정렬: 지금은 '선호 장르 또는 팔로잉' 필터 + 최신순. 점수 기반 정렬은 커서 페이지네이션과 함께 설계 필요
 - [ ] 인기 탭 페이지 넘기는 중 좋아요 수가 바뀌면 중복/누락이 생길 수 있음 (최근 30일 `likeCount` 정렬, 1차 허용한 상태)
 - [ ] 모바일에서 인기 책/유저 패널이 숨겨져 있음 (`xl` 이상에서만 표시)
+- [ ] 조회 기록(`EntryView`)이 지워지지 않고 계속 쌓임: 같은 날 중복 조회 판정에만 쓰이므로 이틀 이상 지난 기록을 매일 정리 (`apps/api/src/community/posts/posts.service.ts`의 `recordView`)
+  - Cloud Run에서는 `@Cron`이 돌지 않으므로 Cloud Scheduler 전환 작업과 함께 진행
 - [ ] 인기 책/유저 집계가 요청마다 쿼리로 계산됨. 트래픽이 늘면 `@nestjs/schedule` 크론으로 집계 후 캐시 테이블 검토
 
 ## 뱃지
@@ -144,11 +142,13 @@
 
 - [ ] Cloud Run 배포 시 헬스체크 probe 등록: startup probe에 `GET /health` 연결
   - liveness probe는 `/health`(DB 확인 포함)에 연결하지 않기: DB 장애 때 정상 컨테이너까지 재시작되는 문제. 필요하면 DB를 확인하지 않는 경로를 따로 둠
+- [ ] Vercel 웹 배포: 프로젝트 생성, 모노레포 Root Directory `apps/web`, 환경변수(`NEXT_PUBLIC_BASE_URL`, API 주소 등) 설정
+  - 배포 후 대시보드에서 Analytics, Speed Insights 각각 Enable (코드는 추가 완료)
+  - Hobby 플랜은 비상업 용도만 허용: 수익화 계획이 생기면 Pro 업그레이드 또는 Cloudflare(OpenNext) 이전
 
 ## 운영/어드민
 
 - [ ] 에러 모니터링 도입 (Sentry 등): API·웹 런타임 에러 수집
-- [ ] Vercel Analytics / Speed Insights 추가: CLAUDE.md의 Core Web Vitals 수집 목표가 아직 측정되지 않음
 - [ ] API 문서화: `@nestjs/swagger`로 Swagger UI 제공 (운영 환경 노출 여부 결정 필요)
   - `helmet` 기본 CSP가 Swagger UI의 인라인 스크립트·스타일을 막으므로 Swagger 경로만 CSP 완화 필요
 - [ ] 어드민 페이지: 고아 프로필 이미지 수동 정리 트리거 (`apps/api/src/upload/upload.service.ts`)

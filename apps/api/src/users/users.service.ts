@@ -7,6 +7,7 @@ import {
 import * as bcrypt from 'bcrypt';
 
 import type { User } from '@repo/db';
+import { toUserViewerKey } from 'src/community/posts/lib/viewer-key';
 import { FollowService } from 'src/follow/follow.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -118,6 +119,11 @@ export class UsersService {
     }
 
     await this.prisma.$transaction([
+      this.prisma.libraryEntry.updateMany({
+        where: { likes: { some: { userId: user.id } } },
+        data: { likeCount: { decrement: 1 } },
+      }),
+      this.prisma.entryView.deleteMany({ where: { viewerKey: toUserViewerKey(user.id) } }),
       this.prisma.libraryEntry.deleteMany({ where: { userId: user.id } }),
       this.prisma.user.delete({ where: { id: user.id } }),
     ]);
