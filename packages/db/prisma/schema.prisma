@@ -83,7 +83,7 @@ model LibraryEntry {
   status    ReadingStatus @default(NOT_STARTED)
   color     String        @default("#A27873")
   isPublic  Boolean       @default(false)
-  rating    Int?
+  rating    Float?
   comment   String?
   note      String?
   likeCount Int           @default(0)

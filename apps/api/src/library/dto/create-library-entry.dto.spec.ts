@@ -3,7 +3,7 @@ import 'reflect-metadata';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
-import { CreateLibraryEntryBookDto } from './create-library-entry.dto';
+import { CreateLibraryEntryBookDto, CreateLibraryEntryNoteDto } from './create-library-entry.dto';
 
 describe('CreateLibraryEntryBookDto', () => {
   const validateSourceUrl = (sourceUrl: string) =>
@@ -23,6 +23,26 @@ describe('CreateLibraryEntryBookDto', () => {
     async (sourceUrl) => {
       const errors = await validateSourceUrl(sourceUrl);
       expect(errors.map((error) => error.property)).toEqual(['sourceUrl']);
+    },
+  );
+});
+
+describe('CreateLibraryEntryNoteDto', () => {
+  const validateRating = (rating: unknown) =>
+    validate(plainToInstance(CreateLibraryEntryNoteDto, { color: '#A27873', rating }));
+
+  it.each([0.5, 1, 3.5, 5, null, undefined])(
+    '0.5점 단위 별점과 빈 별점은 통과: %s',
+    async (rating) => {
+      await expect(validateRating(rating)).resolves.toEqual([]);
+    },
+  );
+
+  it.each([0, 0.3, 1.25, 5.5, -1, '3'])(
+    '0.5점 단위가 아니거나 범위를 벗어난 별점은 거부: %s',
+    async (rating) => {
+      const errors = await validateRating(rating);
+      expect(errors.map((error) => error.property)).toEqual(['rating']);
     },
   );
 });

@@ -3,14 +3,11 @@ import {
   IsBoolean,
   IsEnum,
   IsIn,
-  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUrl,
-  Max,
   MaxLength,
-  Min,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
@@ -18,6 +15,7 @@ import {
 import { Genre, ReadingStatus } from '@repo/db';
 
 import { BOOK_COLORS } from '../constants/book-colors.constant';
+import { RATING_VALUES } from '../constants/rating.constant';
 
 export class CreateLibraryEntryBookDto {
   @IsString()
@@ -68,9 +66,7 @@ export class CreateLibraryEntryNoteDto {
   isPublic?: boolean;
 
   @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Max(5)
+  @IsIn(RATING_VALUES)
   rating?: number;
 
   @IsOptional()

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Star } from 'lucide-react';
+import { Eraser, Star } from 'lucide-react';
 
 import { cn, formatRatingLabel } from '@/lib/utils';
 
@@ -13,14 +13,15 @@ interface RatingInputProps {
   onChange: (rating: number | null) => void;
 }
 
-// 별점은 1~5만 유효하다. 별을 하나도 안 칠한 상태(0)는 별점 없음(null)으로 주고받는다
+// 별점은 0.5~5점(0.5 단위)만 유효하다. 별을 하나도 안 칠한 상태(0)는 별점 없음(null)으로 주고받는다
 export function RatingInput({ rating, onChange }: RatingInputProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const dragStartXRef = useRef<number | null>(null);
   const isDraggingRef = useRef(false);
   const [liveValue, setLiveValue] = useState<number | null>(null);
   const value = rating ?? 0;
-  const commit = (next: number) => onChange(next === 0 ? null : next);
+  // 드래그·방향키로 0까지 내려간 경우도 별점 없음으로 본다
+  const commit = (next: number | null) => onChange(next === 0 ? null : next);
 
   const getValueFromPointer = (clientX: number) => {
     if (!containerRef.current) return 0;
@@ -52,7 +53,10 @@ export function RatingInput({ rating, onChange }: RatingInputProps) {
       if (isDraggingRef.current) {
         commit(getValueFromPointer(upEvent.clientX));
       } else {
-        commit(Math.round(getValueFromPointer(upEvent.clientX)));
+        // 지금 별점과 같은 별을 다시 누르면 별점을 지운다
+        const clicked = Math.round(getValueFromPointer(upEvent.clientX));
+        if (clicked === value) commit(null);
+        else commit(clicked);
       }
 
       dragStartXRef.current = null;
@@ -74,6 +78,9 @@ export function RatingInput({ rating, onChange }: RatingInputProps) {
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
       e.preventDefault();
       commit(Math.max(value - RATING_STEP, 0));
+    } else if (e.key === 'Backspace' || e.key === 'Delete') {
+      e.preventDefault();
+      commit(null);
     }
   };
 
@@ -123,6 +130,16 @@ export function RatingInput({ rating, onChange }: RatingInputProps) {
         })}
       </div>
       <span className="text-primary text-lg font-medium">{formatRatingLabel(displayValue)}</span>
+      {rating !== null && (
+        <button
+          type="button"
+          onClick={() => commit(null)}
+          className="text-primary/70 bg-primary/5 hover:bg-primary/10 hover:text-primary focus-visible:ring-ring/50 flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-md px-2.5 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3"
+        >
+          <Eraser className="size-3.5" aria-hidden="true" />
+          지우기
+        </button>
+      )}
     </div>
   );
 }
