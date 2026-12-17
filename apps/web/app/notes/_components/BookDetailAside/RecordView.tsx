@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import Link from 'next/link';
-import { PenLine, TriangleAlert } from 'lucide-react';
+import { ArrowUpRight, PenLine, TriangleAlert } from 'lucide-react';
 
 import { cn, type LibraryEntryDetailItem, type LibraryEntryNotePatch } from '@/lib';
 import { RatingStars, Spinner, StatusNotice } from '@/components/common';
@@ -124,6 +124,9 @@ interface RecordHeaderProps {
   onTogglePublic: (isPublic: boolean) => void;
 }
 
+const HEADER_CHIP_CLASS =
+  'text-primary bg-primary/5 hover:bg-primary/10 focus-visible:ring-ring/50 flex h-9 shrink-0 items-center rounded-md transition-colors outline-none focus-visible:ring-3';
+
 function RecordHeader({ entryId, hasRecord, isPublic, onTogglePublic }: RecordHeaderProps) {
   return (
     <div className="mb-6 flex items-center gap-2">
@@ -140,11 +143,22 @@ function RecordHeader({ entryId, hasRecord, isPublic, onTogglePublic }: RecordHe
       </label>
       <Link
         href={`/notes/${entryId}/write`}
-        className="text-primary bg-primary/5 hover:bg-primary/10 focus-visible:ring-ring/50 flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3"
+        className={cn(HEADER_CHIP_CLASS, 'gap-1.5 px-3 text-sm font-semibold whitespace-nowrap')}
       >
         <PenLine className="size-4" aria-hidden="true" />
         {hasRecord ? '수정하기' : '기록 쓰기'}
       </Link>
+      {/* 공개 중일 때만 다른 사람에게 보이는 포스트로 갈 수 있다 */}
+      {isPublic && (
+        <Link
+          href={`/posts/${entryId}`}
+          aria-label="포스트로 보기"
+          title="포스트로 보기"
+          className={cn(HEADER_CHIP_CLASS, 'ml-auto w-9 justify-center')}
+        >
+          <ArrowUpRight className="size-4.5" aria-hidden="true" />
+        </Link>
+      )}
     </div>
   );
 }

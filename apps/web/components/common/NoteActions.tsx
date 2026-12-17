@@ -7,16 +7,18 @@ import { type PostWithBookItem, type PostItem, cn, formatCount } from '@/lib';
 import { useMyNoteLink } from '@/lib/hooks/useMyNoteLink';
 import { usePostBookmarkToggle } from '@/lib/hooks/usePostBookmarkToggle';
 import { usePostLikeToggle } from '@/lib/hooks/usePostLikeToggle';
+import { buildPostShareTitle } from '@/lib/share-post';
 
 import { BookmarkButton } from './BookmarkButton';
 import { LikeButton } from './LikeButton';
+import { ShareButton } from './ShareButton';
 
 interface NoteActionsProps {
   item: PostItem | PostWithBookItem; // 내 노트 쓰기/보기 링크는 책 정보가 있는 PostWithBookItem일 때만 붙음
   className?: string;
 }
 
-// 노트 카드와 노트 상세가 함께 쓰는 좋아요, 조회수, 저장, 그리고 내 노트 쓰기/보기 링크
+// 노트 카드와 노트 상세가 함께 쓰는 좋아요, 조회수, 저장, 공유, 그리고 내 노트 쓰기/보기 링크
 export function NoteActions({ item, className }: NoteActionsProps) {
   const { entryId } = item;
   const {
@@ -58,6 +60,15 @@ export function NoteActions({ item, className }: NoteActionsProps) {
         isBookmarked={isBookmarked}
         isPending={isBookmarkPending}
         onToggle={toggleBookmark}
+        className="relative z-10"
+      />
+      <ShareButton
+        entryId={entryId}
+        title={buildPostShareTitle(
+          item.user.nickname,
+          'book' in item ? item.book.title : undefined,
+        )}
+        text={item.comment}
         className="relative z-10"
       />
 
