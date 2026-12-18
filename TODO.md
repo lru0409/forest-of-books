@@ -96,10 +96,6 @@
   - 주소로 바로 들어오거나 새로고침하면 넘겨받은 정보가 없으므로 전체 로딩은 그대로 필요
   - 넘기는 방법 검토: 클라이언트 캐시(TanStack Query `initialData`/`placeholderData`) 또는 이동 직전 store에 책 요약 저장. 쿼리스트링은 주소가 지저분해지고 위조 가능해서 제외
 
-## 프로필
-
-- [ ] BookList에서 아이템 클릭 시 처리
-
 ## 테스트
 
 - [ ] 웹 테스트 프레임워크 도입 (Vitest + Testing Library, E2E는 Playwright)
@@ -122,6 +118,8 @@
 - [ ] `notes/add` 책 검색(`SearchTab/useBookSearch.ts`)을 `useCursorList`로 교체해 무한 스크롤 로직 중복 제거
   - 검색 API는 page/total 방식이라 `fetchPage`에서 page ↔ cursor 변환 필요 (`nextCursor = page * limit < total ? String(page + 1) : null`)
   - 검색어가 비어 있는 idle 상태: 검색어가 있을 때만 결과 컴포넌트를 마운트하고 그 안에서 훅 사용 (`resetKey`는 디바운스된 검색어)
+- [ ] `NoteActions` 하위 전용 컴포넌트를 `NoteActions/` 폴더로 모으기: `LikeButton`, `BookmarkButton`, `ShareButton`이 `components/common`에 따로 있지만 `NoteActions`에서만 쓰임
+  - `NoteActions/index.tsx` + 하위 버튼 파일 구조로 옮기고, 함께 쓰는 로직(`usePostLikeToggle`, `usePostBookmarkToggle`, `lib/share-post.ts`)도 옮길지 결정
 
 ## 디자인
 

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { BookOpen, Eye, EyeOff } from 'lucide-react';
 
 import { type LibraryEntryListItem } from '@/lib';
@@ -28,12 +29,15 @@ export function BookList({ items, isOwner }: BookListProps) {
   );
 }
 
-export function Item({ item, isOwner }: { item: LibraryEntryListItem; isOwner: boolean }) {
-  const { title, author, genre, status, color, coverUrl, isPublic } = item;
+// 내 프로필은 서재 패널로, 남의 프로필은 포스트 상세로 이동
+function Item({ item, isOwner }: { item: LibraryEntryListItem; isOwner: boolean }) {
+  const { id, title, author, genre, status, color, coverUrl, isPublic } = item;
+  const href = isOwner ? `/notes?item=${id}` : `/posts/${id}`;
 
   return (
-    <div
-      className="bg-card flex items-center gap-5 rounded-xl p-3 pr-4.5 shadow-sm"
+    <Link
+      href={href}
+      className="bg-card focus-visible:ring-ring/50 flex items-center gap-5 rounded-xl p-3 pr-4.5 shadow-sm transition-shadow outline-none hover:shadow-md focus-visible:ring-3"
       title={`${title} — ${author}`}
     >
       <BookCover coverUrl={coverUrl} title={title} color={color} />
@@ -48,7 +52,12 @@ export function Item({ item, isOwner }: { item: LibraryEntryListItem; isOwner: b
       <div className="flex shrink-0 items-center gap-1.5">
         {isOwner && (
           <div className="border-primary/15 bg-muted text-foreground flex h-7.5 w-7.5 items-center justify-center rounded-full border">
-            {isPublic ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
+            {isPublic ? (
+              <Eye className="size-3.5" aria-hidden="true" />
+            ) : (
+              <EyeOff className="size-3.5" aria-hidden="true" />
+            )}
+            <span className="sr-only">{isPublic ? '공개' : '비공개'}</span>
           </div>
         )}
         <div className="hidden sm:block">
@@ -58,6 +67,6 @@ export function Item({ item, isOwner }: { item: LibraryEntryListItem; isOwner: b
           <GenreBadge genre={genre} />
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
