@@ -5,7 +5,7 @@ import { TriangleAlert, UserRoundX } from 'lucide-react';
 
 import { type LibraryEntryListItem } from '@/lib';
 import { Container } from '@/components/layout';
-import { Spinner, StatusNotice } from '@/components/common';
+import { BackButton, Spinner, StatusNotice } from '@/components/common';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/authStore';
 import LibraryService from '@/services/library';
@@ -93,6 +93,7 @@ export default function ProfilePage({ params }: ProfilePageProps) {
 
   return (
     <Container>
+      {!isOwner && <BackButton fallbackHref="/" className="mb-5" />}
       <div
         className={cn(
           'flex min-h-200 flex-col gap-5 xl:flex-row xl:items-start xl:gap-8',

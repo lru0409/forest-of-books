@@ -1,5 +1,6 @@
 export { AuthRequiredNotice } from './AuthRequiredNotice';
 export { Avatar } from './Avatar';
+export { BackButton } from './BackButton';
 export { BookCover } from './BookCover';
 export { BookColorPalette } from './BookColorPalette';
 export { BookColorPicker } from './BookColorPicker';

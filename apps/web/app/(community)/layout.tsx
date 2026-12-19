@@ -4,6 +4,7 @@ import { type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { Info } from 'lucide-react';
 
+import { BackButton } from '@/components/common';
 import { Container } from '@/components/layout';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { COMMUNITY_SECTION_LINKS, type CommunitySection, CommunityViewTabs } from './_components';
@@ -16,8 +17,20 @@ export default function CommunityLayout({ children }: { children: ReactNode }) {
   return (
     <Container>
       <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col gap-5 xl:max-w-[1000px]">
-        {section && <h1 className="sr-only">{section.label}</h1>}
-        <CommunityViewTabs current={tab} trailing={tab && <RankingCriteriaPopover tab={tab} />} />
+        {/* 피드·순위 화면은 탭을, 포스트·책 상세처럼 그 아래 단계 화면은 돌아가기를 보여준다 */}
+        {section ? (
+          <>
+            <h1 className="sr-only">{section.label}</h1>
+            <CommunityViewTabs
+              current={tab}
+              trailing={tab && <RankingCriteriaPopover tab={tab} />}
+            />
+          </>
+        ) : (
+          <div className="mx-auto w-full max-w-2xl">
+            <BackButton fallbackHref="/" />
+          </div>
+        )}
         {children}
       </div>
     </Container>

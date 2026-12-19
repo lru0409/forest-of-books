@@ -69,6 +69,12 @@
 - [ ] 조회 기록(`EntryView`)이 지워지지 않고 계속 쌓임: 같은 날 중복 조회 판정에만 쓰이므로 이틀 이상 지난 기록을 매일 정리 (`apps/api/src/community/posts/posts.service.ts`의 `recordView`)
   - Cloud Run에서는 `@Cron`이 돌지 않으므로 Cloud Scheduler 전환 작업과 함께 진행
 - [ ] 인기 책/유저 집계가 요청마다 쿼리로 계산됨. 트래픽이 늘면 `@nestjs/schedule` 크론으로 집계 후 캐시 테이블 검토
+- [ ] 초기 활성화용 봇 계정: 실사용자가 적어도 피드가 비어 보이지 않도록 봇 계정이 주기적으로 책을 등록하고 공개 노트를 올리게 자동화
+  - DB: `User.isBot`(또는 `role`). 카드에 눈에 띄는 '봇' 표시는 하지 않되, 프로필 소개에 '책의 숲 운영팀 큐레이션 계정' 정도로 밝혀두기 (들켰을 때 신뢰 하락 방지)
+  - 생성: 카카오 책 검색으로 책 선정 → Claude API로 한줄평·노트 작성 → 서비스 로직으로 등록. Cloud Scheduler로 하루 N건 실행
+  - 범위: 노트 게시만. 실사용자에게 좋아요·팔로우·댓글 등 상호작용은 하지 않기 (댓글은 사용자 노트를 외부 LLM으로 보내야 해서 개인정보 처리방침 문제도 있음)
+  - 뱃지·인기 순위·추천 집계에서는 봇 제외 (실사용자 순위 진입 기회와 실사용 지표 보호)
+  - AI 기본법(2026.1 시행)의 생성형 AI 결과물 표시 의무가 개인 비상업 서비스에도 적용되는지 확인. 수익화하면 표시광고법상 기만 광고 여부도 재검토
 
 ## 뱃지
 
@@ -104,7 +110,6 @@
 
 ## 공통 컴포넌트화
 
-- [ ] 뒤로가기 버튼: 페이지 좌상단 '돌아가기' 버튼 (`settings/delete-account`, `settings/password`, `notes/add`, `profile/edit`)
 - [ ] 페이지 제목 + 설명 헤더 (`settings`, `settings/password`, `settings/delete-account`, `profile/edit`, `notes/add`, `signup` 각 스텝)
 - [ ] 좁은 단일 컬럼 페이지 레이아웃 래퍼 (`settings/password`, `settings/delete-account`, `notes/add`, `profile/edit`)
 - [ ] 폼 필드: 라벨 + 힌트 + 에러 메시지 (`settings/password`, `settings/delete-account`, `signup`, `notes/add` 수동 등록)

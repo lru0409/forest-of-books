@@ -17,6 +17,21 @@ describe('isNavItemActive', () => {
         expect(isNavItemActive(pathname, '/')).toBe(false);
       },
     );
+
+    it("is active on another user's profile", () => {
+      expect(isNavItemActive('/profile/other-id', '/', 'me-id')).toBe(true);
+    });
+
+    it('is active on any user profile when logged out', () => {
+      expect(isNavItemActive('/profile/other-id', '/')).toBe(true);
+    });
+
+    it.each(['/profile/me-id', '/profile/edit'])(
+      'is not active on own profile page %s',
+      (pathname) => {
+        expect(isNavItemActive(pathname, '/', 'me-id')).toBe(false);
+      },
+    );
   });
 
   describe('profile (/profile)', () => {

@@ -1,10 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { ChevronLeft } from 'lucide-react';
 
 import { Button } from '@/components/ui';
-import { GenreSelector, ProfileFieldsSection } from '@/components/common';
+import { BackButton, GenreSelector, ProfileFieldsSection } from '@/components/common';
 import { Container } from '@/components/layout';
 import { type Me } from '@/lib';
 import { useAuthStore } from '@/store/authStore';
@@ -33,14 +32,7 @@ function EditProfileForm({ user }: { user: Me }) {
   return (
     <Container className="flex items-start justify-center" showBottomNav={false}>
       <div className="relative mt-16 flex min-h-[calc(100%-4rem)] w-125 flex-col">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="text-secondary hover:text-primary absolute -top-9.5 left-0 flex cursor-pointer items-center gap-0.5 text-sm font-medium transition-colors"
-        >
-          <ChevronLeft className="size-4" aria-hidden="true" />
-          돌아가기
-        </button>
+        <BackButton fallbackHref="/profile" className="absolute -top-9.5 left-0" />
 
         <h1 className="mb-2 text-3xl font-bold">프로필 수정</h1>
         <p className="text-secondary mb-8 text-base">다른 유저에게 보여질 프로필을 수정해요.</p>

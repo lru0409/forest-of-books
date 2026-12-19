@@ -2,8 +2,8 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft } from 'lucide-react';
 
+import { BackButton } from '@/components/common';
 import { Container, Modal } from '@/components/layout';
 import { Button, Input } from '@/components/ui';
 import { useDialog } from '@/context/dialog';
@@ -62,14 +62,7 @@ function ChangePasswordForm() {
   return (
     <Container className="flex items-start justify-center" showBottomNav={false}>
       <div className="relative mt-16 flex min-h-[calc(100%-4rem)] w-full max-w-125 flex-col">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="text-secondary hover:text-primary absolute -top-9.5 left-0 flex cursor-pointer items-center gap-0.5 text-sm font-medium transition-colors"
-        >
-          <ChevronLeft className="size-4" aria-hidden="true" />
-          돌아가기
-        </button>
+        <BackButton fallbackHref="/settings" className="absolute -top-9.5 left-0" />
 
         <h1 className="mb-2 text-3xl font-bold">비밀번호 변경</h1>
         <p className="text-secondary mb-8 text-base">현재 비밀번호를 확인한 뒤 변경해요.</p>

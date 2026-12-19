@@ -1,15 +1,8 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import {
-  ChevronLeft,
-  NotebookPen,
-  TriangleAlert,
-  UserRound,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
+import { NotebookPen, TriangleAlert, UserRound, Users, type LucideIcon } from 'lucide-react';
 
+import { BackButton } from '@/components/common';
 import { Container, Modal } from '@/components/layout';
 import { Button, Input } from '@/components/ui';
 import { useDialog } from '@/context/dialog';
@@ -31,7 +24,6 @@ export default function DeleteAccountPage() {
 }
 
 function DeleteAccountForm({ user }: { user: Me }) {
-  const router = useRouter();
   const { openDialog, closeDialog } = useDialog();
 
   const {
@@ -73,14 +65,7 @@ function DeleteAccountForm({ user }: { user: Me }) {
   return (
     <Container className="flex items-start justify-center" showBottomNav={false}>
       <div className="relative mt-16 flex min-h-[calc(100%-4rem)] w-full max-w-125 flex-col">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="text-secondary hover:text-primary absolute -top-9.5 left-0 flex cursor-pointer items-center gap-0.5 text-sm font-medium transition-colors"
-        >
-          <ChevronLeft className="size-4" aria-hidden="true" />
-          돌아가기
-        </button>
+        <BackButton fallbackHref="/settings" className="absolute -top-9.5 left-0" />
 
         <h1 className="mb-2 text-3xl font-bold">회원 탈퇴</h1>
         <p className="text-secondary mb-8 text-base">탈퇴하기 전에 아래 내용을 확인해 주세요.</p>

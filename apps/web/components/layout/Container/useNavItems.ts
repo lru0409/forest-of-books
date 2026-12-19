@@ -4,19 +4,24 @@ import { matchRoute } from '@/lib/utils';
 import { useAuthStore } from '@/store/authStore';
 import { NAV_ITEMS } from './constants';
 
-export function isNavItemActive(pathname: string, href: string, userId?: string) {
-  if (href === '/')
-    return ['/', '/books/*', '/posts/*', '/rankings/*'].some((pattern) =>
-      matchRoute(pathname, pattern),
-    );
-  if (href === '/profile') {
+export function isNavItemActive(currentPathname: string, navHref: string, myUserId?: string) {
+  const isMyProfilePage =
+    currentPathname === '/profile' ||
+    currentPathname === '/profile/edit' ||
+    (!!myUserId && currentPathname === `/profile/${myUserId}`);
+
+  if (navHref === '/profile') return isMyProfilePage;
+
+  if (navHref === '/') {
+    const isOtherUserProfilePage = matchRoute(currentPathname, '/profile/*') && !isMyProfilePage;
     return (
-      pathname === '/profile' ||
-      pathname === '/profile/edit' ||
-      (!!userId && pathname === `/profile/${userId}`)
+      ['/', '/books/*', '/posts/*', '/rankings/*'].some((pattern) =>
+        matchRoute(currentPathname, pattern),
+      ) || isOtherUserProfilePage
     );
   }
-  return pathname.startsWith(href);
+
+  return currentPathname.startsWith(navHref);
 }
 
 export function useNavItems() {
