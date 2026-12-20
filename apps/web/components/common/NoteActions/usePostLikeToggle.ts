@@ -5,8 +5,8 @@ import { useCallback } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import PostsService from '@/services/posts';
 
-import { useCommonDialog } from './useCommonDialog';
-import { useOptimisticToggle } from './useOptimisticToggle';
+import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
+import { useOptimisticToggle } from '@/lib/hooks/useOptimisticToggle';
 
 interface UsePostLikeToggleOptions {
   entryId: string;

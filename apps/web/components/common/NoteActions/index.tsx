@@ -5,13 +5,11 @@ import { BookOpen, Eye, PenLine, Pin } from 'lucide-react';
 
 import { type PostWithBookItem, type PostItem, cn, formatCount } from '@/lib';
 import { useMyNoteLink } from '@/lib/hooks/useMyNoteLink';
-import { usePostBookmarkToggle } from '@/lib/hooks/usePostBookmarkToggle';
-import { usePostLikeToggle } from '@/lib/hooks/usePostLikeToggle';
-import { buildPostShareTitle } from '@/lib/share-post';
-
 import { BookmarkButton } from './BookmarkButton';
 import { LikeButton } from './LikeButton';
 import { ShareButton } from './ShareButton';
+import { usePostBookmarkToggle } from './usePostBookmarkToggle';
+import { usePostLikeToggle } from './usePostLikeToggle';
 
 interface NoteActionsProps {
   item: PostItem | PostWithBookItem; // 내 노트 쓰기/보기 링크는 책 정보가 있는 PostWithBookItem일 때만 붙음
@@ -64,10 +62,8 @@ export function NoteActions({ item, className }: NoteActionsProps) {
       />
       <ShareButton
         entryId={entryId}
-        title={buildPostShareTitle(
-          item.user.nickname,
-          'book' in item ? item.book.title : undefined,
-        )}
+        nickname={item.user.nickname}
+        bookTitle={'book' in item ? item.book.title : undefined}
         text={item.comment}
         className="relative z-10"
       />
