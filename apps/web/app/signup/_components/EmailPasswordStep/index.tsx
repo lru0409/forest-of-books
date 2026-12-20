@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Step } from '../../constants';
+import { PageHeader } from '@/components/common';
 import { Button, Input } from '@/components/ui';
 import { useSignupStore } from '@/store/signupStore';
 import useEmailPasswordStep from './useEmailPasswordStep';
@@ -50,8 +51,7 @@ export const EmailPasswordStep = () => {
   return (
     <form className="flex flex-1 flex-col justify-between" onSubmit={onSubmit}>
       <div>
-        <h1 className="mb-2 text-3xl font-bold">계정 만들기</h1>
-        <p className="text-secondary mb-8 text-base">이메일과 비밀번호를 입력해 주세요.</p>
+        <PageHeader title="계정 만들기" description="이메일과 비밀번호를 입력해 주세요." />
 
         <label htmlFor="email" className="mb-2 block text-lg font-semibold">
           이메일

@@ -12,6 +12,7 @@ export { GenreSelector } from './GenreSelector';
 export { MultiSelectFilter } from './MultiSelectFilter';
 export { NoteActions } from './NoteActions';
 export { NoteCard } from './NoteCard';
+export { PageHeader } from './PageHeader';
 export { ProfileFieldsSection } from './ProfileFieldsSection';
 export { ProfileImageOverlay } from './ProfileImageOverlay';
 export { SearchInput } from './SearchInput';

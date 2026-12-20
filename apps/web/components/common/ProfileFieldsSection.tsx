@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { Button, Input, Textarea } from '@/components/ui';
 import { PROFILE_IMAGE_ACCEPTED_TYPES } from '@/lib';
 import type useProfileFields from '@/lib/hooks/useProfileFields';
+import { Avatar } from './Avatar';
 import { ProfileImageOverlay } from './ProfileImageOverlay';
 
 interface ProfileFieldsSectionProps {
@@ -74,9 +75,12 @@ export const ProfileFieldsSection = ({ fields }: ProfileFieldsSectionProps) => {
       </p>
 
       <div className="mb-14 flex flex-col items-center">
-        <div className="mb-4 size-35 overflow-hidden rounded-full shadow-[0_0_10px_5px_color-mix(in_srgb,var(--color-primary-foreground)_50%,transparent)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={profileImage.url} alt="프로필 이미지" className="h-full w-full object-cover" />
+        <div className="mb-4">
+          <Avatar
+            profileImageUrl={profileImage.url}
+            nickname={nickname.value || '프로필 이미지'}
+            className="size-35 shadow-[0_0_10px_5px_color-mix(in_srgb,var(--color-primary-foreground)_50%,transparent)]"
+          />
         </div>
         <Button
           type="button"

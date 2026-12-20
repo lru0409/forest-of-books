@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui';
-import { ProfileFieldsSection } from '@/components/common';
+import { PageHeader, ProfileFieldsSection } from '@/components/common';
 import useProfileFields from '@/lib/hooks/useProfileFields';
 import { useSignupStore } from '@/store/signupStore';
 import { Step } from '../../constants';
@@ -36,10 +36,10 @@ export const ProfileStep = () => {
   return (
     <form className="flex flex-1 flex-col justify-between" onSubmit={onSubmit}>
       <div>
-        <h1 className="mb-2 text-3xl font-bold">프로필 설정하기</h1>
-        <p className="text-secondary mb-8 text-base">
-          다른 유저에게 보여질 프로필을 완성해 주세요.
-        </p>
+        <PageHeader
+          title="프로필 설정하기"
+          description="다른 유저에게 보여질 프로필을 완성해 주세요."
+        />
         <ProfileFieldsSection fields={fields} />
       </div>
 

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui';
-import { GenreSelector } from '@/components/common';
+import { GenreSelector, PageHeader } from '@/components/common';
 import { type Genre } from '@/lib';
 
 export const GenresStep = ({
@@ -27,8 +27,7 @@ export const GenresStep = ({
   return (
     <div className="flex flex-1 flex-col justify-between">
       <div>
-        <h1 className="mb-2 text-3xl font-bold">선호 장르</h1>
-        <p className="text-secondary mb-8 text-base">좋아하는 장르를 선택해 주세요.</p>
+        <PageHeader title="선호 장르" description="좋아하는 장르를 선택해 주세요." />
 
         <GenreSelector selected={selectedGenres} onToggle={toggle} />
       </div>
