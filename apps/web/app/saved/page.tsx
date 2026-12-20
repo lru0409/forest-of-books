@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Bookmark, EyeOff, TriangleAlert } from 'lucide-react';
 
-import { NoteCard, Spinner, StatusNotice } from '@/components/common';
+import { LoadingNotice, LoadMoreSentinel, NoteCard, StatusNotice } from '@/components/common';
 import { Container } from '@/components/layout';
 import { Button } from '@/components/ui';
 import { type BookmarkItem, useCursorList } from '@/lib';
@@ -36,13 +36,7 @@ function SavedList({ token }: { token: string }) {
     });
 
   if (viewState === 'loading') {
-    return (
-      <StatusNotice
-        className="flex-1"
-        icon={<Spinner className="text-primary size-10" />}
-        title="저장한 노트를 불러오는 중이에요"
-      />
-    );
+    return <LoadingNotice className="flex-1" title="저장한 노트를 불러오는 중이에요" />;
   }
 
   if (viewState === 'error') {
@@ -95,16 +89,7 @@ function SavedList({ token }: { token: string }) {
           </li>
         ))}
       </ul>
-      {hasMore && (
-        <div ref={sentinelRef} className="flex items-center justify-center gap-1.5 py-6">
-          {isLoadingMore && (
-            <>
-              <Spinner className="text-primary size-5" strokeWidth={4} />
-              <p className="text-primary text-sm">불러오는 중...</p>
-            </>
-          )}
-        </div>
-      )}
+      <LoadMoreSentinel ref={sentinelRef} hasMore={hasMore} isLoading={isLoadingMore} />
     </>
   );
 }

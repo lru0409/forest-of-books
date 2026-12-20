@@ -6,7 +6,7 @@ import { BookOpen, TriangleAlert } from 'lucide-react';
 import { useLocalStorage, type LibraryEntryListItem } from '@/lib';
 import { Container } from '@/components/layout';
 import { Button } from '@/components/ui/button';
-import { Spinner, StatusNotice } from '@/components/common';
+import { LoadingNotice, StatusNotice } from '@/components/common';
 import { useAuthStore } from '@/store/authStore';
 import { type ViewMode } from './types';
 import { BookShelf, BookCardGrid, FilterBar, BookDetailAside } from './_components';
@@ -50,12 +50,7 @@ export default function NotesPage() {
   if (!user || isLoading) {
     return (
       <Container>
-        <StatusNotice
-          className="h-full"
-          icon={<Spinner className="text-primary size-12" />}
-          title="서재를 불러오는 중이에요"
-          description="잠시만 기다려주세요."
-        />
+        <LoadingNotice className="h-full" title="서재를 불러오는 중이에요" />
       </Container>
     );
   }

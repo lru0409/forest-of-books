@@ -8,9 +8,9 @@ import {
   Avatar,
   BookCover,
   FollowButton,
+  LoadingNotice,
   NoteActions,
   RatingStars,
-  Spinner,
   StatusNotice,
 } from '@/components/common';
 import { Button } from '@/components/ui';
@@ -23,11 +23,7 @@ export default function PostDetailPage() {
   const state = usePost(entryId);
 
   if (state.status === 'loading') {
-    return (
-      <div className="flex flex-1 items-center justify-center">
-        <Spinner className="text-primary size-10" />
-      </div>
-    );
+    return <LoadingNotice className="flex-1" title="노트를 불러오는 중이에요" />;
   }
 
   if (state.status === 'notFound') {

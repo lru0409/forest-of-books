@@ -2,7 +2,7 @@
 
 import { MessageSquareText, TriangleAlert } from 'lucide-react';
 
-import { NoteCard, Spinner, StatusNotice } from '@/components/common';
+import { LoadingNotice, LoadMoreSentinel, NoteCard, StatusNotice } from '@/components/common';
 import { FEED_EMPTY_MESSAGES, type FeedTab, useCursorList } from '@/lib';
 import FeedService from '@/services/feed';
 import { useAuthStore } from '@/store/authStore';
@@ -21,13 +21,7 @@ export function FeedList({ tab }: FeedListProps) {
   });
 
   if (viewState === 'loading') {
-    return (
-      <StatusNotice
-        className="flex-1"
-        icon={<Spinner className="text-primary size-10" />}
-        title="피드를 불러오는 중이에요"
-      />
-    );
+    return <LoadingNotice className="flex-1" title="피드를 불러오는 중이에요" />;
   }
 
   if (viewState === 'error') {
@@ -69,16 +63,7 @@ export function FeedList({ tab }: FeedListProps) {
           </li>
         ))}
       </ul>
-      {hasMore && (
-        <div ref={sentinelRef} className="flex items-center justify-center gap-1.5 py-6">
-          {isLoadingMore && (
-            <>
-              <Spinner className="text-primary size-5" strokeWidth={4} />
-              <p className="text-primary text-sm">불러오는 중...</p>
-            </>
-          )}
-        </div>
-      )}
+      <LoadMoreSentinel ref={sentinelRef} hasMore={hasMore} isLoading={isLoadingMore} />
     </>
   );
 }

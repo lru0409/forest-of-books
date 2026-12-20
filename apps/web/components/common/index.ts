@@ -9,6 +9,8 @@ export { ReadingStatusBadge } from './ReadingStatusBadge';
 export { FollowButton } from './FollowButton';
 export { GenreBadge } from './GenreBadge';
 export { GenreSelector } from './GenreSelector';
+export { LoadingNotice } from './LoadingNotice';
+export { LoadMoreSentinel } from './LoadMoreSentinel';
 export { MultiSelectFilter } from './MultiSelectFilter';
 export { NoteActions } from './NoteActions';
 export { NoteCard } from './NoteCard';

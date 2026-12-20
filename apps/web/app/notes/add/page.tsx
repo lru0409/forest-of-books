@@ -3,7 +3,7 @@
 import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 
-import { PageHeader, Spinner } from '@/components/common';
+import { LoadingNotice, PageHeader } from '@/components/common';
 import { Container, NarrowPageLayout } from '@/components/layout';
 import { PrefillBook, RegisterTabs } from './_components';
 
@@ -12,7 +12,7 @@ export default function AddBookPage() {
     <Suspense
       fallback={
         <Container className="flex items-center justify-center">
-          <Spinner className="text-primary size-10" />
+          <LoadingNotice />
         </Container>
       }
     >

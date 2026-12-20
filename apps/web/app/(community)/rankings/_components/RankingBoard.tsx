@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import { TriangleAlert, Trophy } from 'lucide-react';
 
-import { Spinner, StatusNotice } from '@/components/common';
+import { LoadingNotice, StatusNotice } from '@/components/common';
 import { cn } from '@/lib';
 
 const PODIUM_SIZE = 3;
@@ -32,13 +32,7 @@ export function RankingBoard<T>({
   renderRow,
 }: RankingBoardProps<T>) {
   if (status === 'loading') {
-    return (
-      <StatusNotice
-        className="flex-1"
-        icon={<Spinner className="text-primary size-10" />}
-        title="순위를 불러오는 중이에요"
-      />
-    );
+    return <LoadingNotice className="flex-1" title="순위를 불러오는 중이에요" />;
   }
 
   if (status === 'error') {

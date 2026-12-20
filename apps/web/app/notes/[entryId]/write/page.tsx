@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 
 import { type LibraryEntryDetailItem } from '@/lib';
 import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
-import { Spinner, StatusNotice } from '@/components/common';
+import { LoadingNotice, Spinner, StatusNotice } from '@/components/common';
 import { Button } from '@/components/ui';
 import { Modal } from '@/components/layout';
 import { useDialog } from '@/context/dialog';
@@ -32,13 +32,7 @@ export default function NoteWritePage() {
     return (
       <WriteLayout onExit={() => router.push(`/notes?item=${entryId}`)}>
         {state.status === 'loading' ? (
-          <div
-            className="flex flex-1 items-center justify-center"
-            role="status"
-            aria-label="불러오는 중"
-          >
-            <Spinner className="text-primary size-10" />
-          </div>
+          <LoadingNotice className="flex-1" title="기록을 불러오는 중이에요" />
         ) : (
           <StatusNotice
             className="flex-1"

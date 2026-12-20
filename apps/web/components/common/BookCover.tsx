@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { BookOpen } from 'lucide-react';

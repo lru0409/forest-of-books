@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Container } from '@/components/layout';
-import { Spinner, StatusNotice } from '@/components/common';
+import { LoadingNotice } from '@/components/common';
 import { useAuthStore } from '@/store/authStore';
 
 export default function ProfilePage() {
@@ -19,11 +19,7 @@ export default function ProfilePage() {
 
   return (
     <Container>
-      <StatusNotice
-        className="h-full"
-        icon={<Spinner className="text-primary size-12" />}
-        title="프로필로 이동 중이에요"
-      />
+      <LoadingNotice className="h-full" title="프로필로 이동 중이에요" />
     </Container>
   );
 }

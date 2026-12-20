@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FileXCorner, TriangleAlert } from 'lucide-react';
 
-import { BookColorPicker, BookCover, Spinner, StatusNotice } from '@/components/common';
+import { BookColorPicker, BookCover, LoadingNotice, StatusNotice } from '@/components/common';
 import { Modal } from '@/components/layout';
 import { Button } from '@/components/ui';
 import { useDialog } from '@/context/dialog';
@@ -41,13 +41,7 @@ function PrefillContent({ bookId }: PrefillBookProps) {
   }, [myLibraryEntryId, router]);
 
   if (state.status === 'loading' || myLibraryEntryId) {
-    return (
-      <StatusNotice
-        className="flex-1"
-        icon={<Spinner className="text-primary size-9" strokeWidth={2.5} />}
-        title="불러오는 중..."
-      />
-    );
+    return <LoadingNotice className="flex-1" title="책을 불러오는 중이에요" />;
   }
 
   if (state.status === 'notFound' || state.status === 'error') {

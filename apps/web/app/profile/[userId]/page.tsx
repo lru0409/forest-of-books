@@ -5,7 +5,7 @@ import { TriangleAlert, UserRoundX } from 'lucide-react';
 
 import { type LibraryEntryListItem } from '@/lib';
 import { Container } from '@/components/layout';
-import { BackButton, Spinner, StatusNotice } from '@/components/common';
+import { BackButton, LoadingNotice, StatusNotice } from '@/components/common';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/authStore';
 import LibraryService from '@/services/library';
@@ -80,11 +80,7 @@ export default function ProfilePage({ params }: ProfilePageProps) {
   if (!user || profileStatus === 'loading' || itemsStatus === 'loading') {
     return (
       <Container>
-        <StatusNotice
-          className="h-full"
-          icon={<Spinner className="text-primary size-12" />}
-          title="프로필을 불러오는 중이에요"
-        />
+        <LoadingNotice className="h-full" title="프로필을 불러오는 중이에요" />
       </Container>
     );
   }

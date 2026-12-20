@@ -2,7 +2,7 @@
 
 import { MessageSquareText, TriangleAlert } from 'lucide-react';
 
-import { NoteCard, Spinner, StatusNotice } from '@/components/common';
+import { LoadingNotice, LoadMoreSentinel, NoteCard, StatusNotice } from '@/components/common';
 import { useCursorList } from '@/lib';
 import BooksService from '@/services/books';
 import { useAuthStore } from '@/store/authStore';
@@ -28,13 +28,7 @@ export function BookNotesList({ bookId, pinnedEntryId }: BookNotesListProps) {
   const isEmpty = viewState === 'empty' || (visibleItems.length === 0 && !hasMore);
 
   if (viewState === 'loading') {
-    return (
-      <StatusNotice
-        className="min-h-60 flex-1"
-        icon={<Spinner className="text-primary size-10" />}
-        title="노트를 불러오는 중이에요"
-      />
-    );
+    return <LoadingNotice className="min-h-60 flex-1" title="노트를 불러오는 중이에요" />;
   }
 
   if (viewState === 'error') {
@@ -89,16 +83,7 @@ export function BookNotesList({ bookId, pinnedEntryId }: BookNotesListProps) {
           </li>
         ))}
       </ul>
-      {hasMore && (
-        <div ref={sentinelRef} className="flex items-center justify-center gap-1.5 py-6">
-          {isLoadingMore && (
-            <>
-              <Spinner className="text-primary size-5" strokeWidth={4} />
-              <p className="text-primary text-sm">불러오는 중...</p>
-            </>
-          )}
-        </div>
-      )}
+      <LoadMoreSentinel ref={sentinelRef} hasMore={hasMore} isLoading={isLoadingMore} />
     </>
   );
 }

@@ -6,8 +6,9 @@ import { SearchX, Search, CircleX } from 'lucide-react';
 import {
   BookColorPicker,
   BookCover,
+  LoadingNotice,
+  LoadMoreSentinel,
   SearchInput,
-  Spinner,
   StatusNotice,
 } from '@/components/common';
 import { Button } from '@/components/ui';
@@ -74,11 +75,7 @@ export function SearchTab({ onAdd, onGoToManual }: SearchTabProps) {
           />
         )}
         {viewState === 'loading' && (
-          <StatusNotice
-            className="flex-1"
-            icon={<Spinner className="text-primary size-9" strokeWidth={2.5} />}
-            title="불러오는 중..."
-          />
+          <LoadingNotice className="flex-1" title="책을 검색하는 중이에요" />
         )}
         {viewState === 'empty' && (
           <StatusNotice
@@ -125,16 +122,7 @@ export function SearchTab({ onAdd, onGoToManual }: SearchTabProps) {
             ))}
           </div>
         )}
-        {hasMore && (
-          <div ref={sentinelRef} className="flex items-center justify-center gap-1.5 py-6">
-            {isLoadingMore && (
-              <>
-                <Spinner className="text-primary size-5" strokeWidth={4} />
-                <p className="text-primary text-sm">불러오는 중...</p>
-              </>
-            )}
-          </div>
-        )}
+        <LoadMoreSentinel ref={sentinelRef} hasMore={hasMore} isLoading={isLoadingMore} />
       </div>
     </div>
   );

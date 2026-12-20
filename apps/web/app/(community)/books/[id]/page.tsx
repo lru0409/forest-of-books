@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { FileXCorner, TriangleAlert } from 'lucide-react';
 
-import { Spinner, StatusNotice } from '@/components/common';
+import { LoadingNotice, StatusNotice } from '@/components/common';
 import { Button } from '@/components/ui';
 import { type BookDetail, formatCount } from '@/lib';
 import { useBookDetail } from '@/lib/hooks/useBookDetail';
@@ -15,11 +15,7 @@ export default function BookDetailPage() {
   const state = useBookDetail(id);
 
   if (state.status === 'loading') {
-    return (
-      <div className="flex flex-1 items-center justify-center">
-        <Spinner className="text-primary size-10" />
-      </div>
-    );
+    return <LoadingNotice className="flex-1" title="책을 불러오는 중이에요" />;
   }
 
   if (state.status === 'notFound') {

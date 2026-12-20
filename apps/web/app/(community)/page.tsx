@@ -3,20 +3,14 @@
 import { Suspense } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
-import { AuthRequiredNotice, SegmentedToggle, Spinner } from '@/components/common';
+import { AuthRequiredNotice, LoadingNotice, SegmentedToggle } from '@/components/common';
 import { DEFAULT_FEED_TAB, FEED_TAB_OPTIONS, type FeedTab, useMediaQuery } from '@/lib';
 import { useAuthStore } from '@/store/authStore';
 import { CommunityPanel, FeedList } from './_components';
 
 export default function CommunityPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex flex-1 items-center justify-center">
-          <Spinner className="text-primary size-10" />
-        </div>
-      }
-    >
+    <Suspense fallback={<LoadingNotice />}>
       <CommunityContent />
     </Suspense>
   );
@@ -62,11 +56,7 @@ function Feed({ tab }: { tab: FeedTab }) {
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
 
   if (!hasHydrated) {
-    return (
-      <div className="flex flex-1 items-center justify-center">
-        <Spinner className="text-primary size-10" />
-      </div>
-    );
+    return <LoadingNotice />;
   }
 
   if (tab === 'following' && token === null) {

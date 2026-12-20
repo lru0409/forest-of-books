@@ -1,5 +1,4 @@
-// common 묶음(index)을 거치면 서버 컴포넌트(not-found 등)가 layout 묶음을 불러올 때 클라이언트 전용 컴포넌트까지 딸려 와서 깨진다
-import { BackButton } from '@/components/common/BackButton';
+import { BackButton } from '@/components/common';
 import { Container } from './Container';
 
 interface NarrowPageLayoutProps {
