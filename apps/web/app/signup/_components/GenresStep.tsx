@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui';
 import { GenreSelector, PageHeader } from '@/components/common';
@@ -14,8 +13,6 @@ export const GenresStep = ({
   onComplete: (genres: Genre[]) => void;
   isSubmitting?: boolean;
 }) => {
-  const router = useRouter();
-
   const [selectedGenres, setSelectedGenres] = useState<Genre[]>([]);
 
   const toggle = (genre: Genre) => {
@@ -25,28 +22,23 @@ export const GenresStep = ({
   };
 
   return (
-    <div className="flex flex-1 flex-col justify-between">
+    <div className="flex flex-1 flex-col justify-between md:justify-start">
       <div>
         <PageHeader title="선호 장르" description="좋아하는 장르를 선택해 주세요." />
 
         <GenreSelector selected={selectedGenres} onToggle={toggle} />
       </div>
 
-      <div className="flex gap-2">
-        <Button variant="outline" className="flex-1" onClick={() => router.back()}>
-          이전
-        </Button>
-        <Button
-          className="flex-1"
-          disabled={isSubmitting}
-          isLoading={isSubmitting}
-          onClick={() => {
-            onComplete(selectedGenres);
-          }}
-        >
-          완료
-        </Button>
-      </div>
+      <Button
+        className="mt-8 w-full"
+        disabled={isSubmitting}
+        isLoading={isSubmitting}
+        onClick={() => {
+          onComplete(selectedGenres);
+        }}
+      >
+        가입하기
+      </Button>
     </div>
   );
 };

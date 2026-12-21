@@ -22,6 +22,7 @@ export function AccountActionsSection({ showPasswordChange }: AccountActionsSect
     <section className="mb-10">
       <h2 className="mb-3 text-lg font-semibold">계정 관리</h2>
       <SettingsMenu>
+        <SettingsMenuItem title="프로필 수정" href="/profile/edit" />
         {showPasswordChange && <SettingsMenuItem title="비밀번호 변경" href="/settings/password" />}
         <SettingsMenuItem title="로그아웃" onClick={handleLogout} />
         <SettingsMenuItem

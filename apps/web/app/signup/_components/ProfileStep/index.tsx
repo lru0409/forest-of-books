@@ -34,7 +34,7 @@ export const ProfileStep = () => {
   };
 
   return (
-    <form className="flex flex-1 flex-col justify-between" onSubmit={onSubmit}>
+    <form className="flex flex-1 flex-col justify-between md:justify-start" onSubmit={onSubmit}>
       <div>
         <PageHeader
           title="프로필 설정하기"
@@ -43,22 +43,17 @@ export const ProfileStep = () => {
         <ProfileFieldsSection fields={fields} />
       </div>
 
-      <div className="flex gap-2 pb-10">
-        <Button type="button" variant="outline" className="flex-1" onClick={() => router.back()}>
-          이전
-        </Button>
-        <Button
-          type="submit"
-          className="flex-1"
-          disabled={
-            nickname.checkStatus !== 'available' ||
-            profileImage.isUploading ||
-            bio.feedback.state === 'error'
-          }
-        >
-          다음
-        </Button>
-      </div>
+      <Button
+        type="submit"
+        className="mt-8 w-full"
+        disabled={
+          nickname.checkStatus !== 'available' ||
+          profileImage.isUploading ||
+          bio.feedback.state === 'error'
+        }
+      >
+        다음
+      </Button>
     </form>
   );
 };

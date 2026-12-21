@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib';
+
 export const ProgressBar = ({
   step,
   total,
@@ -11,15 +13,28 @@ export const ProgressBar = ({
   isSubmitting: boolean;
   onComplete?: () => void;
 }) => {
-  const width = isSubmitting ? '100%' : `${((step - 1) / total) * 100}%`;
-
   return (
-    <div className="bg-secondary/50 absolute top-0 right-0 left-0 h-3">
-      <div
-        className="bg-primary h-full transition-all duration-500 ease-in-out"
-        style={{ width }}
-        onTransitionEnd={isSubmitting ? onComplete : undefined}
-      />
+    <div className="flex gap-1.5" aria-hidden="true">
+      {Array.from({ length: total }, (_, index) => {
+        const segmentStep = index + 1;
+        const isCurrent = segmentStep === step;
+        const isFilled = segmentStep < step || (isCurrent && isSubmitting);
+
+        return (
+          <div
+            key={segmentStep}
+            className="bg-secondary/30 h-1.5 flex-1 overflow-hidden rounded-full"
+          >
+            <div
+              className={cn(
+                'bg-primary h-full transition-[width] duration-500 ease-in-out',
+                isFilled ? 'w-full' : 'w-0',
+              )}
+              onTransitionEnd={isCurrent && isSubmitting ? onComplete : undefined}
+            />
+          </div>
+        );
+      })}
     </div>
   );
 };

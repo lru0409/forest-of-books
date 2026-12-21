@@ -102,17 +102,11 @@
   - 주소로 바로 들어오거나 새로고침하면 넘겨받은 정보가 없으므로 전체 로딩은 그대로 필요
   - 넘기는 방법 검토: 클라이언트 캐시(TanStack Query `initialData`/`placeholderData`) 또는 이동 직전 store에 책 요약 저장. 쿼리스트링은 주소가 지저분해지고 위조 가능해서 제외
 
-## 설정
-
-- [ ] 설정 화면에 '프로필 수정' 항목 추가 (`apps/web/app/settings/_components/AccountActionsSection.tsx`)
-  - 지금은 내 프로필 카드에서만 `/profile/edit`로 들어갈 수 있음
-  - 내 프로필과 설정 둘 다에서 들어갈 수 있게 할지, 한 곳으로 모을지 결정 필요
-
 ## 테스트
 
 - [ ] 웹 테스트 프레임워크 도입 (Vitest + Testing Library, E2E는 Playwright)
-- [ ] 테스트를 turbo 파이프라인 및 GitHub Actions CI에 연결
 - [ ] GitHub Actions CI 구성 (`.github/workflows` 없음): PR마다 lint, typecheck, test, build 실행
+  - 테스트를 turbo 파이프라인에 연결해서 CI에서 함께 돌리기
 
 ## 공통 컴포넌트화
 
@@ -120,7 +114,6 @@
 - [ ] 알림/확인 모달 호출 중복 (`settings/delete-account`, `notes/add`, `notes` 패널 툴바, `signup`)
 - [ ] 스켈레톤 로딩 도입: 목록·카드가 불러오는 동안 실제 모양의 자리표시를 보여주기 (피드, 커뮤니티 패널, 순위, 노트, 프로필 등 전반)
   - shadcn `skeleton` 컴포넌트 활용 (`apps/web/components/ui/skeleton.tsx`)
-- [ ] 회원가입 스텝 하단 이전/다음 버튼 (`signup` 이메일·프로필 스텝)
 - [ ] `notes/add` 책 검색(`SearchTab/useBookSearch.ts`)을 `useCursorList`로 교체해 무한 스크롤 로직 중복 제거
   - 검색 API는 page/total 방식이라 `fetchPage`에서 page ↔ cursor 변환 필요 (`nextCursor = page * limit < total ? String(page + 1) : null`)
   - 검색어가 비어 있는 idle 상태: 검색어가 있을 때만 결과 컴포넌트를 마운트하고 그 안에서 훅 사용 (`resetKey`는 디바운스된 검색어)

@@ -3,6 +3,7 @@
 import { Suspense } from 'react';
 
 import { Step, TOTAL_STEPS } from './constants';
+import { BackButton } from '@/components/common';
 import { Container } from '@/components/layout';
 import { LoadingScreen } from '@/components/screens/LoadingScreen';
 import { EmailPasswordStep, GenresStep, ProfileStep, ProgressBar } from './_components';
@@ -25,14 +26,25 @@ function SignUpContent() {
   if (step === Step.GENRES && !canProceedToGenresStep) return null;
 
   return (
-    <Container className="relative flex justify-center" showBottomNav={false}>
-      <ProgressBar
-        step={step}
-        total={TOTAL_STEPS}
-        isSubmitting={isSubmitting}
-        onComplete={handleProgressComplete}
-      />
-      <div className="flex min-h-170 w-125 pt-16">
+    <Container className="flex items-start justify-center" showBottomNav={false}>
+      <div className="relative mt-16 flex min-h-[calc(100%-4rem)] w-full max-w-125 flex-col">
+        <div className="absolute -top-16 right-0 left-0 flex flex-col gap-6">
+          <ProgressBar
+            step={step}
+            total={TOTAL_STEPS}
+            isSubmitting={isSubmitting}
+            onComplete={handleProgressComplete}
+          />
+          <div className="flex items-center justify-between">
+            <BackButton fallbackHref="/signin" />
+            <p className="text-secondary text-sm font-medium tabular-nums">
+              <span className="sr-only">{`${TOTAL_STEPS}단계 중 ${step}단계`}</span>
+              <span aria-hidden="true">
+                {step} / {TOTAL_STEPS}
+              </span>
+            </p>
+          </div>
+        </div>
         {step === Step.EMAIL_PASSWORD && <EmailPasswordStep />}
         {step === Step.PROFILE && <ProfileStep />}
         {step === Step.GENRES && (

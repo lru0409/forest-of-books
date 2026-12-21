@@ -49,7 +49,7 @@ export const EmailPasswordStep = () => {
   };
 
   return (
-    <form className="flex flex-1 flex-col justify-between" onSubmit={onSubmit}>
+    <form className="flex flex-1 flex-col justify-between md:justify-start" onSubmit={onSubmit}>
       <div>
         <PageHeader title="계정 만들기" description="이메일과 비밀번호를 입력해 주세요." />
 
@@ -154,22 +154,17 @@ export const EmailPasswordStep = () => {
         />
       </div>
 
-      <div className="flex gap-2">
-        <Button type="button" variant="outline" className="flex-1" onClick={() => router.back()}>
-          돌아가기
-        </Button>
-        <Button
-          type="submit"
-          className="flex-1"
-          disabled={
-            emailCodeVerifyStatus !== 'verified' ||
-            passwordFeedback.state === 'error' ||
-            confirmPasswordFeedback.state === 'error'
-          }
-        >
-          다음
-        </Button>
-      </div>
+      <Button
+        type="submit"
+        className="mt-8 w-full"
+        disabled={
+          emailCodeVerifyStatus !== 'verified' ||
+          passwordFeedback.state === 'error' ||
+          confirmPasswordFeedback.state === 'error'
+        }
+      >
+        다음
+      </Button>
     </form>
   );
 };
