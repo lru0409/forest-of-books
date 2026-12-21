@@ -12,6 +12,7 @@ export { useDebounce } from './hooks/useDebounce';
 export { useMediaQuery } from './hooks/useMediaQuery';
 export { useIsScrolled } from './hooks/useIsScrolled';
 export { useLocalStorage } from './hooks/useLocalStorage';
+export { getLocalStorageItem, setLocalStorageItem } from './storage';
 export { useFollowToggle } from './hooks/useFollowToggle';
 export { useCursorList } from './hooks/useCursorList';
 export { usePopularBooks, usePopularUsers } from './hooks/usePopularLists';
@@ -28,7 +29,12 @@ export {
 export { BADGE_LIST, BADGE_MAP } from './constants/badge';
 export { FEED_TAB_OPTIONS, DEFAULT_FEED_TAB, FEED_EMPTY_MESSAGES } from './constants/feed';
 export { API_URL } from './constants/api';
-export { LOGIN_REQUIRED_ROUTES, GUEST_ONLY_ROUTES, AUTH_NOTICE_ROUTES } from './constants/auth';
+export {
+  LOGIN_REQUIRED_ROUTES,
+  GUEST_ONLY_ROUTES,
+  AUTH_NOTICE_ROUTES,
+  LAST_LOGIN_PROVIDER_KEY,
+} from './constants/auth';
 export { PROFILE_IMAGE_ACCEPTED_TYPES, PROFILE_IMAGE_MAX_FILE_SIZE } from './constants/user';
 export { savePostLoginRedirect, consumePostLoginRedirect } from './post-login-redirect';
 export { apiRequest } from './api-request';

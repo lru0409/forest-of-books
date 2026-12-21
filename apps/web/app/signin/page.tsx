@@ -7,14 +7,22 @@ import Image from 'next/image';
 import { Container } from '@/components/layout';
 import { Button, Input } from '@/components/ui';
 import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
-import { isValidEmail } from '@/lib';
+import { LAST_LOGIN_PROVIDER_KEY, type LoginProvider, isValidEmail, useLocalStorage } from '@/lib';
 import AuthService from '@/services/auth';
 import { useAuthStore } from '@/store/authStore';
+import { RecentLoginBadge } from './_components/RecentLoginBadge';
 import { SignupLink } from './_components/SignupLink';
+
+const SOCIAL_LOGINS: { provider: LoginProvider; path: string; label: string }[] = [
+  { provider: 'NAVER', path: 'naver', label: '네이버로 로그인' },
+  { provider: 'KAKAO', path: 'kakao', label: '카카오로 로그인' },
+  { provider: 'GOOGLE', path: 'google', label: '구글로 로그인' },
+];
 
 export default function SignIn() {
   const setToken = useAuthStore((state) => state.setToken);
   const { showActionFailed } = useCommonDialog();
+  const [lastLoginProvider] = useLocalStorage<LoginProvider | null>(LAST_LOGIN_PROVIDER_KEY, null);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -82,14 +90,19 @@ export default function SignIn() {
             state={loginError ? 'error' : 'default'}
             message={loginError ?? undefined}
           />
-          <Button
-            type="submit"
-            className="mb-6 w-full"
-            isLoading={isSubmitting}
-            disabled={!email || !password}
-          >
-            로그인
-          </Button>
+          <div className="relative mb-6">
+            <Button
+              type="submit"
+              className="w-full"
+              isLoading={isSubmitting}
+              disabled={!email || !password}
+            >
+              로그인
+            </Button>
+            {lastLoginProvider === 'EMAIL' && (
+              <RecentLoginBadge side="top" className="-top-4 right-3" />
+            )}
+          </div>
         </form>
 
         <div className="mx-auto mb-20 flex gap-4 text-lg">
@@ -110,30 +123,29 @@ export default function SignIn() {
 
         {/* 소셜 로그인 버튼 */}
         <div className="flex justify-center gap-4.5">
-          <a href={`${process.env.NEXT_PUBLIC_API_URL}/auth/naver`}>
-            <Image
-              src="/images/social-login/naver.png"
-              alt="네이버로 로그인"
-              width={52}
-              height={52}
-            />
-          </a>
-          <a href={`${process.env.NEXT_PUBLIC_API_URL}/auth/kakao`}>
-            <Image
-              src="/images/social-login/kakao.png"
-              alt="카카오로 로그인"
-              width={52}
-              height={52}
-            />
-          </a>
-          <a href={`${process.env.NEXT_PUBLIC_API_URL}/auth/google`}>
-            <Image
-              src="/images/social-login/google.png"
-              alt="구글로 로그인"
-              width={52}
-              height={52}
-            />
-          </a>
+          {SOCIAL_LOGINS.map(({ provider, path, label }) => {
+            const isRecent = lastLoginProvider === provider;
+            return (
+              <a
+                key={provider}
+                href={`${process.env.NEXT_PUBLIC_API_URL}/auth/${path}`}
+                className="relative"
+              >
+                <Image
+                  src={`/images/social-login/${path}.png`}
+                  alt={label}
+                  width={52}
+                  height={52}
+                />
+                {isRecent && (
+                  <RecentLoginBadge
+                    side="bottom"
+                    className="top-full left-1/2 mt-2 -translate-x-1/2"
+                  />
+                )}
+              </a>
+            );
+          })}
         </div>
       </div>
     </Container>

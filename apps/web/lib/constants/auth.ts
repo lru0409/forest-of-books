@@ -18,3 +18,6 @@ export const AUTH_NOTICE_ROUTES: { pattern: string; description: string }[] = [
   { pattern: '/saved', description: '로그인하고 저장한 노트를 모아보세요.' },
   { pattern: '/profile', description: '로그인하고 내 프로필을 확인해보세요.' },
 ];
+
+// 로그인 화면에 최근 로그인 방식을 표시하기 위해 localStorage에 저장하는 키
+export const LAST_LOGIN_PROVIDER_KEY = 'last-login-provider';
