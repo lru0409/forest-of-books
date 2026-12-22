@@ -11,7 +11,10 @@ import {
   HttpCode,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
+import { RATE_LIMITS } from 'src/common/rate-limit';
+
 import { AuthService } from './auth.service';
 import { EmailVerificationService } from './email-verification.service';
 import {
@@ -102,6 +105,7 @@ export class AuthController {
   }
 
   @Post('email-verifications')
+  @Throttle({ default: RATE_LIMITS.sendEmailVerification })
   @HttpCode(204)
   async sendEmailVerificationCode(@Body() body: SendEmailVerificationCodeDto) {
     await this.emailVerificationService.sendCode(body.email);
@@ -109,6 +113,7 @@ export class AuthController {
   }
 
   @Post('email-verifications/verify')
+  @Throttle({ default: RATE_LIMITS.verifyEmailCode })
   @HttpCode(204)
   async verifyEmailCode(@Body() body: VerifyEmailCodeDto) {
     await this.emailVerificationService.verifyCode(body.email, body.code);
@@ -122,6 +127,7 @@ export class AuthController {
   }
 
   @Post('social/register')
+  @Throttle({ default: RATE_LIMITS.register })
   async socialRegister(
     @Body() body: SocialRegisterDto,
     @Req() req: Request,
@@ -135,12 +141,14 @@ export class AuthController {
   }
 
   @Post('register')
+  @Throttle({ default: RATE_LIMITS.register })
   async register(@Body() body: RegisterDto): Promise<AuthTokenResponseDto> {
     const token = await this.authService.register(body);
     return { token };
   }
 
   @Post('login')
+  @Throttle({ default: RATE_LIMITS.login })
   async login(@Body() body: LoginDto): Promise<AuthTokenResponseDto> {
     const token = await this.authService.login(body);
     return { token };

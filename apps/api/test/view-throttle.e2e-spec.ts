@@ -1,6 +1,7 @@
 import { ExecutionContext, INestApplication } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import request from 'supertest';
 import { App } from 'supertest/types';
 
@@ -8,7 +9,7 @@ import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { PostsController, VIEW_RATE_LIMIT_PER_MINUTE } from 'src/community/posts/posts.controller';
 import { PostsService } from 'src/community/posts/posts.service';
 
-// 현재 조회수 엔드포인트에만 요청 제한이 걸려 있다. 실제로 HTTP 요청에서 429가 나는지 확인한다.
+// 조회수 엔드포인트의 @Throttle 값이 전역 가드에 적용돼 실제 HTTP 요청에서 429가 나는지 확인한다.
 describe('POST /posts/:entryId/view throttling (e2e)', () => {
   let app: INestApplication<App>;
   const mockPostsService = {
@@ -21,7 +22,10 @@ describe('POST /posts/:entryId/view throttling (e2e)', () => {
     const moduleFixture = await Test.createTestingModule({
       imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 1000 }])],
       controllers: [PostsController],
-      providers: [{ provide: PostsService, useValue: mockPostsService }],
+      providers: [
+        { provide: PostsService, useValue: mockPostsService },
+        { provide: APP_GUARD, useClass: ThrottlerGuard },
+      ],
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({
@@ -49,7 +53,7 @@ describe('POST /posts/:entryId/view throttling (e2e)', () => {
     expect(mockPostsService.recordView).toHaveBeenCalledTimes(VIEW_RATE_LIMIT_PER_MINUTE);
   });
 
-  it('요청 제한은 조회수 엔드포인트에만 적용됨', async () => {
+  it('조회수 제한값은 다른 엔드포인트에 적용되지 않음', async () => {
     for (let i = 0; i < VIEW_RATE_LIMIT_PER_MINUTE + 5; i += 1) {
       await request(app.getHttpServer()).delete('/posts/entry-1/like').expect(204);
     }

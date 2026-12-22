@@ -11,7 +11,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 
 import { User } from '@repo/db';
@@ -53,7 +53,7 @@ export class PostsController {
   @Post(':entryId/view')
   @HttpCode(HttpStatus.NO_CONTENT)
   @OptionalAuth()
-  @UseGuards(JwtAuthGuard, ThrottlerGuard)
+  @UseGuards(JwtAuthGuard)
   @Throttle({ default: { limit: VIEW_RATE_LIMIT_PER_MINUTE, ttl: 60_000 } })
   recordView(@Param('entryId') entryId: string, @Req() req: Request): Promise<void> {
     const viewerId = (req.user as User | undefined)?.id;

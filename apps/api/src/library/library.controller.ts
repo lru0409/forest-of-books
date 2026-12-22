@@ -13,9 +13,11 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 
+import { Throttle } from '@nestjs/throttler';
 import { User } from '@repo/db';
 import { OptionalAuth } from 'src/auth/decorators/optional-auth.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { RATE_LIMITS } from 'src/common/rate-limit';
 
 import { CreateLibraryEntryDto } from './dto/create-library-entry.dto';
 import { LibraryEntryDetailResponseDto } from './dto/library-entry-detail-response.dto';
@@ -52,6 +54,7 @@ export class LibraryEntryController {
 
   @Post()
   @UseGuards(JwtAuthGuard)
+  @Throttle({ default: RATE_LIMITS.createLibraryEntry })
   create(
     @Req() req: Request,
     @Body() dto: CreateLibraryEntryDto,
