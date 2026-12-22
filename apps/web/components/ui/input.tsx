@@ -17,7 +17,7 @@ const stateWrapperStyles: Record<InputState, string> = {
 
 const messageStyles: Record<InputState, string> = {
   default: '',
-  info: 'text-gray-500',
+  info: 'text-secondary',
   error: 'text-destructive',
   success: 'text-green-600',
 };

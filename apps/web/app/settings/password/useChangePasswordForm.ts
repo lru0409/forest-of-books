@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import type { InputState } from '@/components/ui/input';
-import { isValidPassword } from '@/lib';
+import { isValidPassword, TOO_MANY_REQUESTS_MESSAGE } from '@/lib';
 import usersService from '@/services/users';
 import { useAuthStore } from '@/store/authStore';
 
@@ -85,6 +85,11 @@ function useChangePasswordForm(onSuccess: () => void) {
         field: null,
         message: '소셜 로그인 계정은 비밀번호를 변경할 수 없어요.',
       });
+      return;
+    }
+
+    if (result.statusCode === 429) {
+      setServerError({ field: null, message: TOO_MANY_REQUESTS_MESSAGE });
       return;
     }
 

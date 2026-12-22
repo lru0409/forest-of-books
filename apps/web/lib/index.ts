@@ -28,7 +28,7 @@ export {
 } from './constants/book';
 export { BADGE_LIST, BADGE_MAP } from './constants/badge';
 export { FEED_TAB_OPTIONS, DEFAULT_FEED_TAB, FEED_EMPTY_MESSAGES } from './constants/feed';
-export { API_URL } from './constants/api';
+export { API_URL, TOO_MANY_REQUESTS_MESSAGE } from './constants/api';
 export {
   LOGIN_REQUIRED_ROUTES,
   GUEST_ONLY_ROUTES,

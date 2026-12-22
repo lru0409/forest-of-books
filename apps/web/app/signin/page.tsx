@@ -7,7 +7,13 @@ import Image from 'next/image';
 import { Container } from '@/components/layout';
 import { Button, Input } from '@/components/ui';
 import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
-import { LAST_LOGIN_PROVIDER_KEY, type LoginProvider, isValidEmail, useLocalStorage } from '@/lib';
+import {
+  LAST_LOGIN_PROVIDER_KEY,
+  type LoginProvider,
+  isValidEmail,
+  TOO_MANY_REQUESTS_MESSAGE,
+  useLocalStorage,
+} from '@/lib';
 import AuthService from '@/services/auth';
 import { useAuthStore } from '@/store/authStore';
 import { RecentLoginBadge } from './_components/RecentLoginBadge';
@@ -51,6 +57,10 @@ export default function SignIn() {
     }
     if (result.statusCode === 401) {
       setLoginError('이메일 또는 비밀번호가 올바르지 않습니다.');
+      return;
+    }
+    if (result.statusCode === 429) {
+      setLoginError(TOO_MANY_REQUESTS_MESSAGE);
       return;
     }
     // unknown error
@@ -99,9 +109,7 @@ export default function SignIn() {
             >
               로그인
             </Button>
-            {lastLoginProvider === 'EMAIL' && (
-              <RecentLoginBadge side="top" className="-top-4 right-3" />
-            )}
+            {lastLoginProvider === 'EMAIL' && <RecentLoginBadge className="-top-2 -right-3" />}
           </div>
         </form>
 
@@ -138,10 +146,7 @@ export default function SignIn() {
                   height={52}
                 />
                 {isRecent && (
-                  <RecentLoginBadge
-                    side="bottom"
-                    className="top-full left-1/2 mt-2 -translate-x-1/2"
-                  />
+                  <RecentLoginBadge className="top-full left-1/2 mt-2 -translate-x-1/2" />
                 )}
               </a>
             );

@@ -15,7 +15,7 @@ import { Step } from '../constants';
 function useRegistration() {
   const router = useRouter();
   const { openDialog, closeDialog } = useDialog();
-  const { showActionFailed } = useCommonDialog();
+  const { showActionFailed, showTooManyRequests } = useCommonDialog();
 
   const { email, password, nickname, bio, profileImageUrl, isSocialLogin, update } =
     useSignupStore();
@@ -95,6 +95,10 @@ function useRegistration() {
     // 닉네임 중복
     if (result.statusCode === 409 && result.errorCode === 'NICKNAME_ALREADY_EXISTS') {
       openNicknameAlreadyExistsDialog();
+      return;
+    }
+    if (result.statusCode === 429) {
+      showTooManyRequests();
       return;
     }
     // unknown error

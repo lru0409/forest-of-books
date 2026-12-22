@@ -15,7 +15,7 @@ const stateStyles: Record<TextareaState, string> = {
 
 const messageStyles: Record<TextareaState, string> = {
   default: 'text-muted-foreground',
-  info: 'text-gray-500',
+  info: 'text-secondary',
   error: 'text-destructive',
 };
 

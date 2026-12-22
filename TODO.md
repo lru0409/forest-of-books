@@ -18,16 +18,6 @@
 
 - [ ] `POST /library`의 `book`을 서버가 검증하지 않아 임의 정보로 isbn을 선점/오염시킬 수 있음 (먼저 등록된 값이 모두에게 공유됨)
   - 국립중앙도서관 서지정보(이미 장르 추정에 사용) 조회로 isbn 정보 검증, isbn 형식 검증, 신뢰할 수 없는 책은 공유하지 않기, 어드민 수정 기능 중 검토
-- [ ] rate limit 적용: `ThrottlerModule`만 등록돼 있고 `APP_GUARD`가 없어서 지금은 조회수 API에만 걸려 있음
-  - `ThrottlerGuard`를 전역 가드로 등록(기본 60회/분)하고, 민감한 엔드포인트는 `@Throttle`로 더 엄격하게
-  - `POST /auth/login`: 비밀번호 무차별 대입 방지
-  - `POST /auth/email-verifications`: 아무 이메일 주소로 메일을 반복 발송시킬 수 있음 (메일 서비스 비용·쿼터 소모, 타인 메일함 스팸, 발신 도메인 평판 하락). IP 제한 + 같은 이메일 재발송 쿨다운(예: 60초)
-  - `POST /auth/email-verifications/verify`: 코드당 5회 제한은 있지만 재발송하면 새 코드로 다시 시도 가능. 발송 제한과 함께 IP 제한
-  - `POST /auth/register`, `POST /auth/social/register`: 봇 대량 가입 방지
-  - `PATCH /users/me/password`: 현재 비밀번호 대입 방지 (토큰 탈취 상황)
-  - `GET /books/search`, `POST /library`: 외부 API(카카오 책 검색, 국립중앙도서관) 쿼터 소모
-  - `POST /upload/profile-image`: 스토리지 비용
-  - `GET /auth/check-nickname`: 닉네임 대량 조회 (우선순위 낮음)
 
 ## 독서 기록
 
@@ -51,6 +41,7 @@
   - 지금 숫자는 최근 30일 동안 쓰인 공개 노트들의 좋아요 합 (`apps/api/src/community/community.service.ts`의 `getPopularBooks`)
   - 임시로 패널에 '최근 30일 공개 노트 기준' 안내와 스크린리더 라벨('공개 노트', '노트 좋아요')을 달아둠
   - 책 자체에 좋아요를 누르는 기능을 추가하고, 인기 책 목록에는 그 수를 보여주는 방식 검토 (순위 기준을 바꿀지도 함께 결정)
+- [ ] 비로그인 상태일 때 홈(커뮤니티) 화면에서도 로그인 화면으로 이동할 수 있는 진입점 추가
 
 ### 커뮤니티 로드맵 (코어 이후 단계)
 

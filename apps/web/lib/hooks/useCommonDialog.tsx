@@ -7,6 +7,7 @@ import { Modal } from '@/components/layout';
 import { Button } from '@/components/ui';
 import { useDialog } from '@/context/dialog';
 
+import { TOO_MANY_REQUESTS_MESSAGE } from '../constants/api';
 import { savePostLoginRedirect } from '../post-login-redirect';
 
 export function useCommonDialog() {
@@ -68,6 +69,9 @@ export function useCommonDialog() {
     [openAlert],
   );
 
+  // 서버 요청 제한(429)에 걸렸을 때
+  const showTooManyRequests = useCallback(() => openAlert(TOO_MANY_REQUESTS_MESSAGE), [openAlert]);
+
   const showUnavailableNote = useCallback(
     () => openAlert('비공개로 전환되었거나 삭제된 노트예요.'),
     [openAlert],
@@ -92,7 +96,19 @@ export function useCommonDialog() {
   );
 
   return useMemo(
-    () => ({ showLoginRequired, showActionFailed, showUnavailableNote, showUserNotFound }),
-    [showLoginRequired, showActionFailed, showUnavailableNote, showUserNotFound],
+    () => ({
+      showLoginRequired,
+      showActionFailed,
+      showTooManyRequests,
+      showUnavailableNote,
+      showUserNotFound,
+    }),
+    [
+      showLoginRequired,
+      showActionFailed,
+      showTooManyRequests,
+      showUnavailableNote,
+      showUserNotFound,
+    ],
   );
 }

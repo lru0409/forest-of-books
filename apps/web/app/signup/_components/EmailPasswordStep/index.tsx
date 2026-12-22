@@ -37,6 +37,7 @@ export const EmailPasswordStep = () => {
     confirmPasswordFeedback,
     canSendEmailCode,
     canVerifyEmailCode,
+    hasSentEmailCode,
     resetEmailVerification,
     handleSendEmailVerificationCode,
     handleVerifyEmailCode,
@@ -83,7 +84,11 @@ export const EmailPasswordStep = () => {
               isLoading={emailCodeSendStatus === 'sending'}
               className="-mr-1.5 w-16.5"
             >
-              {emailCodeVerifyStatus === 'verified' ? '인증 완료' : '인증 요청'}
+              {emailCodeVerifyStatus === 'verified'
+                ? '인증 완료'
+                : hasSentEmailCode
+                  ? '재요청'
+                  : '인증 요청'}
             </Button>
           }
           className="mb-2"
@@ -92,7 +97,7 @@ export const EmailPasswordStep = () => {
         <div
           className={[
             'transition-all duration-300',
-            emailCodeSendStatus === 'sent' ? 'max-h-24 opacity-100' : 'max-h-0 opacity-0',
+            hasSentEmailCode ? 'max-h-24 opacity-100' : 'max-h-0 opacity-0',
           ].join(' ')}
         >
           <Input
