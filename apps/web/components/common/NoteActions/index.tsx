@@ -64,7 +64,7 @@ export function NoteActions({ item, className }: NoteActionsProps) {
         entryId={entryId}
         nickname={item.user.nickname}
         bookTitle={'book' in item ? item.book.title : undefined}
-        text={item.comment}
+        text={item.noteTitle}
         className="relative z-10"
       />
 

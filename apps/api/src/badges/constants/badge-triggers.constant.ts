@@ -1,10 +1,9 @@
 import type { BadgeCode } from './badge-rules.constant';
 
-// 노트 내용(독서 상태, 별점, 한줄평, 본문, 공개 여부)이 바뀔 때 판정할 뱃지
+// 노트 내용(독서 상태, 별점, 제목, 본문, 공개 여부)이 바뀔 때 판정할 뱃지
 export const ENTRY_CONTENT_BADGES: BadgeCode[] = [
   'FIRST_COMPLETE',
   'COMPLETIONIST',
-  'REVIEWER',
   'CRITIC',
   'HARSH_CRITIC',
   'NOTE_KEEPER',

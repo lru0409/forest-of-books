@@ -7,7 +7,7 @@ import { type ReadingStatus } from '@/lib';
 const DRAFT_SAVE_DELAY_MS = 1000;
 
 export interface NoteDraft {
-  comment: string;
+  noteTitle: string;
   rating: number | null;
   note: string | null;
   status: ReadingStatus;

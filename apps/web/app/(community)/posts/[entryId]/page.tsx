@@ -63,9 +63,9 @@ export default function PostDetailPage() {
   return <PostDetailContent post={state.post} />;
 }
 
-// 피드 카드와 달리 카드 테두리 없이 종이 위에 펼친다. 한줄평 → 작성자 → 책 → 본문 순서로 읽힌다
+// 피드 카드와 달리 카드 테두리 없이 종이 위에 펼친다. 제목 → 작성자 → 책 → 본문 순서로 읽힌다
 function PostDetailContent({ post }: { post: PostDetail }) {
-  const { user, book, rating, comment, note, createdAt } = post;
+  const { user, book, rating, noteTitle, note, createdAt } = post;
 
   return (
     <article className="mx-auto flex w-full max-w-2xl flex-1 flex-col pt-3 sm:pt-5">
@@ -74,9 +74,9 @@ function PostDetailContent({ post }: { post: PostDetail }) {
       </h1>
 
       <div className="flex flex-1 flex-col gap-6 pb-8 font-serif sm:pb-10">
-        {comment && (
+        {noteTitle && (
           <p className="text-primary text-[28px] leading-[1.3] font-bold tracking-tight break-keep sm:text-4xl">
-            {comment}
+            {noteTitle}
           </p>
         )}
         <PostByline user={user} createdAt={createdAt} />

@@ -124,7 +124,7 @@ function toPostItem(entry: PostEntry, viewerState: PostViewerState): PostItemRes
       isFollowing: viewerState.followingIds.has(entry.userId),
     },
     rating: entry.rating,
-    comment: entry.comment,
+    noteTitle: entry.noteTitle,
     notePreview: toNotePreview(entry.note),
     createdAt: entry.createdAt,
     likeCount: entry.likeCount,

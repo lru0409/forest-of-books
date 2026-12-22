@@ -79,8 +79,8 @@ export const RecordView = ({
     );
   }
 
-  const { id, rating, comment, note } = detail;
-  const hasRecord = rating !== null || !!comment || !!note;
+  const { id, rating, noteTitle, note } = detail;
+  const hasRecord = rating !== null || !!noteTitle || !!note;
 
   return (
     <>
@@ -97,9 +97,9 @@ export const RecordView = ({
         ) : (
           <EmptySlot>별점을 아직 매기지 않았어요</EmptySlot>
         )}
-        {comment ? (
+        {noteTitle ? (
           <p className="text-primary font-serif text-[26px] leading-[1.3] font-bold tracking-tight break-keep">
-            {comment}
+            {noteTitle}
           </p>
         ) : (
           <EmptySlot>제목을 아직 쓰지 않았어요</EmptySlot>

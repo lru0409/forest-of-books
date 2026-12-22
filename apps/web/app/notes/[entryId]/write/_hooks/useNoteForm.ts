@@ -13,7 +13,7 @@ export function useNoteForm(entry: LibraryEntryDetailItem) {
     saveState: draftSaveState,
   } = useNoteDraft(entry.id);
 
-  const [comment, setComment] = useState(entry.comment ?? '');
+  const [noteTitle, setNoteTitle] = useState(entry.noteTitle ?? '');
   const [rating, setRating] = useState<number | null>(entry.rating);
   const [note, setNote] = useState<string | null>(entry.note);
   const [status, setStatus] = useState<ReadingStatus>(entry.status);
@@ -31,8 +31,8 @@ export function useNoteForm(entry: LibraryEntryDetailItem) {
 
   useEffect(() => {
     if (!isDirty) return;
-    saveDraft({ comment, rating, note, status, color });
-  }, [isDirty, comment, rating, note, status, color, saveDraft]);
+    saveDraft({ noteTitle, rating, note, status, color });
+  }, [isDirty, noteTitle, rating, note, status, color, saveDraft]);
 
   // 사용자가 무언가 고치면 pendingDraft는 지운다 (새로 쓰는 내용이 우선)
   const markDirty = () => {
@@ -40,8 +40,8 @@ export function useNoteForm(entry: LibraryEntryDetailItem) {
     setPendingDraft(null);
   };
 
-  const changeComment = (value: string) => {
-    setComment(value.replace(/\n/g, ''));
+  const changeNoteTitle = (value: string) => {
+    setNoteTitle(value.replace(/\n/g, ''));
     markDirty();
   };
 
@@ -67,7 +67,7 @@ export function useNoteForm(entry: LibraryEntryDetailItem) {
 
   const restoreDraft = () => {
     if (!pendingDraft) return;
-    setComment(pendingDraft.comment);
+    setNoteTitle(pendingDraft.noteTitle);
     setRating(pendingDraft.rating);
     setNote(pendingDraft.note);
     setStatus(pendingDraft.status);
@@ -82,8 +82,8 @@ export function useNoteForm(entry: LibraryEntryDetailItem) {
   };
 
   return {
-    values: { comment, rating, note, status, color },
-    changeComment,
+    values: { noteTitle, rating, note, status, color },
+    changeNoteTitle,
     changeRating,
     changeStatus,
     changeColor,

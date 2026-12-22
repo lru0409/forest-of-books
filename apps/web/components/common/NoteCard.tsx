@@ -25,7 +25,7 @@ interface NoteCardProps {
 }
 
 export function NoteCard({ item, className }: NoteCardProps) {
-  const { entryId, user, rating, comment, notePreview, createdAt } = item;
+  const { entryId, user, rating, noteTitle, notePreview, createdAt } = item;
   const book = 'book' in item ? item.book : null;
 
   return (
@@ -48,11 +48,11 @@ export function NoteCard({ item, className }: NoteCardProps) {
       {/* 책 블록이 없으면 별점이 기댈 곳이 없어서 감상 맨 위로 올린다 */}
       {!book && rating !== null && <RatingStars value={rating} size="sm" />}
 
-      {(comment || notePreview) && (
+      {(noteTitle || notePreview) && (
         <div className="flex flex-col gap-2.5 font-serif">
-          {comment && (
+          {noteTitle && (
             <p className="text-primary text-lg leading-snug font-bold break-keep sm:text-xl">
-              {comment}
+              {noteTitle}
             </p>
           )}
           {notePreview && (

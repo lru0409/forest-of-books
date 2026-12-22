@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PostLayoutProps): Promise<Met
 
   const title = `${post.user.nickname}님의 「${post.book.title}」 노트`;
   const description =
-    truncateDescription(post.comment) ??
+    truncateDescription(post.noteTitle) ??
     truncateDescription(post.notePreview) ??
     `${post.user.nickname}님이 「${post.book.title}」(${post.book.author} 지음)에 남긴 노트`;
 

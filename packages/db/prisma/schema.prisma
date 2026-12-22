@@ -62,8 +62,8 @@ model User {
 }
 
 model Book {
-  id          String   @id @default(cuid())
-  isbn        String?  @unique
+  id          String    @id @default(cuid())
+  isbn        String?   @unique
   title       String
   author      String
   genre       Genre
@@ -71,25 +71,32 @@ model Book {
   coverUrl    String?
   description String?
   sourceUrl   String?
-  createdAt   DateTime @default(now())
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
 
   libraryEntries LibraryEntry[]
 }
 
 model LibraryEntry {
-  id        String        @id @default(cuid())
-  userId    String
-  bookId    String
-  status    ReadingStatus @default(NOT_STARTED)
-  color     String        @default("#A27873")
-  isPublic  Boolean       @default(false)
-  rating    Float?
-  comment   String?
-  note      String?
-  likeCount Int           @default(0)
-  viewCount Int           @default(0)
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
+  id              String        @id @default(cuid())
+  userId          String
+  bookId          String
+  status          ReadingStatus @default(NOT_STARTED)
+  color           String        @default("#A27873")
+  isPublic        Boolean       @default(false)
+  rating          Float?
+  noteTitle       String?
+  note            String?
+  likeCount       Int           @default(0)
+  viewCount       Int           @default(0)
+  // 읽기 시작일/완독일
+  startedAt       DateTime?
+  finishedAt      DateTime?
+  // 별점·제목·노트가 처음 기록된 시각과 마지막으로 바뀐 시각
+  recordCreatedAt DateTime?
+  recordUpdatedAt DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 
   user      User        @relation(fields: [userId], references: [id])
   book      Book        @relation(fields: [bookId], references: [id])

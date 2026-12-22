@@ -20,7 +20,7 @@ export class PostItemResponseDto {
   entryId!: string;
   user!: PostAuthorDto;
   rating!: number | null;
-  comment!: string | null;
+  noteTitle!: string | null;
   notePreview!: string | null; // 노트 본문 앞부분. 잘렸으면 끝에 '…'가 붙는다.
   createdAt!: Date;
   likeCount!: number;

@@ -4,7 +4,7 @@ import type { PrismaService } from 'src/prisma/prisma.service';
 
 type BadgeRule = (prisma: PrismaService, userId: string, now: Date) => Promise<boolean>;
 
-// 한줄평·노트는 빈 문자열로 저장될 수 있어서, null과 ''을 모두 '작성 안 함'으로 본다
+// 제목·노트는 빈 문자열로 저장될 수 있어서, null과 ''을 모두 '작성 안 함'으로 본다
 const nonEmptyText = { not: null, notIn: [''] } satisfies Prisma.StringNullableFilter;
 
 const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
@@ -30,14 +30,10 @@ export const BADGE_RULES = {
   BOOK_WORM: async (prisma, userId) =>
     (await prisma.libraryEntry.count({ where: { userId } })) >= 30,
 
-  // 리뷰어: 한줄평 10개 이상
-  REVIEWER: async (prisma, userId) =>
-    (await prisma.libraryEntry.count({ where: { userId, comment: nonEmptyText } })) >= 10,
-
-  // 평론가: 별점과 한줄평을 모두 남긴 노트 20개 이상
+  // 평론가: 별점과 노트 본문을 모두 남긴 기록 20개 이상
   CRITIC: async (prisma, userId) =>
     (await prisma.libraryEntry.count({
-      where: { userId, rating: { not: null }, comment: nonEmptyText },
+      where: { userId, rating: { not: null }, note: nonEmptyText },
     })) >= 20,
 
   // 혹평가: 별점 2점 이하 5회 이상

@@ -16,7 +16,7 @@ export interface LibraryEntryListItem {
 export interface LibraryEntryDetailItem extends LibraryEntryListItem {
   publisher: string | null;
   rating: number | null;
-  comment: string | null;
+  noteTitle: string | null;
   note: string | null;
   createdAt: string;
   updatedAt: string;
@@ -24,5 +24,5 @@ export interface LibraryEntryDetailItem extends LibraryEntryListItem {
 
 export type LibraryEntryNotePatch = Partial<
   Pick<LibraryEntryListItem, 'status' | 'color' | 'isPublic'> &
-    Pick<LibraryEntryDetailItem, 'rating' | 'comment' | 'note' | 'createdAt' | 'updatedAt'>
+    Pick<LibraryEntryDetailItem, 'rating' | 'noteTitle' | 'note' | 'createdAt' | 'updatedAt'>
 >;

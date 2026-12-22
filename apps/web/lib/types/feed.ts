@@ -22,7 +22,7 @@ export interface PostItem {
   entryId: string;
   user: PostAuthor;
   rating: number | null;
-  comment: string | null;
+  noteTitle: string | null;
   notePreview: string | null; // 노트 본문 앞부분. 잘렸으면 끝에 '…'가 붙는다.
   createdAt: string;
   likeCount: number;

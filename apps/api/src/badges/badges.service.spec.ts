@@ -132,7 +132,6 @@ describe('BadgesService', () => {
       ['COMPLETIONIST', 30],
       ['AVID_READER', 15],
       ['BOOK_WORM', 30],
-      ['REVIEWER', 10],
       ['CRITIC', 20],
       ['HARSH_CRITIC', 5],
       ['NOTE_KEEPER', 10],
@@ -149,13 +148,13 @@ describe('BadgesService', () => {
       },
     );
 
-    it('reviewer: 비어 있지 않은 한줄평만 센다', async () => {
+    it('critic: 별점과 비어 있지 않은 노트 본문을 함께 남긴 기록만 센다', async () => {
       mockPrisma.libraryEntry.count.mockResolvedValue(0);
 
-      await service.evaluate('user-1', ['REVIEWER']);
+      await service.evaluate('user-1', ['CRITIC']);
 
       expect(mockPrisma.libraryEntry.count).toHaveBeenCalledWith({
-        where: { comment: { not: null, notIn: [''] }, userId: 'user-1' },
+        where: { userId: 'user-1', rating: { not: null }, note: { not: null, notIn: [''] } },
       });
     });
 

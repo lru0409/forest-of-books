@@ -64,7 +64,7 @@ const entry = {
   color: '#A27873',
   isPublic: true,
   rating: null,
-  comment: null,
+  noteTitle: null,
   note: null,
   createdAt: new Date('2026-01-01'),
   updatedAt: new Date('2026-01-02'),
@@ -188,11 +188,11 @@ describe('LibraryService', () => {
       expect(result.id).toBe('entry-1');
     });
 
-    it('상세 응답에는 rating/comment/note/timestamp까지 포함', async () => {
+    it('상세 응답에는 rating/noteTitle/note/timestamp까지 포함', async () => {
       mockPrisma.libraryEntry.findUnique.mockResolvedValue({
         ...entry,
         rating: 5,
-        comment: '좋았다',
+        noteTitle: '좋았다',
         note: '자유 기록',
       });
 
@@ -209,7 +209,7 @@ describe('LibraryService', () => {
         isPublic: true,
         publisher: book.publisher,
         rating: 5,
-        comment: '좋았다',
+        noteTitle: '좋았다',
         note: '자유 기록',
         createdAt: entry.createdAt,
         updatedAt: entry.updatedAt,

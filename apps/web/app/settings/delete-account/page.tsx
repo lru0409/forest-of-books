@@ -12,7 +12,7 @@ import useDeleteAccountForm from './useDeleteAccountForm';
 
 const DELETED_ITEMS: { icon: LucideIcon; label: string }[] = [
   { icon: UserRound, label: '계정과 프로필 정보' },
-  { icon: NotebookPen, label: '서재에 등록한 독서 노트(별점 · 한줄평 · 자유기록)' },
+  { icon: NotebookPen, label: '서재에 등록한 독서 노트(별점 · 제목 · 자유기록)' },
   { icon: Users, label: '팔로우 관계' },
 ];
 

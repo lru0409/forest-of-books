@@ -125,7 +125,7 @@ function NoteWriteForm({ entry }: { entry: LibraryEntryDetailItem }) {
     setIsSaving(true);
     const result = await LibraryService.updateEntry(
       entry.id,
-      { ...values, comment: values.comment.trim() || null },
+      { ...values, noteTitle: values.noteTitle.trim() || null },
       token,
     );
     setIsSaving(false);
@@ -181,15 +181,15 @@ function NoteWriteForm({ entry }: { entry: LibraryEntryDetailItem }) {
           <RatingInput rating={values.rating} onChange={form.changeRating} />
         </div>
 
-        <label htmlFor="note-comment" className="sr-only">
+        <label htmlFor="note-title" className="sr-only">
           제목
         </label>
         <textarea
-          id="note-comment"
+          id="note-title"
           rows={1}
-          value={values.comment}
+          value={values.noteTitle}
           maxLength={COMMENT_MAX_LENGTH}
-          onChange={(e) => form.changeComment(e.target.value)}
+          onChange={(e) => form.changeNoteTitle(e.target.value)}
           placeholder="이 책을 한 줄로 표현한다면?"
           className="text-primary placeholder:text-primary/25 mt-4 field-sizing-content resize-none overflow-hidden bg-transparent font-serif text-[28px] leading-[1.3] font-bold tracking-tight break-keep outline-none sm:text-4xl"
         />

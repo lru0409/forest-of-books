@@ -72,7 +72,7 @@ export class CreateLibraryEntryNoteDto {
   @IsOptional()
   @IsString()
   @MaxLength(200)
-  comment?: string;
+  noteTitle?: string;
 
   @IsOptional()
   @IsString()
