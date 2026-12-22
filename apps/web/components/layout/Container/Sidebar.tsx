@@ -3,6 +3,7 @@
 import Link from 'next/link';
 
 import { cn } from '@/lib/utils';
+import { LoginButton } from './LoginButton';
 import { useNavItems } from './useNavItems';
 
 export function Sidebar() {
@@ -11,7 +12,7 @@ export function Sidebar() {
   return (
     <nav
       aria-label="주요 메뉴"
-      className="bg-primary hidden w-16 overflow-hidden transition-[width] duration-300 ease-in-out md:block lg:w-75"
+      className="bg-primary hidden w-16 flex-col overflow-hidden transition-[width] duration-300 ease-in-out md:flex lg:w-75"
     >
       {/* 상단 영역 */}
       <div className="text-primary-foreground hidden items-center px-3.5 pt-5 pb-4 lg:flex">
@@ -46,6 +47,11 @@ export function Sidebar() {
           );
         })}
       </ul>
+
+      {/* 비로그인 시 하단 로그인 버튼 */}
+      <div className="mx-2 mt-auto pb-5">
+        <LoginButton placement="sidebar" />
+      </div>
     </nav>
   );
 }
