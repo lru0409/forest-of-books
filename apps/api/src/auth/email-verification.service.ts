@@ -2,6 +2,8 @@ import {
   BadRequestException,
   ConflictException,
   GoneException,
+  HttpException,
+  HttpStatus,
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
@@ -17,6 +19,7 @@ import { generateVerificationEmailHtml } from './email-verification.template';
 const EMAIL_VERIFICATION_CODE_EXPIRES_IN_MS = 10 * 60 * 1000; // 10분
 const EMAIL_VERIFICATION_CODE_MAX_ATTEMPTS = 5;
 const EMAIL_VERIFICATION_CODE_LENGTH = 6;
+export const EMAIL_VERIFICATION_RESEND_COOLDOWN_MS = 60 * 1000; // 같은 이메일 재발송 대기 시간
 
 @Injectable()
 export class EmailVerificationService {
@@ -73,6 +76,23 @@ export class EmailVerificationService {
     }
 
     const now = new Date();
+    const latestCode = await this.prisma.emailVerificationCode.findFirst({
+      where: { email: normalizedEmail },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (
+      latestCode &&
+      now.getTime() - latestCode.createdAt.getTime() < EMAIL_VERIFICATION_RESEND_COOLDOWN_MS
+    ) {
+      throw new HttpException(
+        {
+          errorCode: 'EMAIL_SEND_COOLDOWN',
+          message: '인증 코드를 방금 보냈습니다. 잠시 후 다시 요청해 주세요.',
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
     const code = this.generateEmailVerificationCode();
     const codeHash = await bcrypt.hash(code, 10);
 

@@ -2,13 +2,18 @@ import {
   BadRequestException,
   ConflictException,
   GoneException,
+  HttpException,
+  HttpStatus,
   InternalServerErrorException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
 
-import { EmailVerificationService } from './email-verification.service';
+import {
+  EMAIL_VERIFICATION_RESEND_COOLDOWN_MS,
+  EmailVerificationService,
+} from './email-verification.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 // nodemailer는 sendVerificationEmail 내부에서 직접 생성되므로 DI로 주입 불가, 모듈 전체를 mock
@@ -111,7 +116,54 @@ describe('EmailVerificationService', () => {
         where: { email: 'test@example.com' },
       });
       expect(mockPrisma.emailVerificationCode.create).toHaveBeenCalledWith({
-        data: { email: 'test@example.com', codeHash: expect.any(String), expiresAt: expect.any(Date) },
+        data: {
+          email: 'test@example.com',
+          codeHash: expect.any(String),
+          expiresAt: expect.any(Date),
+        },
+      });
+    });
+
+    it('같은 이메일로 재발송 대기 시간 안에 요청하면 429 + EMAIL_SEND_COOLDOWN', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(null);
+      mockPrisma.emailVerificationCode.findFirst.mockResolvedValue(
+        makeCode({
+          createdAt: new Date(Date.now() - EMAIL_VERIFICATION_RESEND_COOLDOWN_MS + 5_000),
+        }),
+      );
+
+      const err = await service.sendCode('test@example.com').catch((e) => e);
+      expect(err).toBeInstanceOf(HttpException);
+      expect(err.getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
+      expect(err.response).toMatchObject({ errorCode: 'EMAIL_SEND_COOLDOWN' });
+      expect(mockPrisma.emailVerificationCode.findFirst).toHaveBeenCalledWith({
+        where: { email: 'test@example.com' },
+        orderBy: { createdAt: 'desc' },
+      });
+      expect(mockPrisma.emailVerificationCode.deleteMany).not.toHaveBeenCalled();
+      expect(mockPrisma.emailVerificationCode.create).not.toHaveBeenCalled();
+    });
+
+    it('재발송 대기 시간이 지났으면 새 코드 발송', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(null);
+      mockPrisma.emailVerificationCode.findFirst.mockResolvedValue(
+        makeCode({
+          createdAt: new Date(Date.now() - EMAIL_VERIFICATION_RESEND_COOLDOWN_MS - 1_000),
+        }),
+      );
+      mockPrisma.emailVerificationCode.create.mockResolvedValue(makeCode());
+
+      await service.sendCode('test@example.com');
+
+      expect(mockPrisma.emailVerificationCode.deleteMany).toHaveBeenCalledWith({
+        where: { email: 'test@example.com' },
+      });
+      expect(mockPrisma.emailVerificationCode.create).toHaveBeenCalledWith({
+        data: {
+          email: 'test@example.com',
+          codeHash: expect.any(String),
+          expiresAt: expect.any(Date),
+        },
       });
     });
 
