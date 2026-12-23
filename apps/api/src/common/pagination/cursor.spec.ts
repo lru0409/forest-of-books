@@ -1,9 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
 
-import { LATEST_SORT, POPULAR_SORT } from './cursor';
+import { LATEST_SORT, POPULAR_SORT, POST_LATEST_SORT } from './cursor';
 
 describe('cursor', () => {
   const createdAt = new Date('2026-01-02T03:04:05.678Z');
+  const sharedAt = createdAt;
   const id = 'entry-1';
   const iso = createdAt.toISOString();
   const toCursor = (payload: string) => Buffer.from(payload).toString('base64url');
@@ -30,7 +31,7 @@ describe('cursor', () => {
       ['invalid date', toCursor('nope|entry-1')],
       ['non ISO date', toCursor('2026-01-02|entry-1')],
       ['extra separator', toCursor(`${iso}|entry-1|extra`)],
-      ['popular cursor format', POPULAR_SORT.encode({ likeCount: 1, createdAt, id })],
+      ['popular cursor format', POPULAR_SORT.encode({ likeCount: 1, sharedAt, id })],
     ])('throws BadRequestException for %s', (_name, cursor) => {
       expect(() => LATEST_SORT.decode(cursor)).toThrow(BadRequestException);
     });
@@ -52,23 +53,41 @@ describe('cursor', () => {
     });
   });
 
+  describe('POST_LATEST_SORT', () => {
+    it('orderBy는 sharedAt desc, id desc', () => {
+      expect(POST_LATEST_SORT.orderBy).toEqual([{ sharedAt: 'desc' }, { id: 'desc' }]);
+    });
+
+    it('round-trips sharedAt and id', () => {
+      const decoded = POST_LATEST_SORT.decode(POST_LATEST_SORT.encode({ sharedAt, id }));
+
+      expect(decoded).toEqual({ sharedAt, id });
+    });
+
+    it('returns keyset condition for sharedAt desc, id desc ordering', () => {
+      expect(POST_LATEST_SORT.where(POST_LATEST_SORT.encode({ sharedAt, id }))).toEqual({
+        OR: [{ sharedAt: { lt: sharedAt } }, { sharedAt, id: { lt: id } }],
+      });
+    });
+  });
+
   describe('POPULAR_SORT', () => {
-    it('orderBy는 likeCount desc, createdAt desc, id desc', () => {
+    it('orderBy는 likeCount desc, sharedAt desc, id desc', () => {
       expect(POPULAR_SORT.orderBy).toEqual([
         { likeCount: 'desc' },
-        { createdAt: 'desc' },
+        { sharedAt: 'desc' },
         { id: 'desc' },
       ]);
     });
 
-    it('cursor 형식은 base64url("<likeCount>|<createdAt ISO>|<id>")', () => {
-      expect(POPULAR_SORT.encode({ likeCount: 7, createdAt, id })).toBe(toCursor(`7|${iso}|${id}`));
+    it('cursor 형식은 base64url("<likeCount>|<sharedAt ISO>|<id>")', () => {
+      expect(POPULAR_SORT.encode({ likeCount: 7, sharedAt, id })).toBe(toCursor(`7|${iso}|${id}`));
     });
 
-    it('round-trips likeCount, createdAt and id', () => {
-      const decoded = POPULAR_SORT.decode(POPULAR_SORT.encode({ likeCount: 7, createdAt, id }));
+    it('round-trips likeCount, sharedAt and id', () => {
+      const decoded = POPULAR_SORT.decode(POPULAR_SORT.encode({ likeCount: 7, sharedAt, id }));
 
-      expect(decoded).toEqual({ likeCount: 7, createdAt, id });
+      expect(decoded).toEqual({ likeCount: 7, sharedAt, id });
     });
 
     it.each([
@@ -89,12 +108,12 @@ describe('cursor', () => {
         expect(POPULAR_SORT.where()).toEqual({});
       });
 
-      it('returns keyset condition for likeCount desc, createdAt desc, id desc ordering', () => {
-        expect(POPULAR_SORT.where(POPULAR_SORT.encode({ likeCount: 7, createdAt, id }))).toEqual({
+      it('returns keyset condition for likeCount desc, sharedAt desc, id desc ordering', () => {
+        expect(POPULAR_SORT.where(POPULAR_SORT.encode({ likeCount: 7, sharedAt, id }))).toEqual({
           OR: [
             { likeCount: { lt: 7 } },
-            { likeCount: 7, createdAt: { lt: createdAt } },
-            { likeCount: 7, createdAt, id: { lt: id } },
+            { likeCount: 7, sharedAt: { lt: sharedAt } },
+            { likeCount: 7, sharedAt, id: { lt: id } },
           ],
         });
       });

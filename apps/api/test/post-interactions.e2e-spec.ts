@@ -74,7 +74,9 @@ describeWithDb('post interactions (real db)', () => {
     });
 
   const createEntry = (userId: string, bookId: string, isPublic = true) =>
-    prisma.libraryEntry.create({ data: { userId, bookId, isPublic } });
+    prisma.libraryEntry.create({
+      data: { userId, bookId, isPublic, sharedAt: isPublic ? new Date() : null },
+    });
 
   const setup = async () => {
     const author = await createUser('author');

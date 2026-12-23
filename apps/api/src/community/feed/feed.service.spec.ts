@@ -2,7 +2,7 @@ import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import type { User } from '@repo/db';
-import { LATEST_SORT, POPULAR_SORT } from 'src/common/pagination/cursor';
+import { POPULAR_SORT, POST_LATEST_SORT } from 'src/common/pagination/cursor';
 import {
   PostWithBookEntry,
   PostItemsService,
@@ -25,11 +25,11 @@ const THIRTY_DAYS_AGO = new Date('2026-01-02T00:00:00.000Z');
 const makeViewer = (overrides: Partial<User> = {}): User =>
   ({ id: 'viewer-1', preferredGenres: [], ...overrides }) as User;
 
-const makeRow = (id: string, createdAt: Date, likeCount = 0): PostWithBookEntry =>
-  ({ id, createdAt, likeCount }) as PostWithBookEntry;
+const makeRow = (id: string, sharedAt: Date, likeCount = 0) =>
+  ({ id, sharedAt, likeCount }) as PostWithBookEntry & { sharedAt: Date };
 
-const LATEST_ORDER_BY = [{ createdAt: 'desc' }, { id: 'desc' }];
-const POPULAR_ORDER_BY = [{ likeCount: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }];
+const LATEST_ORDER_BY = [{ sharedAt: 'desc' }, { id: 'desc' }];
+const POPULAR_ORDER_BY = [{ likeCount: 'desc' }, { sharedAt: 'desc' }, { id: 'desc' }];
 
 describe('FeedService', () => {
   let service: FeedService;
@@ -75,15 +75,20 @@ describe('FeedService', () => {
     });
 
     it('cursor가 있으면 keyset 조건을 추가', async () => {
-      const createdAt = new Date('2026-01-10T00:00:00.000Z');
+      const sharedAt = new Date('2026-01-10T00:00:00.000Z');
 
-      await service.getFeed(undefined, 'latest', LATEST_SORT.encode({ createdAt, id: 'e-9' }), 10);
+      await service.getFeed(
+        undefined,
+        'latest',
+        POST_LATEST_SORT.encode({ sharedAt, id: 'e-9' }),
+        10,
+      );
 
       expect(mockPrisma.libraryEntry.findMany).toHaveBeenCalledWith({
         where: {
           AND: [
             { isPublic: true },
-            { OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: 'e-9' } }] },
+            { OR: [{ sharedAt: { lt: sharedAt } }, { sharedAt, id: { lt: 'e-9' } }] },
           ],
         },
         orderBy: LATEST_ORDER_BY,
@@ -105,7 +110,7 @@ describe('FeedService', () => {
       expect(mockPostItems.toPostWithBookItems).toHaveBeenCalledWith(rows.slice(0, 2), 'viewer-1');
       expect(result).toEqual({
         items: rows.slice(0, 2),
-        nextCursor: LATEST_SORT.encode({ createdAt: rows[1]!.createdAt, id: 'e-2' }),
+        nextCursor: POST_LATEST_SORT.encode({ sharedAt: rows[1]!.sharedAt, id: 'e-2' }),
       });
     });
 
@@ -127,7 +132,7 @@ describe('FeedService', () => {
     });
 
     it('popular 커서를 넘기면 BadRequestException', async () => {
-      const cursor = POPULAR_SORT.encode({ likeCount: 1, createdAt: NOW, id: 'e-1' });
+      const cursor = POPULAR_SORT.encode({ likeCount: 1, sharedAt: NOW, id: 'e-1' });
 
       await expect(service.getFeed(undefined, 'latest', cursor, 10)).rejects.toBeInstanceOf(
         BadRequestException,
@@ -140,7 +145,7 @@ describe('FeedService', () => {
       await service.getFeed(undefined, 'popular', undefined, 10);
 
       expect(mockPrisma.libraryEntry.findMany).toHaveBeenCalledWith({
-        where: { AND: [{ isPublic: true, createdAt: { gte: THIRTY_DAYS_AGO } }, {}] },
+        where: { AND: [{ isPublic: true, sharedAt: { gte: THIRTY_DAYS_AGO } }, {}] },
         orderBy: POPULAR_ORDER_BY,
         take: 11,
         include: postWithBookEntryInclude,
@@ -148,24 +153,24 @@ describe('FeedService', () => {
     });
 
     it('cursor가 있으면 복합 keyset 조건을 추가', async () => {
-      const createdAt = new Date('2026-01-10T00:00:00.000Z');
+      const sharedAt = new Date('2026-01-10T00:00:00.000Z');
 
       await service.getFeed(
         undefined,
         'popular',
-        POPULAR_SORT.encode({ likeCount: 5, createdAt, id: 'e-9' }),
+        POPULAR_SORT.encode({ likeCount: 5, sharedAt, id: 'e-9' }),
         10,
       );
 
       expect(mockPrisma.libraryEntry.findMany).toHaveBeenCalledWith({
         where: {
           AND: [
-            { isPublic: true, createdAt: { gte: THIRTY_DAYS_AGO } },
+            { isPublic: true, sharedAt: { gte: THIRTY_DAYS_AGO } },
             {
               OR: [
                 { likeCount: { lt: 5 } },
-                { likeCount: 5, createdAt: { lt: createdAt } },
-                { likeCount: 5, createdAt, id: { lt: 'e-9' } },
+                { likeCount: 5, sharedAt: { lt: sharedAt } },
+                { likeCount: 5, sharedAt, id: { lt: 'e-9' } },
               ],
             },
           ],
@@ -186,12 +191,12 @@ describe('FeedService', () => {
       const result = await service.getFeed(undefined, 'popular', undefined, 1);
 
       expect(result.nextCursor).toBe(
-        POPULAR_SORT.encode({ likeCount: 5, createdAt: rows[0]!.createdAt, id: 'e-2' }),
+        POPULAR_SORT.encode({ likeCount: 5, sharedAt: rows[0]!.sharedAt, id: 'e-2' }),
       );
     });
 
     it('latest 커서를 넘기면 BadRequestException', async () => {
-      const cursor = LATEST_SORT.encode({ createdAt: NOW, id: 'e-1' });
+      const cursor = POST_LATEST_SORT.encode({ sharedAt: NOW, id: 'e-1' });
 
       await expect(service.getFeed(undefined, 'popular', cursor, 10)).rejects.toBeInstanceOf(
         BadRequestException,

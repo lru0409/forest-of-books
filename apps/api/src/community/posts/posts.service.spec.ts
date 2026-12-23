@@ -1,7 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { LATEST_SORT } from 'src/common/pagination/cursor';
+import { POST_LATEST_SORT } from 'src/common/pagination/cursor';
 import { BadgesService } from 'src/badges/badges.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -21,13 +21,11 @@ type MockPrismaService = {
 };
 type MockPostItemsService = { toPostItems: jest.Mock; toPostWithBookItems: jest.Mock };
 
-const recordCreatedAt = new Date('2026-01-03');
 const entry = {
   id: 'entry-1',
   userId: 'author-1',
   isPublic: true,
   note: '전체 노트',
-  recordCreatedAt,
 };
 const feedItem = { entryId: 'entry-1', notePreview: '전체 노트' };
 
@@ -83,7 +81,7 @@ describe('PostsService', () => {
       include: postWithBookEntryInclude,
     });
     expect(mockPostItems.toPostWithBookItems).toHaveBeenCalledWith([entry], undefined);
-    expect(result).toEqual({ ...feedItem, note: '전체 노트', recordCreatedAt });
+    expect(result).toEqual({ ...feedItem, note: '전체 노트' });
   });
 
   it('비공개 노트도 작성자 본인은 조회 가능', async () => {
@@ -91,7 +89,7 @@ describe('PostsService', () => {
 
     const result = await service.findOne('entry-1', 'author-1');
 
-    expect(result).toEqual({ ...feedItem, note: '전체 노트', recordCreatedAt });
+    expect(result).toEqual({ ...feedItem, note: '전체 노트' });
   });
 
   it('비공개 노트는 다른 유저에게 NotFoundException', async () => {
@@ -311,14 +309,14 @@ describe('PostsService', () => {
 
       expect(mockPrisma.libraryEntry.findMany).toHaveBeenCalledWith({
         where: { bookId: 'book-1', isPublic: true },
-        orderBy: LATEST_SORT.orderBy,
+        orderBy: POST_LATEST_SORT.orderBy,
         take: 11,
         include: postEntryInclude,
       });
     });
 
     it('cursor가 있으면 keyset 조건을 추가', async () => {
-      const cursor = LATEST_SORT.encode({ createdAt: t(5), id: 'e-9' });
+      const cursor = POST_LATEST_SORT.encode({ sharedAt: t(5), id: 'e-9' });
 
       await service.findByBook('book-1', undefined, cursor, 10);
 
@@ -326,9 +324,9 @@ describe('PostsService', () => {
         where: {
           bookId: 'book-1',
           isPublic: true,
-          OR: [{ createdAt: { lt: t(5) } }, { createdAt: t(5), id: { lt: 'e-9' } }],
+          OR: [{ sharedAt: { lt: t(5) } }, { sharedAt: t(5), id: { lt: 'e-9' } }],
         },
-        orderBy: LATEST_SORT.orderBy,
+        orderBy: POST_LATEST_SORT.orderBy,
         take: 11,
         include: postEntryInclude,
       });
@@ -336,9 +334,9 @@ describe('PostsService', () => {
 
     it('limit+1개가 조회되면 limit개만 변환하고 마지막 항목으로 nextCursor 생성', async () => {
       const rows = [
-        { id: 'e-3', createdAt: t(3) },
-        { id: 'e-2', createdAt: t(2) },
-        { id: 'e-1', createdAt: t(1) },
+        { id: 'e-3', sharedAt: t(3) },
+        { id: 'e-2', sharedAt: t(2) },
+        { id: 'e-1', sharedAt: t(1) },
       ];
       mockPrisma.libraryEntry.findMany.mockResolvedValue(rows);
 
@@ -347,7 +345,7 @@ describe('PostsService', () => {
       expect(mockPostItems.toPostItems).toHaveBeenCalledWith(rows.slice(0, 2), 'user-1');
       expect(result).toEqual({
         items: rows.slice(0, 2),
-        nextCursor: LATEST_SORT.encode({ createdAt: t(2), id: 'e-2' }),
+        nextCursor: POST_LATEST_SORT.encode({ sharedAt: t(2), id: 'e-2' }),
       });
     });
   });

@@ -15,7 +15,7 @@ export class RankingsService {
   async getPopularBooks(limit = DEFAULT_LIMIT): Promise<PopularBookResponseDto[]> {
     const groups = await this.prisma.libraryEntry.groupBy({
       by: ['bookId'],
-      where: { isPublic: true, createdAt: { gte: new Date(Date.now() - POPULAR_WINDOW_MS) } },
+      where: { isPublic: true, sharedAt: { gte: new Date(Date.now() - POPULAR_WINDOW_MS) } },
       _sum: { likeCount: true },
       _count: { _all: true },
       orderBy: [

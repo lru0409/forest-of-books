@@ -23,7 +23,7 @@ export class PostItemResponseDto {
   rating!: number | null;
   noteTitle!: string | null;
   notePreview!: string | null; // 노트 본문 앞부분. 잘렸으면 끝에 '…'가 붙는다.
-  createdAt!: Date;
+  sharedAt!: Date | null; // 처음 공개한 시각
   likeCount!: number;
   viewCount!: number;
   isLiked!: boolean;

@@ -95,6 +95,8 @@ model LibraryEntry {
   // 별점·제목·노트가 처음 기록된 시각과 마지막으로 바뀐 시각
   recordCreatedAt DateTime?
   recordUpdatedAt DateTime?
+  // 처음 공개한 시각
+  sharedAt        DateTime?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
@@ -105,8 +107,8 @@ model LibraryEntry {
   views     EntryView[]
 
   @@unique([userId, bookId])
-  @@index([isPublic, createdAt(sort: Desc), id])
-  @@index([bookId, isPublic, createdAt(sort: Desc), id])
+  @@index([isPublic, sharedAt(sort: Desc), id])
+  @@index([bookId, isPublic, sharedAt(sort: Desc), id])
   @@index([userId, isPublic, createdAt(sort: Desc), id])
 }
 

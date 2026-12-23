@@ -41,7 +41,7 @@ export class LibraryService {
       orderBy: { createdAt: 'desc' },
     });
 
-    return entries.map(toListItemDto);
+    return entries.map((entry) => this.toListItemDto(entry));
   }
 
   async findOne(entryId: string, currentUserId: string): Promise<LibraryEntryDetailResponseDto> {
@@ -53,7 +53,7 @@ export class LibraryService {
       throw new NotFoundException('서재 항목을 찾을 수 없습니다.');
     }
 
-    return toDetailDto(entry);
+    return this.toDetailDto(entry);
   }
 
   async create(userId: string, dto: CreateLibraryEntryDto): Promise<LibraryEntryDetailResponseDto> {
@@ -67,14 +67,15 @@ export class LibraryService {
           color: dto.note.color,
           ...(dto.note.status !== undefined && { status: dto.note.status }),
           ...(dto.note.isPublic !== undefined && { isPublic: dto.note.isPublic }),
-          ...toRecordData(dto.note),
+          ...(dto.note.isPublic && { sharedAt: new Date() }),
+          ...this.toRecordData(dto.note),
         },
         include: { book: true },
       });
 
       await this.badgesService.evaluateSafely(userId, ENTRY_CREATE_BADGES);
 
-      return toDetailDto(entry);
+      return this.toDetailDto(entry);
     } catch (error) {
       if (error instanceof Error && 'code' in error && error.code === 'P2002') {
         throw new ConflictException('이미 서재에 추가된 책입니다.');
@@ -89,7 +90,13 @@ export class LibraryService {
     dto: UpdateLibraryEntryDto,
   ): Promise<LibraryEntryDetailResponseDto> {
     const current = await this.ensureCanEdit(entryId, currentUserId);
-    this.ensureValidReadingDates(current, dto);
+
+    const startedAt = dto.startedAt !== undefined ? dto.startedAt : dateToYmd(current.startedAt);
+    const finishedAt =
+      dto.finishedAt !== undefined ? dto.finishedAt : dateToYmd(current.finishedAt);
+    if (startedAt !== null && finishedAt !== null && finishedAt < startedAt) {
+      throw new BadRequestException('완독일은 읽기 시작일보다 빠를 수 없습니다.');
+    }
 
     const entry = await this.prisma.libraryEntry.update({
       where: { id: entryId },
@@ -99,14 +106,15 @@ export class LibraryService {
         ...(dto.finishedAt !== undefined && { finishedAt: ymdToDate(dto.finishedAt) }),
         ...(dto.color !== undefined && { color: dto.color }),
         ...(dto.isPublic !== undefined && { isPublic: dto.isPublic }),
-        ...toRecordData(dto, current),
+        ...(dto.isPublic && !current.sharedAt && { sharedAt: new Date() }), // 처음 공개할 때만 저장
+        ...this.toRecordData(dto, current),
       },
       include: { book: true },
     });
 
     await this.badgesService.evaluateSafely(currentUserId, ENTRY_CONTENT_BADGES);
 
-    return toDetailDto(entry);
+    return this.toDetailDto(entry);
   }
 
   async remove(entryId: string, currentUserId: string): Promise<void> {
@@ -162,16 +170,6 @@ export class LibraryService {
     });
   }
 
-  private ensureValidReadingDates(current: LibraryEntry, dto: UpdateLibraryEntryDto): void {
-    const startedAt = dto.startedAt !== undefined ? dto.startedAt : dateToYmd(current.startedAt);
-    const finishedAt =
-      dto.finishedAt !== undefined ? dto.finishedAt : dateToYmd(current.finishedAt);
-
-    if (startedAt !== null && finishedAt !== null && finishedAt < startedAt) {
-      throw new BadRequestException('완독일은 읽기 시작일보다 빠를 수 없습니다.');
-    }
-  }
-
   private async ensureCanEdit(entryId: string, currentUserId: string): Promise<LibraryEntry> {
     const entry = await this.prisma.libraryEntry.findUnique({ where: { id: entryId } });
     if (!entry) throw new NotFoundException('서재 항목을 찾을 수 없습니다.');
@@ -182,59 +180,59 @@ export class LibraryService {
     }
     throw new NotFoundException('서재 항목을 찾을 수 없습니다.');
   }
-}
 
-function toRecordData(
-  dto: Pick<UpdateLibraryEntryDto, 'rating' | 'noteTitle' | 'note'>,
-  current?: LibraryEntry,
-) {
-  const record = {
-    ...(dto.rating !== undefined && { rating: dto.rating }),
-    ...(dto.noteTitle !== undefined && { noteTitle: dto.noteTitle }),
-    ...(dto.note !== undefined && { note: sanitizeNoteHtml(dto.note) }),
-  };
+  private toRecordData(
+    dto: Pick<UpdateLibraryEntryDto, 'rating' | 'noteTitle' | 'note'>,
+    current?: LibraryEntry,
+  ) {
+    const record = {
+      ...(dto.rating !== undefined && { rating: dto.rating }),
+      ...(dto.noteTitle !== undefined && { noteTitle: dto.noteTitle }),
+      ...(dto.note !== undefined && { note: sanitizeNoteHtml(dto.note) }),
+    };
 
-  const next = { ...current, ...record };
-  const isChanged =
-    (next.rating ?? null) !== (current?.rating ?? null) ||
-    (next.noteTitle || null) !== (current?.noteTitle || null) ||
-    (next.note || null) !== (current?.note || null);
-  if (!isChanged) return record;
+    const next = { ...current, ...record };
+    const isChanged =
+      (next.rating ?? null) !== (current?.rating ?? null) ||
+      (next.noteTitle || null) !== (current?.noteTitle || null) ||
+      (next.note || null) !== (current?.note || null);
+    if (!isChanged) return record;
 
-  const now = new Date();
-  return {
-    ...record,
-    recordUpdatedAt: now,
-    ...(!current?.recordCreatedAt && { recordCreatedAt: now }),
-  };
-}
+    const now = new Date();
+    return {
+      ...record,
+      recordUpdatedAt: now,
+      ...(!current?.recordCreatedAt && { recordCreatedAt: now }),
+    };
+  }
 
-function toListItemDto(entry: LibraryEntry & { book: Book }): LibraryEntryListItemResponseDto {
-  return {
-    id: entry.id,
-    title: entry.book.title,
-    author: entry.book.author,
-    genre: entry.book.genre,
-    coverUrl: entry.book.coverUrl,
-    status: entry.status,
-    color: entry.color,
-    isPublic: entry.isPublic,
-  };
-}
+  private toListItemDto(entry: LibraryEntry & { book: Book }): LibraryEntryListItemResponseDto {
+    return {
+      id: entry.id,
+      title: entry.book.title,
+      author: entry.book.author,
+      genre: entry.book.genre,
+      coverUrl: entry.book.coverUrl,
+      status: entry.status,
+      color: entry.color,
+      isPublic: entry.isPublic,
+    };
+  }
 
-function toDetailDto(entry: LibraryEntry & { book: Book }): LibraryEntryDetailResponseDto {
-  return {
-    ...toListItemDto(entry),
-    publisher: entry.book.publisher,
-    publishedAt: dateToYmd(entry.book.publishedAt),
-    startedAt: dateToYmd(entry.startedAt),
-    finishedAt: dateToYmd(entry.finishedAt),
-    rating: entry.rating,
-    noteTitle: entry.noteTitle,
-    note: entry.note,
-    recordCreatedAt: entry.recordCreatedAt,
-    recordUpdatedAt: entry.recordUpdatedAt,
-    createdAt: entry.createdAt,
-    updatedAt: entry.updatedAt,
-  };
+  private toDetailDto(entry: LibraryEntry & { book: Book }): LibraryEntryDetailResponseDto {
+    return {
+      ...this.toListItemDto(entry),
+      publisher: entry.book.publisher,
+      publishedAt: dateToYmd(entry.book.publishedAt),
+      startedAt: dateToYmd(entry.startedAt),
+      finishedAt: dateToYmd(entry.finishedAt),
+      rating: entry.rating,
+      noteTitle: entry.noteTitle,
+      note: entry.note,
+      recordCreatedAt: entry.recordCreatedAt,
+      recordUpdatedAt: entry.recordUpdatedAt,
+      createdAt: entry.createdAt,
+      updatedAt: entry.updatedAt,
+    };
+  }
 }

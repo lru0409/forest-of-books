@@ -41,9 +41,9 @@ export class PostItemsService {
 
     const viewerState = viewerId
       ? await this.getPostViewerState(entries, viewerId)
-      : emptyPostViewerState();
+      : this.emptyPostViewerState();
 
-    return entries.map((entry) => toPostItem(entry, viewerState));
+    return entries.map((entry) => this.toPostItem(entry, viewerState));
   }
 
   async toPostWithBookItems(
@@ -57,10 +57,10 @@ export class PostItemsService {
           this.getPostViewerState(entries, viewerId),
           this.getMyEntryIdByBookId(entries, viewerId),
         ])
-      : [emptyPostViewerState(), new Map<string, string>()];
+      : [this.emptyPostViewerState(), new Map<string, string>()];
 
     return entries.map((entry) => ({
-      ...toPostItem(entry, viewerState),
+      ...this.toPostItem(entry, viewerState),
       book: {
         id: entry.book.id,
         title: entry.book.title,
@@ -113,40 +113,40 @@ export class PostItemsService {
     });
     return new Map(myEntries.map((entry) => [entry.bookId, entry.id]));
   }
-}
 
-function toPostItem(entry: PostEntry, viewerState: PostViewerState): PostItemResponseDto {
-  return {
-    entryId: entry.id,
-    user: {
-      id: entry.user.id,
-      nickname: entry.user.nickname,
-      profileImage: entry.user.profileImage,
-      isFollowing: viewerState.followingIds.has(entry.userId),
-    },
-    rating: entry.rating,
-    noteTitle: entry.noteTitle,
-    notePreview: toNotePreview(entry.note),
-    createdAt: entry.createdAt,
-    likeCount: entry.likeCount,
-    viewCount: entry.viewCount,
-    isLiked: viewerState.likedEntryIds.has(entry.id),
-    isBookmarked: viewerState.bookmarkedEntryIds.has(entry.id),
-  };
-}
+  private toPostItem(entry: PostEntry, viewerState: PostViewerState): PostItemResponseDto {
+    return {
+      entryId: entry.id,
+      user: {
+        id: entry.user.id,
+        nickname: entry.user.nickname,
+        profileImage: entry.user.profileImage,
+        isFollowing: viewerState.followingIds.has(entry.userId),
+      },
+      rating: entry.rating,
+      noteTitle: entry.noteTitle,
+      notePreview: this.toNotePreview(entry.note),
+      sharedAt: entry.sharedAt,
+      likeCount: entry.likeCount,
+      viewCount: entry.viewCount,
+      isLiked: viewerState.likedEntryIds.has(entry.id),
+      isBookmarked: viewerState.bookmarkedEntryIds.has(entry.id),
+    };
+  }
 
-function emptyPostViewerState(): PostViewerState {
-  return {
-    likedEntryIds: new Set(),
-    bookmarkedEntryIds: new Set(),
-    followingIds: new Set(),
-  };
-}
+  private emptyPostViewerState(): PostViewerState {
+    return {
+      likedEntryIds: new Set(),
+      bookmarkedEntryIds: new Set(),
+      followingIds: new Set(),
+    };
+  }
 
-function toNotePreview(note: string | null): string | null {
-  if (note === null) return null;
-  const text = noteHtmlToText(note); // html을 평문으로 변환
-  const chars = Array.from(text); // 서로게이트 쌍(이모지 등)이 중간에 잘리지 않도록 코드 포인트 기준으로 자름
-  if (chars.length <= NOTE_PREVIEW_LENGTH) return text;
-  return `${chars.slice(0, NOTE_PREVIEW_LENGTH).join('')}…`;
+  private toNotePreview(note: string | null): string | null {
+    if (note === null) return null;
+    const text = noteHtmlToText(note); // html을 평문으로 변환
+    const chars = Array.from(text); // 서로게이트 쌍(이모지 등)이 중간에 잘리지 않도록 코드 포인트 기준으로 자름
+    if (chars.length <= NOTE_PREVIEW_LENGTH) return text;
+    return `${chars.slice(0, NOTE_PREVIEW_LENGTH).join('')}…`;
+  }
 }

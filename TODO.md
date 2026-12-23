@@ -37,11 +37,6 @@
   - 지금 숫자는 최근 30일 동안 쓰인 공개 노트들의 좋아요 합 (`apps/api/src/community/rankings/rankings.service.ts`의 `getPopularBooks`)
   - 임시로 패널에 '최근 30일 공개 노트 기준' 안내와 스크린리더 라벨('공개 노트', '노트 좋아요')을 달아둠
   - 책 자체에 좋아요를 누르는 기능을 추가하고, 인기 책 목록에는 그 수를 보여주는 방식 검토 (순위 기준을 바꿀지도 함께 결정)
-- [ ] 노트 공개 시각 저장: 지금은 공개한 시각이 DB에 없어서 포스트 상세는 `recordCreatedAt`, 피드 카드는 `createdAt`(서재에 담은 시각)을 표시함
-  - 오래전에 담은 책의 노트를 오늘 공개하면 피드 아래쪽에 묻히고, 30일이 지났으면 인기 탭·인기 책 집계에서도 빠짐
-  - DB: `LibraryEntry`에 공개 시각 컬럼 추가 (예: `sharedAt`. `publishedAt`은 책 출간일로 이미 사용 중). 기존 공개 노트는 `createdAt`으로 채우기
-  - 포스트 상세·피드 카드 날짜, 피드·책별 노트 최신순 정렬(커서·인덱스 포함), 최근 30일 집계 기준을 공개 시각으로 변경
-  - 비공개로 돌렸다가 다시 공개할 때 처음 시각을 유지할지 결정 필요 (갱신하면 껐다 켜서 피드 맨 위로 올릴 수 있음)
 
 ### 커뮤니티 로드맵 (코어 이후 단계)
 
@@ -93,11 +88,6 @@
 - [ ] 웹 테스트 프레임워크 도입 (Vitest + Testing Library, E2E는 Playwright)
 - [ ] CI에 api e2e 테스트 추가: Postgres 서비스 컨테이너 + `prisma migrate deploy` 후 `test:e2e`를 별도 job으로 실행
 - [ ] Cloud Run/Vercel CD 도입 시 main 룰셋에 PR 필수 + `ci` status check 필수 추가
-
-## 코드 정리
-
-- [ ] API 서비스의 헬퍼 함수 위치 통일: `this`를 쓰면 private 메서드, 입력만 받아 값을 만들거나 검사하면 class 밖 함수로 두기
-  - 지금 `this`를 안 쓰는데 private인 것: `ensureValidReadingDates`(`library.service.ts`), `toUtcDate`(`posts.service.ts`), `generateEmailVerificationCode`(`email-verification.service.ts`), `baseWhere`(`feed.service.ts`)
 
 ## 공통 컴포넌트화
 

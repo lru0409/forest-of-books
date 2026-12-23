@@ -66,7 +66,7 @@ export default function PostDetailPage() {
 
 // 별점·제목 → 작성자 → 책 → 본문 순서로 읽힌다
 function PostDetailContent({ post }: { post: PostDetail }) {
-  const { user, book, rating, noteTitle, note, recordCreatedAt, createdAt } = post;
+  const { user, book, rating, noteTitle, note, sharedAt } = post;
 
   return (
     <article className="mx-auto flex w-full max-w-2xl flex-1 flex-col pt-3 sm:pt-5">
@@ -85,7 +85,7 @@ function PostDetailContent({ post }: { post: PostDetail }) {
             )}
           </div>
         )}
-        <PostByline user={user} writtenAt={recordCreatedAt ?? createdAt} />
+        <PostByline user={user} sharedAt={sharedAt} />
         <PostBook book={book} />
         {note ? (
           <div className="note-content" dangerouslySetInnerHTML={{ __html: note }} />
@@ -108,7 +108,7 @@ function PostDetailContent({ post }: { post: PostDetail }) {
   );
 }
 
-function PostByline({ user, writtenAt }: { user: PostDetail['user']; writtenAt: string }) {
+function PostByline({ user, sharedAt }: Pick<PostDetail, 'user' | 'sharedAt'>) {
   const isOwn = useAuthStore((state) => state.user?.id) === user.id;
 
   return (
@@ -127,13 +127,15 @@ function PostByline({ user, writtenAt }: { user: PostDetail['user']; writtenAt: 
             {user.nickname}
           </span>
         </Link>
-        <time
-          dateTime={writtenAt}
-          suppressHydrationWarning
-          className="text-secondary shrink-0 text-xs"
-        >
-          {formatRelativeTime(writtenAt)}
-        </time>
+        {sharedAt && (
+          <time
+            dateTime={sharedAt}
+            suppressHydrationWarning
+            className="text-secondary shrink-0 text-xs"
+          >
+            {formatRelativeTime(sharedAt)}
+          </time>
+        )}
       </div>
       {!isOwn && (
         <FollowButton

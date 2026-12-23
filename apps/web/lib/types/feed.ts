@@ -25,7 +25,7 @@ export interface PostItem {
   rating: number | null;
   noteTitle: string | null;
   notePreview: string | null; // 노트 본문 앞부분. 잘렸으면 끝에 '…'가 붙는다.
-  createdAt: string;
+  sharedAt: string | null; // 처음 공개한 시각
   likeCount: number;
   viewCount: number;
   isLiked: boolean;
@@ -49,7 +49,6 @@ export interface PostPage {
 
 export interface PostDetail extends PostWithBookItem {
   note: string | null;
-  recordCreatedAt: string | null; // 별점·제목·노트가 처음 기록된 시각
 }
 
 export interface BookDetail {

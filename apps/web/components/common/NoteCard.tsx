@@ -25,7 +25,7 @@ interface NoteCardProps {
 }
 
 export function NoteCard({ item, className }: NoteCardProps) {
-  const { entryId, user, rating, noteTitle, notePreview, createdAt } = item;
+  const { entryId, user, rating, noteTitle, notePreview, sharedAt } = item;
   const book = 'book' in item ? item.book : null;
 
   return (
@@ -43,7 +43,7 @@ export function NoteCard({ item, className }: NoteCardProps) {
         className="focus-visible:ring-ring/50 absolute inset-0 rounded-2xl outline-none focus-visible:ring-3"
       />
 
-      <NoteCardHeader user={user} createdAt={createdAt} />
+      <NoteCardHeader user={user} sharedAt={sharedAt} />
 
       {rating !== null && <RatingStars value={rating} size="sm" />}
 
@@ -87,11 +87,11 @@ function NoteCardBook({ book }: { book: BookSummary }) {
 
 interface NoteCardHeaderProps {
   user: PostAuthor;
-  createdAt: string;
+  sharedAt: string | null;
 }
 
-// 작성자와 작성 시각, 팔로우 버튼
-function NoteCardHeader({ user, createdAt }: NoteCardHeaderProps) {
+// 작성자와 공개 시각, 팔로우 버튼
+function NoteCardHeader({ user, sharedAt }: NoteCardHeaderProps) {
   const isOwn = useAuthStore((state) => state.user?.id) === user.id;
 
   return (
@@ -110,13 +110,15 @@ function NoteCardHeader({ user, createdAt }: NoteCardHeaderProps) {
             {user.nickname}
           </span>
         </Link>
-        <time
-          dateTime={createdAt}
-          suppressHydrationWarning
-          className="text-secondary shrink-0 text-xs"
-        >
-          {formatRelativeTime(createdAt)}
-        </time>
+        {sharedAt && (
+          <time
+            dateTime={sharedAt}
+            suppressHydrationWarning
+            className="text-secondary shrink-0 text-xs"
+          >
+            {formatRelativeTime(sharedAt)}
+          </time>
+        )}
       </div>
       {!isOwn && (
         <FollowButton

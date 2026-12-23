@@ -56,7 +56,7 @@ describe('RankingsService', () => {
 
       expect(mockPrisma.libraryEntry.groupBy).toHaveBeenCalledWith({
         by: ['bookId'],
-        where: { isPublic: true, createdAt: { gte: THIRTY_DAYS_AGO } },
+        where: { isPublic: true, sharedAt: { gte: THIRTY_DAYS_AGO } },
         _sum: { likeCount: true },
         _count: { _all: true },
         orderBy: [

@@ -52,8 +52,8 @@ describeWithDb('feed & post detail (real db)', () => {
   });
 
   // 인기 탭은 "최근 30일"이라서 현재 시각 기준으로 노트를 만든다.
-  // order가 클수록 최근에 작성한 것 (목록은 최신순)
-  const createdAtOf = (order: number) => new Date(Date.now() - 24 * 60 * 60 * 1000 + order * 1000);
+  // order가 클수록 최근에 공개한 것 (목록은 최신순)
+  const sharedAtOf = (order: number) => new Date(Date.now() - 24 * 60 * 60 * 1000 + order * 1000);
 
   const deleteTestData = async () => {
     // LibraryEntry는 User/Book 삭제 시 cascade되지 않으므로 먼저 지운다 (좋아요/저장/조회는 entry에 cascade)
@@ -93,7 +93,7 @@ describeWithDb('feed & post detail (real db)', () => {
         isPublic: options.isPublic ?? true,
         likeCount: options.likeCount ?? 0,
         note: options.note ?? null,
-        createdAt: createdAtOf(options.order ?? 0),
+        sharedAt: (options.isPublic ?? true) ? sharedAtOf(options.order ?? 0) : null,
       },
     });
 
@@ -111,7 +111,7 @@ describeWithDb('feed & post detail (real db)', () => {
       const [b1, b2, b3] = await Promise.all([createBook('1'), createBook('2'), createBook('3')]);
       const mk = (bookId: string, order: number, isPublic = true) =>
         prisma.libraryEntry.create({
-          data: { userId: author.id, bookId, isPublic, createdAt: farFuture(order) },
+          data: { userId: author.id, bookId, isPublic, sharedAt: farFuture(order) },
         });
       const oldest = await mk(b1!.id, 1);
       const middle = await mk(b2!.id, 2);
@@ -150,7 +150,7 @@ describeWithDb('feed & post detail (real db)', () => {
 
       const book = await createBook('4');
       await prisma.libraryEntry.create({
-        data: { userId: author.id, bookId: book.id, createdAt: farFuture(4) },
+        data: { userId: author.id, bookId: book.id, isPublic: true, sharedAt: farFuture(4) },
       });
 
       const second = await feedService.getFeed(undefined, 'latest', first.nextCursor!, 2);
@@ -161,7 +161,7 @@ describeWithDb('feed & post detail (real db)', () => {
       const { author } = await setup();
       const book = await createBook('private');
       const hidden = await prisma.libraryEntry.create({
-        data: { userId: author.id, bookId: book.id, isPublic: false, createdAt: farFuture(9) },
+        data: { userId: author.id, bookId: book.id, isPublic: false, sharedAt: farFuture(9) },
       });
 
       const result = await feedService.getFeed(viewer, 'latest', undefined, 50);
@@ -208,15 +208,16 @@ describeWithDb('feed & post detail (real db)', () => {
       expect(idsOf(second.items)).toEqual([a.id]);
     });
 
-    it('30일보다 오래된 노트는 제외', async () => {
+    it('공개한 지 30일이 지난 노트는 제외', async () => {
       const author = await createUser('author');
       const book = await createBook('old');
       const old = await prisma.libraryEntry.create({
         data: {
           userId: author.id,
           bookId: book.id,
+          isPublic: true,
           likeCount: BIG * 2,
-          createdAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000),
+          sharedAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000),
         },
       });
 
@@ -224,6 +225,37 @@ describeWithDb('feed & post detail (real db)', () => {
 
       expect(idsOf(result.items)).not.toContain(old.id);
     });
+  });
+
+  it('오래전에 담은 노트도 오늘 공개하면 최신·인기 피드에 나온다', async () => {
+    const author = await createUser('author');
+    const createdAt = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
+    const [latestBook, popularBook] = await Promise.all([createBook('1'), createBook('2')]);
+    const latest = await prisma.libraryEntry.create({
+      data: {
+        userId: author.id,
+        bookId: latestBook!.id,
+        isPublic: true,
+        createdAt,
+        sharedAt: new Date(BASE_TIME + 100 * 365 * 24 * 3600 * 1000),
+      },
+    });
+    const popular = await prisma.libraryEntry.create({
+      data: {
+        userId: author.id,
+        bookId: popularBook!.id,
+        isPublic: true,
+        likeCount: 2_000_000,
+        createdAt,
+        sharedAt: new Date(),
+      },
+    });
+
+    const latestFeed = await feedService.getFeed(undefined, 'latest', undefined, 1);
+    const popularFeed = await feedService.getFeed(undefined, 'popular', undefined, 50);
+
+    expect(idsOf(latestFeed.items)).toEqual([latest.id]);
+    expect(idsOf(popularFeed.items)).toContain(popular.id);
   });
 
   describe('following', () => {

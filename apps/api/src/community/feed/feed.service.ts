@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 
 import type { Prisma, User } from '@repo/db';
-import { LATEST_SORT, POPULAR_SORT } from 'src/common/pagination/cursor';
+import { POPULAR_SORT, POST_LATEST_SORT } from 'src/common/pagination/cursor';
 import { PostItemsService, postWithBookEntryInclude } from 'src/community/posts/post-items.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -29,7 +29,7 @@ export class FeedService {
 
     // 추천 탭은 취향 정보가 없으면 최신 탭과 똑같이 동작한다
     const effectiveTab = tab === 'recommended' && !(await this.hasTaste(viewer)) ? 'latest' : tab;
-    const sort = effectiveTab === 'popular' ? POPULAR_SORT : LATEST_SORT;
+    const sort = effectiveTab === 'popular' ? POPULAR_SORT : POST_LATEST_SORT;
 
     const rows = await this.prisma.libraryEntry.findMany({
       where: { AND: [this.baseWhere(effectiveTab, viewer), sort.where(cursor)] },
@@ -44,14 +44,15 @@ export class FeedService {
 
     return {
       items: await this.postItemsService.toPostWithBookItems(page, viewer?.id),
-      nextCursor: hasMore && last ? sort.encode(last) : null,
+      nextCursor:
+        hasMore && last?.sharedAt ? sort.encode({ ...last, sharedAt: last.sharedAt }) : null,
     };
   }
 
   private baseWhere(tab: FeedTab, viewer: User | undefined): Prisma.LibraryEntryWhereInput {
     switch (tab) {
       case 'popular':
-        return { isPublic: true, createdAt: { gte: new Date(Date.now() - POPULAR_WINDOW_MS) } };
+        return { isPublic: true, sharedAt: { gte: new Date(Date.now() - POPULAR_WINDOW_MS) } };
       case 'following':
         return { isPublic: true, user: { followers: { some: { followerId: viewer?.id } } } };
       case 'recommended':

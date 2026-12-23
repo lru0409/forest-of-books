@@ -42,7 +42,7 @@ export class UsersService {
         ? await this.followService.isFollowing(viewerId, id)
         : false;
 
-    return toProfileDto(user, followerCount, followingCount, isFollowing);
+    return this.toProfileDto(user, followerCount, followingCount, isFollowing);
   }
 
   async updateMyProfile(userId: string, dto: UpdateUserProfileDto): Promise<MeResponseDto> {
@@ -128,24 +128,24 @@ export class UsersService {
       this.prisma.user.delete({ where: { id: user.id } }),
     ]);
   }
-}
 
-function toProfileDto(
-  user: User,
-  followerCount: number,
-  followingCount: number,
-  isFollowing: boolean,
-): UserProfileResponseDto {
-  return {
-    id: user.id,
-    nickname: user.nickname,
-    bio: user.bio,
-    profileImage: user.profileImage,
-    selectedBadgeCode: user.selectedBadgeCode,
-    preferredGenres: user.preferredGenres,
-    createdAt: user.createdAt,
-    followerCount,
-    followingCount,
-    isFollowing,
-  };
+  private toProfileDto(
+    user: User,
+    followerCount: number,
+    followingCount: number,
+    isFollowing: boolean,
+  ): UserProfileResponseDto {
+    return {
+      id: user.id,
+      nickname: user.nickname,
+      bio: user.bio,
+      profileImage: user.profileImage,
+      selectedBadgeCode: user.selectedBadgeCode,
+      preferredGenres: user.preferredGenres,
+      createdAt: user.createdAt,
+      followerCount,
+      followingCount,
+      isFollowing,
+    };
+  }
 }

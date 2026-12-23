@@ -19,6 +19,7 @@ const createMockPrisma = (): MockPrismaService => ({
 });
 
 const createdAt = new Date('2026-01-01T00:00:00.000Z');
+const sharedAt = new Date('2026-01-05T00:00:00.000Z');
 
 const makeEntry = (overrides: Partial<PostWithBookEntry> = {}): PostWithBookEntry => ({
   id: 'entry-1',
@@ -36,6 +37,7 @@ const makeEntry = (overrides: Partial<PostWithBookEntry> = {}): PostWithBookEntr
   finishedAt: null,
   recordCreatedAt: null,
   recordUpdatedAt: null,
+  sharedAt,
   createdAt,
   updatedAt: createdAt,
   user: { id: 'author-1', nickname: 'author', profileImage: 'img.png' },
@@ -98,7 +100,7 @@ describe('PostItemsService', () => {
         rating: 4,
         noteTitle: '제목',
         notePreview: '짧은 노트',
-        createdAt,
+        sharedAt,
         likeCount: 3,
         viewCount: 10,
         isLiked: false,
@@ -165,7 +167,7 @@ describe('PostItemsService', () => {
         rating: 4,
         noteTitle: '제목',
         notePreview: '짧은 노트',
-        createdAt,
+        sharedAt,
         likeCount: 3,
         viewCount: 10,
         isLiked: true,

@@ -84,8 +84,10 @@ export function defineCursorSort<S extends CursorSpec>(spec: S) {
 
 export const LATEST_SORT = defineCursorSort({ createdAt: 'date', id: 'string' });
 
+export const POST_LATEST_SORT = defineCursorSort({ sharedAt: 'date', id: 'string' });
+
 export const POPULAR_SORT = defineCursorSort({
   likeCount: 'number',
-  createdAt: 'date',
+  sharedAt: 'date',
   id: 'string',
 });

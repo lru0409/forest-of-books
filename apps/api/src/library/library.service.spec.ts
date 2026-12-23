@@ -71,6 +71,7 @@ const entry = {
   finishedAt: null,
   recordCreatedAt: null,
   recordUpdatedAt: null,
+  sharedAt: new Date('2026-01-02'),
   createdAt: new Date('2026-01-01'),
   updatedAt: new Date('2026-01-02'),
   book,
@@ -393,7 +394,7 @@ describe('LibraryService', () => {
       });
     });
 
-    it('note로 넘긴 필드만 골라서 create (isPublic 포함)', async () => {
+    it('note로 넘긴 필드만 골라서 create하고, 공개로 등록하면 공개 시각도 저장', async () => {
       mockPrisma.book.upsert.mockResolvedValue(book);
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
@@ -409,7 +410,20 @@ describe('LibraryService', () => {
           color: '#A27873',
           status: 'COMPLETED',
           isPublic: true,
+          sharedAt: NOW,
         },
+        include: { book: true },
+      });
+    });
+
+    it('비공개로 등록하면 공개 시각을 저장하지 않음', async () => {
+      mockPrisma.book.upsert.mockResolvedValue(book);
+      mockPrisma.libraryEntry.create.mockResolvedValue(entry);
+
+      await service.create('user-1', { book: bookInput, note: { ...noteInput, isPublic: false } });
+
+      expect(mockPrisma.libraryEntry.create).toHaveBeenCalledWith({
+        data: { userId: 'user-1', bookId: 'book-1', color: '#A27873', isPublic: false },
         include: { book: true },
       });
     });
@@ -607,6 +621,38 @@ describe('LibraryService', () => {
         expect(mockPrisma.libraryEntry.update).toHaveBeenCalledWith({
           where: { id: 'entry-1' },
           data: { noteTitle: '', recordUpdatedAt: NOW },
+          include: { book: true },
+        });
+      });
+    });
+
+    describe('공개 시각', () => {
+      it('처음 공개하면 저장', async () => {
+        const neverShared = { ...entry, isPublic: false, sharedAt: null };
+        mockPrisma.libraryEntry.findUnique.mockResolvedValue(neverShared);
+        mockPrisma.libraryEntry.update.mockResolvedValue(entry);
+
+        await service.update('entry-1', 'user-1', { isPublic: true });
+
+        expect(mockPrisma.libraryEntry.update).toHaveBeenCalledWith({
+          where: { id: 'entry-1' },
+          data: { isPublic: true, sharedAt: NOW },
+          include: { book: true },
+        });
+      });
+
+      it.each([
+        ['비공개였다가 다시 공개해도', false],
+        ['이미 공개된 노트에 공개를 다시 보내도', true],
+      ])('%s 처음 시각을 유지', async (_name, isPublic) => {
+        mockPrisma.libraryEntry.findUnique.mockResolvedValue({ ...entry, isPublic });
+        mockPrisma.libraryEntry.update.mockResolvedValue(entry);
+
+        await service.update('entry-1', 'user-1', { isPublic: true });
+
+        expect(mockPrisma.libraryEntry.update).toHaveBeenCalledWith({
+          where: { id: 'entry-1' },
+          data: { isPublic: true },
           include: { book: true },
         });
       });

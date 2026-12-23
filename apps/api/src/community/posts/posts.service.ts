@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { BadgesService } from 'src/badges/badges.service';
-import { LATEST_SORT } from 'src/common/pagination/cursor';
+import { toDateOnly } from 'src/common/date/date';
+import { POST_LATEST_SORT } from 'src/common/pagination/cursor';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { PostDetailResponseDto, PostListResponseDto } from './dto';
@@ -31,7 +32,7 @@ export class PostsService {
     const [item] = await this.postItemsService.toPostWithBookItems([entry], viewerId);
     if (!item) throw new NotFoundException('노트를 찾을 수 없습니다.');
 
-    return { ...item, note: entry.note, recordCreatedAt: entry.recordCreatedAt };
+    return { ...item, note: entry.note };
   }
 
   async findByBook(
@@ -47,9 +48,9 @@ export class PostsService {
       where: {
         bookId,
         isPublic: true,
-        ...LATEST_SORT.where(cursor),
+        ...POST_LATEST_SORT.where(cursor),
       },
-      orderBy: LATEST_SORT.orderBy,
+      orderBy: POST_LATEST_SORT.orderBy,
       take: limit + 1,
       include: postEntryInclude,
     });
@@ -61,7 +62,9 @@ export class PostsService {
     return {
       items: await this.postItemsService.toPostItems(page, viewerId),
       nextCursor:
-        hasMore && last ? LATEST_SORT.encode({ createdAt: last.createdAt, id: last.id }) : null,
+        hasMore && last?.sharedAt
+          ? POST_LATEST_SORT.encode({ sharedAt: last.sharedAt, id: last.id })
+          : null,
     };
   }
 
@@ -112,7 +115,7 @@ export class PostsService {
     if (!entry.isPublic) throw new NotFoundException('노트를 찾을 수 없습니다.');
 
     const viewerKey = viewerId ? toUserViewerKey(viewerId) : toIpViewerKey(ip); // 같은 조회자(유저 또는 IP)는 하루에 한 번만 센다.
-    const day = this.toUtcDate(new Date());
+    const day = toDateOnly(new Date());
 
     const viewed = await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.entryView.createMany({
@@ -138,10 +141,5 @@ export class PostsService {
     });
     if (!entry?.isPublic) throw new NotFoundException('노트를 찾을 수 없습니다.');
     return { userId: entry.userId };
-  }
-
-  // @db.Date 컬럼에 넣을 UTC 기준 날짜 (시각 부분은 0)
-  private toUtcDate(date: Date): Date {
-    return new Date(date.toISOString().slice(0, 10));
   }
 }

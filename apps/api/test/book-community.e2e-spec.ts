@@ -95,7 +95,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
     status?: 'NOT_STARTED' | 'READING' | 'COMPLETED' | 'ON_HOLD';
     rating?: number;
     likeCount?: number;
-    createdAt?: Date;
+    sharedAt?: Date;
   };
   const createEntry = (userId: string, bookId: string, options: EntryOptions = {}) =>
     prisma.libraryEntry.create({
@@ -106,7 +106,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
         status: options.status ?? 'NOT_STARTED',
         rating: options.rating ?? null,
         likeCount: options.likeCount ?? 0,
-        ...(options.createdAt && { createdAt: options.createdAt }),
+        sharedAt: (options.isPublic ?? true) ? (options.sharedAt ?? new Date()) : null,
       },
     });
 
@@ -176,11 +176,11 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
       const users = await Promise.all(['a', 'b', 'c', 'd'].map(createUser));
       const book = await createBook('1');
       const otherBook = await createBook('2');
-      const oldest = await createEntry(users[0]!.id, book.id, { createdAt: t(1) });
-      const middle = await createEntry(users[1]!.id, book.id, { createdAt: t(2) });
-      const newest = await createEntry(users[2]!.id, book.id, { createdAt: t(3) });
-      await createEntry(users[3]!.id, book.id, { createdAt: t(4), isPublic: false });
-      await createEntry(users[3]!.id, otherBook.id, { createdAt: t(5) });
+      const oldest = await createEntry(users[0]!.id, book.id, { sharedAt: t(1) });
+      const middle = await createEntry(users[1]!.id, book.id, { sharedAt: t(2) });
+      const newest = await createEntry(users[2]!.id, book.id, { sharedAt: t(3) });
+      await createEntry(users[3]!.id, book.id, { sharedAt: t(4), isPublic: false });
+      await createEntry(users[3]!.id, otherBook.id, { sharedAt: t(5) });
       return { book, oldest, middle, newest };
     };
 
@@ -227,7 +227,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
       await createEntry(users[2]!.id, tieOne!.id, { likeCount: BIG + 4 });
       await createEntry(users[3]!.id, old!.id, {
         likeCount: BIG * 5,
-        createdAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000),
+        sharedAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000),
       });
       await createEntry(users[3]!.id, hidden!.id, { likeCount: BIG * 5, isPublic: false });
 
