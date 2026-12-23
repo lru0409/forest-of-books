@@ -13,7 +13,7 @@ import { Modal } from '@/components/layout';
 import { useDialog } from '@/context/dialog';
 import { useAuthStore } from '@/store/authStore';
 import LibraryService from '@/services/library';
-import { BookSummary } from '../../_components';
+import { BookInfo } from './_components/BookInfo';
 import { DraftBanner } from './_components/DraftBanner';
 import { NoteEditor } from './_components/NoteEditor';
 import { RatingInput } from './_components/RatingInput';
@@ -123,7 +123,6 @@ function NoteWriteForm({ entry }: { entry: LibraryEntryDetailItem }) {
     }
 
     setIsSaving(true);
-    // TODO: 상태를 바꾸면 읽기 시작일·완독일도 채워 보내야 하지만, write 페이지에서 상태 편집을 뺄 예정이라 생략
     const result = await LibraryService.updateEntry(
       entry.id,
       { ...values, noteTitle: values.noteTitle.trim() || null },
@@ -170,16 +169,10 @@ function NoteWriteForm({ entry }: { entry: LibraryEntryDetailItem }) {
           />
         )}
 
-        <BookSummary
-          item={{ ...entry, status: values.status, color: values.color }}
-          publisher={entry.publisher}
-          publishedAt={entry.publishedAt}
-          onStatusChange={form.changeStatus}
-          onColorChange={form.changeColor}
-        />
+        <BookInfo entry={entry} />
 
-        <div className="mt-12 flex items-center gap-3">
-          <span className="text-secondary text-sm font-medium">별점</span>
+        <div className="mt-8 flex items-center gap-3">
+          <span className="text-secondary sr-only text-sm font-medium sm:not-sr-only">별점</span>
           <RatingInput rating={values.rating} onChange={form.changeRating} />
         </div>
 

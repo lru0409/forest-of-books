@@ -21,7 +21,14 @@ type MockPrismaService = {
 };
 type MockPostItemsService = { toPostItems: jest.Mock; toPostWithBookItems: jest.Mock };
 
-const entry = { id: 'entry-1', userId: 'author-1', isPublic: true, note: '전체 노트' };
+const recordCreatedAt = new Date('2026-01-03');
+const entry = {
+  id: 'entry-1',
+  userId: 'author-1',
+  isPublic: true,
+  note: '전체 노트',
+  recordCreatedAt,
+};
 const feedItem = { entryId: 'entry-1', notePreview: '전체 노트' };
 
 describe('PostsService', () => {
@@ -76,7 +83,7 @@ describe('PostsService', () => {
       include: postWithBookEntryInclude,
     });
     expect(mockPostItems.toPostWithBookItems).toHaveBeenCalledWith([entry], undefined);
-    expect(result).toEqual({ ...feedItem, note: '전체 노트' });
+    expect(result).toEqual({ ...feedItem, note: '전체 노트', recordCreatedAt });
   });
 
   it('비공개 노트도 작성자 본인은 조회 가능', async () => {
@@ -84,7 +91,7 @@ describe('PostsService', () => {
 
     const result = await service.findOne('entry-1', 'author-1');
 
-    expect(result).toEqual({ ...feedItem, note: '전체 노트' });
+    expect(result).toEqual({ ...feedItem, note: '전체 노트', recordCreatedAt });
   });
 
   it('비공개 노트는 다른 유저에게 NotFoundException', async () => {

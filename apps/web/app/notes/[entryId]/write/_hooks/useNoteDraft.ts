@@ -2,16 +2,12 @@
 
 import { useCallback, useRef, useState } from 'react';
 
-import { type ReadingStatus } from '@/lib';
-
 const DRAFT_SAVE_DELAY_MS = 1000;
 
 export interface NoteDraft {
   noteTitle: string;
   rating: number | null;
   note: string | null;
-  status: ReadingStatus;
-  color: string;
   savedAt: string;
 }
 

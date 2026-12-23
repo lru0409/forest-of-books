@@ -21,6 +21,8 @@ export interface LibraryEntryDetailItem extends LibraryEntryListItem {
   rating: number | null;
   noteTitle: string | null;
   note: string | null;
+  recordCreatedAt: string | null; // 별점·제목·노트가 처음 기록된 시각
+  recordUpdatedAt: string | null; // 별점·제목·노트가 마지막으로 바뀐 시각
   createdAt: string;
   updatedAt: string;
 }

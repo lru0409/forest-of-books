@@ -66,7 +66,7 @@ export default function PostDetailPage() {
 
 // 피드 카드와 달리 카드 테두리 없이 종이 위에 펼친다. 제목 → 작성자 → 책 → 본문 순서로 읽힌다
 function PostDetailContent({ post }: { post: PostDetail }) {
-  const { user, book, rating, noteTitle, note, createdAt } = post;
+  const { user, book, rating, noteTitle, note, recordCreatedAt, createdAt } = post;
 
   return (
     <article className="mx-auto flex w-full max-w-2xl flex-1 flex-col pt-3 sm:pt-5">
@@ -80,7 +80,7 @@ function PostDetailContent({ post }: { post: PostDetail }) {
             {noteTitle}
           </p>
         )}
-        <PostByline user={user} createdAt={createdAt} />
+        <PostByline user={user} writtenAt={recordCreatedAt ?? createdAt} />
         <PostBook book={book} rating={rating} />
         {note ? (
           <div className="note-content" dangerouslySetInnerHTML={{ __html: note }} />
@@ -103,7 +103,7 @@ function PostDetailContent({ post }: { post: PostDetail }) {
   );
 }
 
-function PostByline({ user, createdAt }: Pick<PostDetail, 'user' | 'createdAt'>) {
+function PostByline({ user, writtenAt }: { user: PostDetail['user']; writtenAt: string }) {
   const isOwn = useAuthStore((state) => state.user?.id) === user.id;
 
   return (
@@ -123,11 +123,11 @@ function PostByline({ user, createdAt }: Pick<PostDetail, 'user' | 'createdAt'>)
           </span>
         </Link>
         <time
-          dateTime={createdAt}
+          dateTime={writtenAt}
           suppressHydrationWarning
           className="text-secondary shrink-0 text-xs"
         >
-          {formatRelativeTime(createdAt)}
+          {formatRelativeTime(writtenAt)}
         </time>
       </div>
       {!isOwn && (

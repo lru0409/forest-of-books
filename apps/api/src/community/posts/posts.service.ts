@@ -31,7 +31,7 @@ export class PostsService {
     const [item] = await this.postItemsService.toPostWithBookItems([entry], viewerId);
     if (!item) throw new NotFoundException('노트를 찾을 수 없습니다.');
 
-    return { ...item, note: entry.note };
+    return { ...item, note: entry.note, recordCreatedAt: entry.recordCreatedAt };
   }
 
   async findByBook(

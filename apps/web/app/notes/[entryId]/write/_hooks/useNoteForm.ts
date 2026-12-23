@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { type LibraryEntryDetailItem, type ReadingStatus } from '@/lib';
+import { type LibraryEntryDetailItem } from '@/lib';
 
 import { type NoteDraft, useNoteDraft } from './useNoteDraft';
 
@@ -16,23 +16,23 @@ export function useNoteForm(entry: LibraryEntryDetailItem) {
   const [noteTitle, setNoteTitle] = useState(entry.noteTitle ?? '');
   const [rating, setRating] = useState<number | null>(entry.rating);
   const [note, setNote] = useState<string | null>(entry.note);
-  const [status, setStatus] = useState<ReadingStatus>(entry.status);
-  const [color, setColor] = useState(entry.color);
   const [isDirty, setIsDirty] = useState(false);
   const [pendingDraft, setPendingDraft] = useState<NoteDraft | null>(null);
 
   // 서버에 저장된 기록보다 나중에 임시저장된 글이 있으면 pendingDraft로 저장
   useEffect(() => {
     const stored = loadDraft();
-    if (stored && new Date(stored.savedAt) > new Date(entry.updatedAt)) {
+    if (!stored) return;
+    const { recordUpdatedAt } = entry;
+    if (!recordUpdatedAt || new Date(stored.savedAt) > new Date(recordUpdatedAt)) {
       setPendingDraft(stored);
     }
-  }, [loadDraft, entry.updatedAt]);
+  }, [loadDraft, entry]);
 
   useEffect(() => {
     if (!isDirty) return;
-    saveDraft({ noteTitle, rating, note, status, color });
-  }, [isDirty, noteTitle, rating, note, status, color, saveDraft]);
+    saveDraft({ noteTitle, rating, note });
+  }, [isDirty, noteTitle, rating, note, saveDraft]);
 
   // 사용자가 무언가 고치면 pendingDraft는 지운다 (새로 쓰는 내용이 우선)
   const markDirty = () => {
@@ -50,16 +50,6 @@ export function useNoteForm(entry: LibraryEntryDetailItem) {
     markDirty();
   };
 
-  const changeStatus = (value: ReadingStatus) => {
-    setStatus(value);
-    markDirty();
-  };
-
-  const changeColor = (value: string) => {
-    setColor(value);
-    markDirty();
-  };
-
   const changeNote = (html: string) => {
     setNote(html);
     markDirty();
@@ -70,8 +60,6 @@ export function useNoteForm(entry: LibraryEntryDetailItem) {
     setNoteTitle(pendingDraft.noteTitle);
     setRating(pendingDraft.rating);
     setNote(pendingDraft.note);
-    setStatus(pendingDraft.status);
-    setColor(pendingDraft.color);
     setPendingDraft(null);
     setIsDirty(true);
   };
@@ -82,11 +70,9 @@ export function useNoteForm(entry: LibraryEntryDetailItem) {
   };
 
   return {
-    values: { noteTitle, rating, note, status, color },
+    values: { noteTitle, rating, note },
     changeNoteTitle,
     changeRating,
-    changeStatus,
-    changeColor,
     changeNote,
     isDirty,
     draft: {

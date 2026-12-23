@@ -21,14 +21,10 @@
 
 ## 독서 기록
 
-- [ ] 기록 작성·수정 시각 반영: DB 컬럼(`recordCreatedAt`, `recordUpdatedAt`)은 추가됨. 별점·제목·노트가 바뀔 때만 갱신하도록 서비스 로직 작성
-  - 서재 패널에 날짜 다시 표시, 포스트 상세 날짜는 `recordCreatedAt`, 작성 페이지 임시저장 비교는 `recordUpdatedAt` 기준으로 변경
-- [ ] write 페이지에서 상태·색상 편집 빼기: 별점·제목·노트만 기록하고 임시저장도 이 세 가지만. 상태·색상·공개 여부는 서재 패널에서 바로 저장
-  - 빼기 전에 서재 패널 등 다른 화면에서 상태·색상을 바꿀 수 있는지 확인
-  - 빼면 write 페이지 저장 시 읽기 날짜를 채우지 않는 TODO 주석도 함께 정리 (`apps/web/app/notes/[entryId]/write/page.tsx`)
 - [ ] 서재 패널 데이터 흐름 정리: 상태·색상·공개 여부는 목록 항목(`item`), 출판사·읽기 날짜·기록은 상세(`detail`)에서 읽어 섞여 있음
   - 로드한 상세 데이터를 기준으로 쓰고 목록 항목은 로드 전 초기값으로만 쓰도록 리팩토링 (`apps/web/app/notes/_components/BookDetailAside/index.tsx`)
   - 상세 로드 전에는 상태 변경을 막고 있음 (읽기 날짜 자동 채우기에 현재 날짜가 필요해서). 정리하면서 함께 검토
+- [ ] write 페이지 진입 시 저장된 노트가 있어도 에디터 글자 수가 처음에 `0 / 10,000`으로 표시되는 문제 수정 (`apps/web/app/notes/[entryId]/write/_components/NoteEditor/index.tsx`)
 - [ ] 독서 진행률: 읽은 쪽수(또는 퍼센트) 기록, 서재·카드에 진행 바 표시
   - 카카오 책 검색 응답에 쪽수가 없어서 전체 쪽수 입력 방식 결정 필요 (직접 입력 또는 퍼센트만)
 - [ ] 연간 독서 목표: "올해 N권 읽기" 목표를 정하고 완독할 때마다 진행률 표시 (예: 프로필에 12/24권 · 50% 진행 바)
@@ -42,6 +38,12 @@
   - 지금 숫자는 최근 30일 동안 쓰인 공개 노트들의 좋아요 합 (`apps/api/src/community/community.service.ts`의 `getPopularBooks`)
   - 임시로 패널에 '최근 30일 공개 노트 기준' 안내와 스크린리더 라벨('공개 노트', '노트 좋아요')을 달아둠
   - 책 자체에 좋아요를 누르는 기능을 추가하고, 인기 책 목록에는 그 수를 보여주는 방식 검토 (순위 기준을 바꿀지도 함께 결정)
+- [ ] 노트 카드에서 책 영역 안에 별점을 두는 대신, 제목 위로 별점을 빼기 (책 자체의 별점으로 보이지 않도록)
+- [ ] 노트 공개 시각 저장: 지금은 공개한 시각이 DB에 없어서 포스트 상세는 `recordCreatedAt`, 피드 카드는 `createdAt`(서재에 담은 시각)을 표시함
+  - 오래전에 담은 책의 노트를 오늘 공개하면 피드 아래쪽에 묻히고, 30일이 지났으면 인기 탭·인기 책 집계에서도 빠짐
+  - DB: `LibraryEntry`에 공개 시각 컬럼 추가 (예: `sharedAt`. `publishedAt`은 책 출간일로 이미 사용 중). 기존 공개 노트는 `createdAt`으로 채우기
+  - 포스트 상세·피드 카드 날짜, 피드·책별 노트 최신순 정렬(커서·인덱스 포함), 최근 30일 집계 기준을 공개 시각으로 변경
+  - 비공개로 돌렸다가 다시 공개할 때 처음 시각을 유지할지 결정 필요 (갱신하면 껐다 켜서 피드 맨 위로 올릴 수 있음)
 
 ### 커뮤니티 로드맵 (코어 이후 단계)
 
@@ -94,6 +96,11 @@
 - [ ] 웹 테스트 프레임워크 도입 (Vitest + Testing Library, E2E는 Playwright)
 - [ ] CI에 api e2e 테스트 추가: Postgres 서비스 컨테이너 + `prisma migrate deploy` 후 `test:e2e`를 별도 job으로 실행
 - [ ] Cloud Run/Vercel CD 도입 시 main 룰셋에 PR 필수 + `ci` status check 필수 추가
+
+## 코드 정리
+
+- [ ] API 서비스의 헬퍼 함수 위치 통일: `this`를 쓰면 private 메서드, 입력만 받아 값을 만들거나 검사하면 class 밖 함수로 두기
+  - 지금 `this`를 안 쓰는데 private인 것: `ensureValidReadingDates`(`library.service.ts`), `toUtcDate`(`posts.service.ts`), `generateEmailVerificationCode`(`email-verification.service.ts`), `baseWhere`(`feed.service.ts`)
 
 ## 공통 컴포넌트화
 

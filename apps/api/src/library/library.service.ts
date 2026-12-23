@@ -67,9 +67,7 @@ export class LibraryService {
           color: dto.note.color,
           ...(dto.note.status !== undefined && { status: dto.note.status }),
           ...(dto.note.isPublic !== undefined && { isPublic: dto.note.isPublic }),
-          ...(dto.note.rating !== undefined && { rating: dto.note.rating }),
-          ...(dto.note.noteTitle !== undefined && { noteTitle: dto.note.noteTitle }),
-          ...(dto.note.note !== undefined && { note: sanitizeNoteHtml(dto.note.note) }),
+          ...toRecordData(dto.note),
         },
         include: { book: true },
       });
@@ -101,9 +99,7 @@ export class LibraryService {
         ...(dto.finishedAt !== undefined && { finishedAt: ymdToDate(dto.finishedAt) }),
         ...(dto.color !== undefined && { color: dto.color }),
         ...(dto.isPublic !== undefined && { isPublic: dto.isPublic }),
-        ...(dto.rating !== undefined && { rating: dto.rating }),
-        ...(dto.noteTitle !== undefined && { noteTitle: dto.noteTitle }),
-        ...(dto.note !== undefined && { note: sanitizeNoteHtml(dto.note) }),
+        ...toRecordData(dto, current),
       },
       include: { book: true },
     });
@@ -188,6 +184,31 @@ export class LibraryService {
   }
 }
 
+function toRecordData(
+  dto: Pick<UpdateLibraryEntryDto, 'rating' | 'noteTitle' | 'note'>,
+  current?: LibraryEntry,
+) {
+  const record = {
+    ...(dto.rating !== undefined && { rating: dto.rating }),
+    ...(dto.noteTitle !== undefined && { noteTitle: dto.noteTitle }),
+    ...(dto.note !== undefined && { note: sanitizeNoteHtml(dto.note) }),
+  };
+
+  const next = { ...current, ...record };
+  const isChanged =
+    (next.rating ?? null) !== (current?.rating ?? null) ||
+    (next.noteTitle || null) !== (current?.noteTitle || null) ||
+    (next.note || null) !== (current?.note || null);
+  if (!isChanged) return record;
+
+  const now = new Date();
+  return {
+    ...record,
+    recordUpdatedAt: now,
+    ...(!current?.recordCreatedAt && { recordCreatedAt: now }),
+  };
+}
+
 function toListItemDto(entry: LibraryEntry & { book: Book }): LibraryEntryListItemResponseDto {
   return {
     id: entry.id,
@@ -211,6 +232,8 @@ function toDetailDto(entry: LibraryEntry & { book: Book }): LibraryEntryDetailRe
     rating: entry.rating,
     noteTitle: entry.noteTitle,
     note: entry.note,
+    recordCreatedAt: entry.recordCreatedAt,
+    recordUpdatedAt: entry.recordUpdatedAt,
     createdAt: entry.createdAt,
     updatedAt: entry.updatedAt,
   };

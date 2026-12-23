@@ -2,7 +2,7 @@ import { type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, PenLine, TriangleAlert } from 'lucide-react';
 
-import { cn, type LibraryEntryDetailItem, type LibraryEntryNotePatch } from '@/lib';
+import { cn, formatDate, type LibraryEntryDetailItem, type LibraryEntryNotePatch } from '@/lib';
 import { RatingStars, Spinner, StatusNotice } from '@/components/common';
 import { Button, Switch } from '@/components/ui';
 import { Modal } from '@/components/layout';
@@ -79,7 +79,7 @@ export const RecordView = ({
     );
   }
 
-  const { id, rating, noteTitle, note } = detail;
+  const { id, rating, noteTitle, note, recordCreatedAt, recordUpdatedAt } = detail;
   const hasRecord = rating !== null || !!noteTitle || !!note;
 
   return (
@@ -113,6 +113,10 @@ export const RecordView = ({
           <EmptySlot className="py-10">노트를 아직 쓰지 않았어요</EmptySlot>
         )}
       </article>
+
+      {hasRecord && recordCreatedAt && (
+        <RecordDates createdAt={recordCreatedAt} updatedAt={recordUpdatedAt} />
+      )}
     </>
   );
 };
@@ -160,6 +164,18 @@ function RecordHeader({ entryId, hasRecord, isPublic, onTogglePublic }: RecordHe
         </Link>
       )}
     </div>
+  );
+}
+
+function RecordDates({ createdAt, updatedAt }: { createdAt: string; updatedAt: string | null }) {
+  const createdDate = formatDate(createdAt);
+  const updatedDate = updatedAt && formatDate(updatedAt);
+
+  return (
+    <p className="text-secondary mt-8 text-xs">
+      {createdDate} 작성
+      {updatedDate && updatedDate !== createdDate && ` · ${updatedDate} 수정`}
+    </p>
   );
 }
 

@@ -69,10 +69,14 @@ const entry = {
   note: null,
   startedAt: new Date('2026-01-01'),
   finishedAt: null,
+  recordCreatedAt: null,
+  recordUpdatedAt: null,
   createdAt: new Date('2026-01-01'),
   updatedAt: new Date('2026-01-02'),
   book,
 };
+
+const NOW = new Date('2026-12-22T09:00:00.000Z');
 
 describe('LibraryService', () => {
   let service: LibraryService;
@@ -81,6 +85,7 @@ describe('LibraryService', () => {
   let mockBadges: { evaluateSafely: jest.Mock };
 
   beforeEach(async () => {
+    jest.useFakeTimers({ now: NOW, doNotFake: ['nextTick', 'setImmediate'] });
     mockPrisma = createMockPrisma();
     mockGenreService = { resolveByIsbn: jest.fn() };
     mockBadges = { evaluateSafely: jest.fn() };
@@ -98,6 +103,7 @@ describe('LibraryService', () => {
   });
 
   afterEach(() => {
+    jest.useRealTimers();
     jest.clearAllMocks();
   });
 
@@ -197,6 +203,8 @@ describe('LibraryService', () => {
         rating: 5,
         noteTitle: '좋았다',
         note: '자유 기록',
+        recordCreatedAt: new Date('2026-01-03'),
+        recordUpdatedAt: new Date('2026-01-04'),
       });
 
       const result = await service.findOne('entry-1', 'user-1');
@@ -217,6 +225,8 @@ describe('LibraryService', () => {
         rating: 5,
         noteTitle: '좋았다',
         note: '자유 기록',
+        recordCreatedAt: new Date('2026-01-03'),
+        recordUpdatedAt: new Date('2026-01-04'),
         createdAt: entry.createdAt,
         updatedAt: entry.updatedAt,
       });
@@ -404,6 +414,25 @@ describe('LibraryService', () => {
       });
     });
 
+    it('별점·제목·노트를 함께 등록하면 기록 시각도 저장', async () => {
+      mockPrisma.book.upsert.mockResolvedValue(book);
+      mockPrisma.libraryEntry.create.mockResolvedValue(entry);
+
+      await service.create('user-1', { book: bookInput, note: { ...noteInput, rating: 4 } });
+
+      expect(mockPrisma.libraryEntry.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'user-1',
+          bookId: 'book-1',
+          color: '#A27873',
+          rating: 4,
+          recordCreatedAt: NOW,
+          recordUpdatedAt: NOW,
+        },
+        include: { book: true },
+      });
+    });
+
     it('이미 서재에 있는 책이면 ConflictException (P2002), 뱃지는 판정하지 않음', async () => {
       mockPrisma.book.upsert.mockResolvedValue(book);
       const p2002Error = Object.assign(new Error('unique constraint'), { code: 'P2002' });
@@ -513,7 +542,7 @@ describe('LibraryService', () => {
 
       expect(mockPrisma.libraryEntry.update).toHaveBeenCalledWith({
         where: { id: 'entry-1' },
-        data: { note: '<p>본문</p>' },
+        data: { note: '<p>본문</p>', recordCreatedAt: NOW, recordUpdatedAt: NOW },
         include: { book: true },
       });
     });
@@ -528,6 +557,58 @@ describe('LibraryService', () => {
         where: { id: 'entry-1' },
         data: { note: null },
         include: { book: true },
+      });
+    });
+
+    describe('기록 시각', () => {
+      const recorded = {
+        ...entry,
+        rating: 4,
+        noteTitle: '좋았다',
+        note: '<p>본문</p>',
+        recordCreatedAt: new Date('2026-01-03'),
+        recordUpdatedAt: new Date('2026-01-04'),
+      };
+
+      it('이미 기록이 있으면 작성 시각은 두고 수정 시각만 갱신', async () => {
+        mockPrisma.libraryEntry.findUnique.mockResolvedValue(recorded);
+        mockPrisma.libraryEntry.update.mockResolvedValue(recorded);
+
+        await service.update('entry-1', 'user-1', { rating: 5 });
+
+        expect(mockPrisma.libraryEntry.update).toHaveBeenCalledWith({
+          where: { id: 'entry-1' },
+          data: { rating: 5, recordUpdatedAt: NOW },
+          include: { book: true },
+        });
+      });
+
+      it('같은 내용을 다시 저장하면 갱신하지 않음', async () => {
+        mockPrisma.libraryEntry.findUnique.mockResolvedValue(recorded);
+        mockPrisma.libraryEntry.update.mockResolvedValue(recorded);
+
+        const sameRecord = { rating: 4, noteTitle: '좋았다', note: '<p>본문</p>' };
+        await service.update('entry-1', 'user-1', sameRecord);
+
+        expect(mockPrisma.libraryEntry.update).toHaveBeenCalledWith({
+          where: { id: 'entry-1' },
+          data: sameRecord,
+          include: { book: true },
+        });
+      });
+
+      it('기록을 모두 지우면 수정 시각만 갱신', async () => {
+        const titleOnly = { ...recorded, rating: null, note: null };
+        mockPrisma.libraryEntry.findUnique.mockResolvedValue(titleOnly);
+        mockPrisma.libraryEntry.update.mockResolvedValue(titleOnly);
+
+        await service.update('entry-1', 'user-1', { noteTitle: '' });
+
+        expect(mockPrisma.libraryEntry.update).toHaveBeenCalledWith({
+          where: { id: 'entry-1' },
+          data: { noteTitle: '', recordUpdatedAt: NOW },
+          include: { book: true },
+        });
       });
     });
 
