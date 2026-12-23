@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { Heart, PenLine } from 'lucide-react';
 
 import { BookCover, BookMeta } from '@/components/common';
-import { type CommunityBook, formatCount, usePopularBooks } from '@/lib';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn, type CommunityBook, formatCount, usePopularBooks } from '@/lib';
 import { RankingBoard } from '../_components/RankingBoard';
 
 const RANKING_LIMIT = 20;
@@ -20,6 +21,8 @@ export default function BookRankingPage() {
       getKey={(item) => item.book.id}
       renderPodiumItem={(item, rank) => <PodiumBook item={item} rank={rank} />}
       renderRow={(item) => <BookRow item={item} />}
+      renderPodiumSkeleton={(rank) => <PodiumBookSkeleton rank={rank} />}
+      rowSkeleton={<BookRowSkeleton />}
     />
   );
 }
@@ -81,5 +84,29 @@ function BookStats({ noteCount, likeCount }: { noteCount: number; likeCount: num
         {formatCount(likeCount, { compact: true })}
       </span>
     </span>
+  );
+}
+
+function PodiumBookSkeleton({ rank }: { rank: number }) {
+  return (
+    <>
+      <Skeleton className={cn('rounded-sm', rank === 1 ? 'h-30 w-20' : 'h-21 w-14')} />
+      <Skeleton className="my-0.5 h-4 w-3/4" />
+      <Skeleton className="h-3 w-1/2" />
+      <Skeleton className="my-0.5 h-3 w-14" />
+    </>
+  );
+}
+
+function BookRowSkeleton() {
+  return (
+    <div className="flex min-w-0 flex-1 items-center gap-4">
+      <Skeleton className="h-15 w-10 shrink-0 rounded-sm" />
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="h-3 w-1/3" />
+      </div>
+      <Skeleton className="h-3 w-14 shrink-0" />
+    </div>
   );
 }

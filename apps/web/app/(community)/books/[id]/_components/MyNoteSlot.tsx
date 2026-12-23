@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { PenLine, Pin } from 'lucide-react';
 
 import { Avatar, NoteCard } from '@/components/common';
+import { Skeleton } from '@/components/ui/skeleton';
 import type { BookDetail } from '@/lib';
 import { useMyNoteLink } from '@/lib/hooks/useMyNoteLink';
 import { useAuthStore } from '@/store/authStore';
@@ -62,5 +63,18 @@ function MyNotePrompt({
         {myNote.hasNote ? '내 노트 보기' : '노트 쓰기'}
       </span>
     </Link>
+  );
+}
+
+export function MyNoteSlotSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="animate-shimmer border-primary/25 flex items-center gap-3 rounded-2xl border border-dashed px-5 py-4 [--shimmer-color:var(--background)]"
+    >
+      <Skeleton className="size-9 shrink-0 rounded-full" />
+      <Skeleton className="h-4 w-40" />
+      <Skeleton className="ml-auto h-4 w-14" />
+    </div>
   );
 }

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 
 import { Avatar, FollowButton } from '@/components/common';
+import { Skeleton } from '@/components/ui/skeleton';
 import { type CommunityUser, cn, formatCount, usePopularUsers } from '@/lib';
 import { RankingBoard } from '../_components/RankingBoard';
 
@@ -19,6 +20,8 @@ export default function UserRankingPage() {
       getKey={(user) => user.id}
       renderPodiumItem={(user, rank) => <PodiumUser user={user} rank={rank} />}
       renderRow={(user) => <UserRow user={user} />}
+      renderPodiumSkeleton={(rank) => <PodiumUserSkeleton rank={rank} />}
+      rowSkeleton={<UserRowSkeleton />}
     />
   );
 }
@@ -79,6 +82,32 @@ function UserRow({ user }: { user: CommunityUser }) {
         nickname={user.nickname}
         initialIsFollowing={user.isFollowing}
       />
+    </>
+  );
+}
+
+function PodiumUserSkeleton({ rank }: { rank: number }) {
+  return (
+    <>
+      <Skeleton className={cn('rounded-full', rank === 1 ? 'size-20' : 'size-14')} />
+      <Skeleton className="my-0.5 h-4 w-20" />
+      <Skeleton className="h-3 w-12" />
+      <Skeleton className="h-7 w-15" />
+    </>
+  );
+}
+
+function UserRowSkeleton() {
+  return (
+    <>
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <Skeleton className="size-10 shrink-0 rounded-full" />
+        <div className="flex flex-col gap-0.5">
+          <Skeleton className="my-1 h-4 w-24" />
+          <Skeleton className="my-0.5 h-3 w-14" />
+        </div>
+      </div>
+      <Skeleton className="h-7 w-15 shrink-0" />
     </>
   );
 }

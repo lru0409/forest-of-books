@@ -9,12 +9,13 @@ import {
   BookCover,
   BookMeta,
   FollowButton,
-  LoadingNotice,
   NoteActions,
+  NoteActionsSkeleton,
   RatingStars,
   StatusNotice,
 } from '@/components/common';
 import { Button } from '@/components/ui';
+import { Skeleton } from '@/components/ui/skeleton';
 import { type BookSummary, type PostDetail, formatRelativeTime } from '@/lib';
 import { useAuthStore } from '@/store/authStore';
 import { usePost } from './_hooks/usePost';
@@ -24,7 +25,7 @@ export default function PostDetailPage() {
   const state = usePost(entryId);
 
   if (state.status === 'loading') {
-    return <LoadingNotice className="flex-1" title="노트를 불러오는 중이에요" />;
+    return <PostDetailSkeleton />;
   }
 
   if (state.status === 'notFound') {
@@ -163,6 +164,44 @@ function PostBook({ book }: { book: BookSummary }) {
           <BookMeta author={book.author} publisher={book.publisher} className="font-sans text-sm" />
         </div>
       </Link>
+    </div>
+  );
+}
+
+function PostDetailSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="노트를 불러오는 중"
+      className="animate-shimmer mx-auto flex w-full max-w-2xl flex-1 flex-col pt-3 [--shimmer-color:var(--background)] sm:pt-5"
+    >
+      <div aria-hidden="true" className="flex flex-1 flex-col gap-6 pb-8 sm:pb-10">
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-6 w-36" />
+          <Skeleton className="h-9 w-4/5 sm:h-12" />
+        </div>
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-9 rounded-full" />
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-3 w-12" />
+          <Skeleton className="ml-auto h-7 w-15" />
+        </div>
+        <div className="border-primary/15 flex items-end gap-5 border-y py-6">
+          <Skeleton className="h-30 w-20 shrink-0 rounded-sm" />
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="h-4 w-1/3" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-11/12" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-3/5" />
+        </div>
+      </div>
+      <NoteActionsSkeleton className="border-primary/15 py-3 md:pb-4" />
     </div>
   );
 }

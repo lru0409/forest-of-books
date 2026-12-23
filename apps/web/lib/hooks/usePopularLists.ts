@@ -2,19 +2,37 @@
 
 import { useEffect, useState } from 'react';
 
-import { type ApiResponse, type CommunityBook, type CommunityUser } from '@/lib';
+import {
+  type ApiResponse,
+  type CommunityBook,
+  type CommunityUser,
+  type RequestStatus,
+} from '@/lib';
 import CommunityService from '@/services/community';
 import { useAuthStore } from '@/store/authStore';
 
 interface PopularListState<T> {
-  status: 'loading' | 'success' | 'error';
+  status: RequestStatus;
   items: T[];
 }
 
-function usePopularList<T>(fetchItems: () => Promise<ApiResponse<T[]>>, resetKey: string) {
-  const [state, setState] = useState<PopularListState<T>>({ status: 'loading', items: [] });
+interface UsePopularListOptions {
+  enabled?: boolean; // false면 불러오지 않고 idle 상태로 기다린다
+}
+
+function usePopularList<T>(
+  fetchItems: () => Promise<ApiResponse<T[]>>,
+  resetKey: string,
+  { enabled = true }: UsePopularListOptions = {},
+) {
+  const [state, setState] = useState<PopularListState<T>>({
+    status: enabled ? 'loading' : 'idle',
+    items: [],
+  });
 
   useEffect(() => {
+    if (!enabled) return;
+
     let isStale = false;
     setState({ status: 'loading', items: [] });
 
@@ -31,24 +49,26 @@ function usePopularList<T>(fetchItems: () => Promise<ApiResponse<T[]>>, resetKey
       isStale = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resetKey]);
+  }, [resetKey, enabled]);
 
   return state;
 }
 
 // 인기 책 목록
-export function usePopularBooks(limit: number) {
+export function usePopularBooks(limit: number, options?: UsePopularListOptions) {
   return usePopularList<CommunityBook>(
     () => CommunityService.getPopularBooks(limit),
     `books:${limit}`,
+    options,
   );
 }
 
 // 추천 유저 목록
-export function usePopularUsers(limit: number) {
+export function usePopularUsers(limit: number, options?: UsePopularListOptions) {
   const token = useAuthStore((state) => state.token);
   return usePopularList<CommunityUser>(
     () => CommunityService.getPopularUsers(limit, token),
     `users:${limit}:${token ?? ''}`,
+    options,
   );
 }

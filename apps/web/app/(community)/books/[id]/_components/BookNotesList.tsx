@@ -2,7 +2,7 @@
 
 import { MessageSquareText, TriangleAlert } from 'lucide-react';
 
-import { LoadingNotice, LoadMoreSentinel, NoteCard, StatusNotice } from '@/components/common';
+import { LoadMoreSentinel, NoteCard, NoteCardSkeleton, StatusNotice } from '@/components/common';
 import { useCursorList } from '@/lib';
 import BooksService from '@/services/books';
 import { useAuthStore } from '@/store/authStore';
@@ -28,7 +28,7 @@ export function BookNotesList({ bookId, pinnedEntryId }: BookNotesListProps) {
   const isEmpty = viewState === 'empty' || (visibleItems.length === 0 && !hasMore);
 
   if (viewState === 'loading') {
-    return <LoadingNotice className="min-h-60 flex-1" title="노트를 불러오는 중이에요" />;
+    return <BookNotesListSkeleton />;
   }
 
   if (viewState === 'error') {
@@ -85,5 +85,17 @@ export function BookNotesList({ bookId, pinnedEntryId }: BookNotesListProps) {
       </ul>
       <LoadMoreSentinel ref={sentinelRef} hasMore={hasMore} isLoading={isLoadingMore} />
     </>
+  );
+}
+
+const SKELETON_COUNT = 3;
+
+export function BookNotesListSkeleton() {
+  return (
+    <div role="status" aria-label="공개 노트를 불러오는 중" className="flex flex-col gap-4">
+      {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+        <NoteCardSkeleton key={index} hasBook={false} />
+      ))}
+    </div>
   );
 }

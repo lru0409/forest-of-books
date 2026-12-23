@@ -2,7 +2,7 @@
 
 import { MessageSquareText, TriangleAlert } from 'lucide-react';
 
-import { LoadingNotice, LoadMoreSentinel, NoteCard, StatusNotice } from '@/components/common';
+import { LoadMoreSentinel, NoteCard, NoteCardSkeleton, StatusNotice } from '@/components/common';
 import { FEED_EMPTY_MESSAGES, type FeedTab, useCursorList } from '@/lib';
 import FeedService from '@/services/feed';
 import { useAuthStore } from '@/store/authStore';
@@ -21,7 +21,7 @@ export function FeedList({ tab }: FeedListProps) {
   });
 
   if (viewState === 'loading') {
-    return <LoadingNotice className="flex-1" title="피드를 불러오는 중이에요" />;
+    return <FeedListSkeleton />;
   }
 
   if (viewState === 'error') {
@@ -65,5 +65,17 @@ export function FeedList({ tab }: FeedListProps) {
       </ul>
       <LoadMoreSentinel ref={sentinelRef} hasMore={hasMore} isLoading={isLoadingMore} />
     </>
+  );
+}
+
+const SKELETON_COUNT = 3;
+
+export function FeedListSkeleton() {
+  return (
+    <div role="status" aria-label="피드를 불러오는 중" className="flex flex-col gap-4">
+      {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+        <NoteCardSkeleton key={index} />
+      ))}
+    </div>
   );
 }

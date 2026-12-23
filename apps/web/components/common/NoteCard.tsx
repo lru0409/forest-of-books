@@ -10,13 +10,14 @@ import {
   formatRelativeTime,
 } from '@/lib';
 import { cn } from '@/lib/utils';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAuthStore } from '@/store/authStore';
 
 import { Avatar } from './Avatar';
 import { BookCover } from './BookCover';
 import { BookMeta } from './BookMeta';
 import { FollowButton } from './FollowButton';
-import { NoteActions } from './NoteActions';
+import { NoteActions, NoteActionsSkeleton } from './NoteActions';
 import { RatingStars } from './RatingStars';
 
 interface NoteCardProps {
@@ -40,7 +41,7 @@ export function NoteCard({ item, className }: NoteCardProps) {
         aria-label={
           book ? `${user.nickname}님의 ${book.title} 노트 보기` : `${user.nickname}님의 노트 보기`
         }
-        className="focus-visible:ring-ring/50 absolute inset-0 rounded-2xl outline-none focus-visible:ring-3"
+        className="hover:bg-primary/3 focus-visible:ring-ring/50 absolute inset-0 rounded-2xl transition-colors outline-none focus-visible:ring-3"
       />
 
       <NoteCardHeader user={user} sharedAt={sharedAt} />
@@ -129,5 +130,48 @@ function NoteCardHeader({ user, sharedAt }: NoteCardHeaderProps) {
         />
       )}
     </header>
+  );
+}
+
+interface NoteCardSkeletonProps {
+  hasBook?: boolean; // 책 상세처럼 책 블록이 없는 카드면 false
+}
+
+export function NoteCardSkeleton({ hasBook = true }: NoteCardSkeletonProps) {
+  return (
+    <div
+      aria-hidden="true"
+      className="animate-shimmer border-primary/10 flex flex-col gap-4 rounded-2xl border bg-white p-5"
+    >
+      <div className="flex items-center gap-2.5">
+        <Skeleton className="size-8 rounded-full" />
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-3 w-12" />
+        <Skeleton className="ml-auto h-7 w-15" />
+      </div>
+
+      <div className="flex h-5 items-center">
+        <Skeleton className="h-4 w-28" />
+      </div>
+      <div className="flex flex-col gap-2.5">
+        <Skeleton className="my-1 h-5 w-3/5" />
+        <div className="flex flex-col gap-2.5 py-1.5">
+          <Skeleton className="h-3.5 w-full" />
+          <Skeleton className="h-3.5 w-4/5" />
+        </div>
+      </div>
+
+      {hasBook && (
+        <div className="bg-primary-foreground/50 flex items-center gap-3 rounded-lg px-3 py-2.5">
+          <Skeleton className="h-15 w-10 shrink-0 rounded-sm" />
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <Skeleton className="h-3.5 w-1/2" />
+            <Skeleton className="h-3 w-1/3" />
+          </div>
+        </div>
+      )}
+
+      <NoteActionsSkeleton hasBook={hasBook} />
+    </div>
   );
 }

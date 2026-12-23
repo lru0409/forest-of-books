@@ -4,22 +4,23 @@ import Link from 'next/link';
 import { type ReactNode } from 'react';
 import { BookOpen, ChevronRight, TriangleAlert, UsersRound } from 'lucide-react';
 
-import { Spinner, StatusNotice } from '@/components/common';
-import { cn, usePopularBooks, usePopularUsers } from '@/lib';
-import { PopularBookList } from './PopularBookList';
-import { PopularUserList } from './PopularUserList';
+import { StatusNotice } from '@/components/common';
+import { cn, type RequestStatus, useMediaQuery, usePopularBooks, usePopularUsers } from '@/lib';
+import { PopularBookList, PopularBookListSkeleton } from './PopularBookList';
+import { PopularUserList, PopularUserListSkeleton } from './PopularUserList';
 
 const PANEL_LIMIT = 5;
 
 // 넓은 화면의 피드 오른쪽에 붙는 인기 책·추천 유저 패널
 export function CommunityPanel() {
-  const books = usePopularBooks(PANEL_LIMIT);
-  const users = usePopularUsers(PANEL_LIMIT);
+  const isWide = useMediaQuery('xl');
+  const books = usePopularBooks(PANEL_LIMIT, { enabled: isWide });
+  const users = usePopularUsers(PANEL_LIMIT, { enabled: isWide });
 
   return (
     <aside
       aria-label="커뮤니티 순위"
-      className="sticky top-0 flex w-72 shrink-0 flex-col gap-4 self-start [@media(max-height:899px)]:static"
+      className="sticky top-0 hidden w-72 shrink-0 flex-col gap-4 self-start xl:flex [@media(max-height:899px)]:static"
     >
       <PanelSection
         title="인기 책"
@@ -28,6 +29,7 @@ export function CommunityPanel() {
         moreHref="/rankings/books"
         description="최근 30일 공개 노트 기준"
         bodyClassName="h-94"
+        skeleton={<PopularBookListSkeleton count={PANEL_LIMIT} />}
         emptyNotice={{
           icon: <BookOpen className="text-primary size-6" strokeWidth={1.6} aria-hidden="true" />,
           title: '아직 인기 책이 없어요',
@@ -42,6 +44,7 @@ export function CommunityPanel() {
         items={users.items}
         moreHref="/rankings/users"
         bodyClassName="h-74"
+        skeleton={<PopularUserListSkeleton count={PANEL_LIMIT} />}
         emptyNotice={{
           icon: <UsersRound className="text-primary size-6" strokeWidth={1.6} aria-hidden="true" />,
           title: '아직 추천할 유저가 없어요',
@@ -56,11 +59,12 @@ export function CommunityPanel() {
 
 interface PanelSectionProps<T> {
   title: string;
-  status: 'loading' | 'success' | 'error';
+  status: RequestStatus;
   items: T[];
   moreHref: string;
   description?: string;
   bodyClassName: string;
+  skeleton: ReactNode;
   emptyNotice: { icon: ReactNode; title: string; description: string };
   children: (items: T[]) => ReactNode;
 }
@@ -73,6 +77,7 @@ function PanelSection<T>({
   moreHref,
   description,
   bodyClassName,
+  skeleton,
   emptyNotice,
   children,
 }: PanelSectionProps<T>) {
@@ -90,11 +95,7 @@ function PanelSection<T>({
       </div>
       {description && <p className="text-secondary -mt-1.5 mb-2 text-xs">{description}</p>}
       <div className={cn('flex flex-col', bodyClassName)}>
-        {status === 'loading' && (
-          <div className="flex flex-1 items-center justify-center">
-            <Spinner className="text-secondary size-5" strokeWidth={4} />
-          </div>
-        )}
+        {(status === 'idle' || status === 'loading') && skeleton}
         {status === 'error' && (
           <StatusNotice
             size="sm"

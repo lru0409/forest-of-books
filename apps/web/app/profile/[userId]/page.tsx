@@ -3,7 +3,7 @@
 import { use, useEffect, useState } from 'react';
 import { TriangleAlert, UserRoundX } from 'lucide-react';
 
-import { type LibraryEntryListItem } from '@/lib';
+import { type LibraryEntryListItem, type RequestStatus } from '@/lib';
 import { Container } from '@/components/layout';
 import { BackButton, LoadingNotice, StatusNotice } from '@/components/common';
 import { cn } from '@/lib/utils';
@@ -25,7 +25,7 @@ export default function ProfilePage({ params }: ProfilePageProps) {
   const { user, status: profileStatus, isOwner, refresh, markNotFound } = useProfile(userId);
 
   const [items, setItems] = useState<LibraryEntryListItem[]>([]);
-  const [itemsStatus, setItemsStatus] = useState<'loading' | 'success' | 'error'>('loading');
+  const [itemsStatus, setItemsStatus] = useState<RequestStatus>('loading');
 
   useEffect(() => {
     if (!isAuthStoreHydrated) return;
@@ -47,7 +47,7 @@ export default function ProfilePage({ params }: ProfilePageProps) {
     });
   }, [userId, token, isOwner, isAuthStoreHydrated]);
 
-  if (profileStatus === 'not-found') {
+  if (profileStatus === 'notFound') {
     return (
       <Container>
         <StatusNotice

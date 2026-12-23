@@ -3,6 +3,7 @@
 import { type ComponentType } from 'react';
 
 import { cn } from '@/lib/utils';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export interface SegmentedToggleOption<T extends string> {
   value: T;
@@ -84,4 +85,8 @@ export function SegmentedToggle<T extends string>({
       })}
     </div>
   );
+}
+
+export function SegmentedToggleSkeleton() {
+  return <Skeleton className="animate-shimmer h-9.5 rounded-full" />;
 }

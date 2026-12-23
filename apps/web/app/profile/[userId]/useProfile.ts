@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { type PublicUserProfile } from '@/lib';
+import { type PublicUserProfile, type RequestStatus } from '@/lib';
 import { useAuthStore } from '@/store/authStore';
 import UsersService from '@/services/users';
 
-type ProfileStatus = 'loading' | 'success' | 'error' | 'not-found';
+type ProfileStatus = RequestStatus | 'notFound';
 
 export function useProfile(userId: string) {
   const token = useAuthStore((state) => state.token);
@@ -29,7 +29,7 @@ export function useProfile(userId: string) {
         setOtherUser(result.data);
         setOtherUserStatus('success');
       } else if (result.statusCode === 404) {
-        setOtherUserStatus('not-found');
+        setOtherUserStatus('notFound');
       } else {
         setOtherUserStatus('error');
       }
@@ -56,11 +56,11 @@ export function useProfile(userId: string) {
     if (result.isSuccess) {
       setOtherUser(result.data);
     } else if (result.statusCode === 404) {
-      setOtherUserStatus('not-found');
+      setOtherUserStatus('notFound');
     }
   }, [isOwner, userId, token, setMe]);
 
-  const markNotFound = useCallback(() => setOtherUserStatus('not-found'), []);
+  const markNotFound = useCallback(() => setOtherUserStatus('notFound'), []);
 
   const user = useMemo<PublicUserProfile | null>(
     () => (isOwner && me ? { ...me, isFollowing: false } : otherUser),

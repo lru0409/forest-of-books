@@ -3,24 +3,35 @@
 import { Suspense } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
-import { AuthRequiredNotice, LoadingNotice, SegmentedToggle } from '@/components/common';
-import { DEFAULT_FEED_TAB, FEED_TAB_OPTIONS, type FeedTab, useMediaQuery } from '@/lib';
+import { AuthRequiredNotice, SegmentedToggle, SegmentedToggleSkeleton } from '@/components/common';
+import { DEFAULT_FEED_TAB, FEED_TAB_OPTIONS, type FeedTab } from '@/lib';
 import { useAuthStore } from '@/store/authStore';
-import { CommunityPanel, FeedList } from './_components';
+import { CommunityPanel, FeedList, FeedListSkeleton } from './_components';
 
 export default function CommunityPage() {
   return (
-    <Suspense fallback={<LoadingNotice />}>
-      <CommunityContent />
-    </Suspense>
+    <div className="flex flex-1 gap-8">
+      <div className="flex min-w-0 flex-1 flex-col gap-5">
+        <Suspense
+          fallback={
+            <>
+              <SegmentedToggleSkeleton />
+              <FeedListSkeleton />
+            </>
+          }
+        >
+          <FeedSection />
+        </Suspense>
+      </div>
+      <CommunityPanel />
+    </div>
   );
 }
 
-function CommunityContent() {
+function FeedSection() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const isWide = useMediaQuery('xl');
   const tab = (() => {
     const tabParam = searchParams.get('tab');
     return FEED_TAB_OPTIONS.find((option) => option.value === tabParam)?.value ?? DEFAULT_FEED_TAB;
@@ -35,19 +46,16 @@ function CommunityContent() {
   };
 
   return (
-    <div className="flex flex-1 gap-8">
-      <div className="flex min-w-0 flex-1 flex-col gap-5">
-        <SegmentedToggle
-          value={tab}
-          onChange={handleTabChange}
-          options={FEED_TAB_OPTIONS}
-          ariaLabel="피드 종류"
-          fullWidth
-        />
-        <Feed tab={tab} />
-      </div>
-      {isWide && <CommunityPanel />}
-    </div>
+    <>
+      <SegmentedToggle
+        value={tab}
+        onChange={handleTabChange}
+        options={FEED_TAB_OPTIONS}
+        ariaLabel="피드 종류"
+        fullWidth
+      />
+      <Feed tab={tab} />
+    </>
   );
 }
 
@@ -56,7 +64,7 @@ function Feed({ tab }: { tab: FeedTab }) {
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
 
   if (!hasHydrated) {
-    return <LoadingNotice />;
+    return <FeedListSkeleton />;
   }
 
   if (tab === 'following' && token === null) {

@@ -4,18 +4,25 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { FileXCorner, TriangleAlert } from 'lucide-react';
 
-import { LoadingNotice, StatusNotice } from '@/components/common';
+import { StatusNotice } from '@/components/common';
 import { Button } from '@/components/ui';
 import { type BookDetail, formatCount } from '@/lib';
 import { useBookDetail } from '@/lib/hooks/useBookDetail';
-import { BookHeader, BookNotesList, MyNoteSlot } from './_components';
+import {
+  BookHeader,
+  BookHeaderSkeleton,
+  BookNotesList,
+  BookNotesListSkeleton,
+  MyNoteSlot,
+  MyNoteSlotSkeleton,
+} from './_components';
 
 export default function BookDetailPage() {
   const { id } = useParams<{ id: string }>();
   const state = useBookDetail(id);
 
   if (state.status === 'loading') {
-    return <LoadingNotice className="flex-1" title="책을 불러오는 중이에요" />;
+    return <BookDetailSkeleton />;
   }
 
   if (state.status === 'notFound') {
@@ -69,6 +76,19 @@ function BookDetailContent({ book }: { book: BookDetail }) {
         <MyNoteSlot book={book} />
         <BookNotesList bookId={book.id} pinnedEntryId={book.myPost?.entryId} />
       </section>
+    </div>
+  );
+}
+
+function BookDetailSkeleton() {
+  return (
+    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 pt-3 sm:pt-5">
+      <BookHeaderSkeleton />
+      <div className="flex flex-1 flex-col gap-4">
+        <p className="text-primary font-serif text-lg font-bold">공개 노트</p>
+        <MyNoteSlotSkeleton />
+        <BookNotesListSkeleton />
+      </div>
     </div>
   );
 }

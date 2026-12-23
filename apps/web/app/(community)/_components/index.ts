@@ -4,4 +4,4 @@ export {
   type CommunitySection,
   CommunityViewTabs,
 } from './CommunityViewTabs';
-export { FeedList } from './FeedList';
+export { FeedList, FeedListSkeleton } from './FeedList';

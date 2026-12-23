@@ -103,6 +103,42 @@
 }
 
 @layer base {
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+/* 스켈레톤 조각들을 감싸는 요소에 준다. 요소마다 흰 띠를 하나씩 가지고,
+   띠는 왼쪽 바깥에서 들어와 오른쪽 바깥으로 나가기를 반복한다.
+   띠 색은 뒤 배경과 같아야 조각 위에서만 보인다. 흰 카드가 아니면 --shimmer-color로 배경색을 알려준다 */
+@utility animate-shimmer {
+  --shimmer-band: color-mix(in oklab, var(--shimmer-color, white) 70%, transparent);
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--shimmer-band), transparent);
+    animation: shimmer 1.2s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: var(--animate-pulse);
+
+    &::after {
+      content: none;
+    }
+  }
+}
+
+@layer base {
   *,
   *::before,
   *::after {

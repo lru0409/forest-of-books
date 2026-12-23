@@ -1,25 +1,29 @@
 import { type ReactNode } from 'react';
 import { TriangleAlert, Trophy } from 'lucide-react';
 
-import { LoadingNotice, StatusNotice } from '@/components/common';
-import { cn } from '@/lib';
+import { StatusNotice } from '@/components/common';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn, type RequestStatus } from '@/lib';
 
 const PODIUM_SIZE = 3;
+const SKELETON_COUNT = 10;
 
 // 단상 순서는 2위-1위-3위. DOM은 1·2·3위 순서 그대로 두고 화면 배치만 order로 바꾼다
 const PODIUM_STEPS = [
-  { order: 'order-2', step: 'h-28 bg-primary text-primary-foreground' },
-  { order: 'order-1', step: 'h-20 bg-primary-foreground text-primary' },
-  { order: 'order-3', step: 'h-16 bg-primary-foreground/60 text-primary' },
+  { order: 'order-2', height: 'h-28', color: 'bg-primary text-primary-foreground' },
+  { order: 'order-1', height: 'h-20', color: 'bg-primary-foreground text-primary' },
+  { order: 'order-3', height: 'h-16', color: 'bg-primary-foreground/60 text-primary' },
 ];
 
 interface RankingBoardProps<T> {
-  status: 'loading' | 'success' | 'error';
+  status: RequestStatus;
   items: T[];
   emptyDescription: string; // 순위가 비었을 때 이유 안내
   getKey: (item: T) => string;
   renderPodiumItem: (item: T, rank: number) => ReactNode; // 단상 위에 올라가는 내용
   renderRow: (item: T) => ReactNode; // 행에서 순위 숫자 오른쪽에 오는 내용
+  renderPodiumSkeleton: (rank: number) => ReactNode;
+  rowSkeleton: ReactNode;
 }
 
 // 순위 목록. 폭이 넉넉하면 상위 3위를 단상으로, 좁으면 모두 행으로 보여준다
@@ -30,9 +34,13 @@ export function RankingBoard<T>({
   getKey,
   renderPodiumItem,
   renderRow,
+  renderPodiumSkeleton,
+  rowSkeleton,
 }: RankingBoardProps<T>) {
-  if (status === 'loading') {
-    return <LoadingNotice className="flex-1" title="순위를 불러오는 중이에요" />;
+  if (status === 'idle' || status === 'loading') {
+    return (
+      <RankingBoardSkeleton renderPodiumSkeleton={renderPodiumSkeleton} rowSkeleton={rowSkeleton} />
+    );
   }
 
   if (status === 'error') {
@@ -65,7 +73,7 @@ export function RankingBoard<T>({
     <div className="@container">
       {hasPodium && (
         <ol className="mb-4 hidden grid-cols-3 items-end gap-1.5 @lg:grid">
-          {PODIUM_STEPS.map(({ order, step }, index) => {
+          {PODIUM_STEPS.map(({ order, height, color }, index) => {
             const item = items[index];
             if (!item) return null;
             const rank = index + 1;
@@ -74,7 +82,7 @@ export function RankingBoard<T>({
                 <div className="flex flex-col items-center gap-2 px-1 pb-3 text-center">
                   {renderPodiumItem(item, rank)}
                 </div>
-                <div className={cn('flex justify-center rounded-t-xl pt-3', step)}>
+                <div className={cn('flex justify-center rounded-t-xl pt-3', height, color)}>
                   <RankNumber rank={rank} variant="podium" />
                 </div>
               </li>
@@ -111,5 +119,42 @@ function RankNumber({ rank, variant }: { rank: number; variant: 'podium' | 'row'
     >
       {rank}
     </span>
+  );
+}
+
+type RankingBoardSkeletonProps = Pick<
+  RankingBoardProps<unknown>,
+  'renderPodiumSkeleton' | 'rowSkeleton'
+>;
+
+function RankingBoardSkeleton({ renderPodiumSkeleton, rowSkeleton }: RankingBoardSkeletonProps) {
+  return (
+    <div
+      role="status"
+      aria-label="순위를 불러오는 중"
+      className="animate-shimmer @container [--shimmer-color:var(--background)]"
+    >
+      <div aria-hidden="true" className="mb-4 hidden grid-cols-3 items-end gap-1.5 @lg:grid">
+        {PODIUM_STEPS.map(({ order, height }, index) => (
+          <div key={order} className={cn('flex flex-col', order)}>
+            <div className="flex flex-col items-center gap-2 px-1 pb-3">
+              {renderPodiumSkeleton(index + 1)}
+            </div>
+            <Skeleton className={cn('rounded-t-xl rounded-b-none', height)} />
+          </div>
+        ))}
+      </div>
+      <div aria-hidden="true" className="divide-primary/10 flex flex-col divide-y">
+        {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+          <div
+            key={index}
+            className={cn('flex items-center gap-4 py-3', index < PODIUM_SIZE && '@lg:hidden')}
+          >
+            <Skeleton className="h-6 w-7 shrink-0" />
+            {rowSkeleton}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

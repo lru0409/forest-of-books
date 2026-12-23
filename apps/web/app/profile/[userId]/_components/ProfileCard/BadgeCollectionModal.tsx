@@ -7,7 +7,7 @@ import { Spinner, StatusNotice } from '@/components/common';
 import { Modal } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
-import { BADGE_LIST, cn, type Badge } from '@/lib';
+import { BADGE_LIST, cn, type Badge, type RequestStatus } from '@/lib';
 import BadgesService from '@/services/badges';
 
 interface BadgeCollectionModalProps {
@@ -18,7 +18,7 @@ interface BadgeCollectionModalProps {
 }
 
 export function BadgeCollectionModal({ userId, ...gridProps }: BadgeCollectionModalProps) {
-  const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
+  const [status, setStatus] = useState<RequestStatus>('loading');
   const [earnedBadgeCodes, setEarnedBadgeCodes] = useState<string[]>([]);
   const [retryCount, setRetryCount] = useState(0); // 바뀌면 다시 불러온다
 

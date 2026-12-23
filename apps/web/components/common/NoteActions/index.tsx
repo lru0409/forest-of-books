@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { BookOpen, Eye, PenLine, Pin } from 'lucide-react';
 
 import { type PostWithBookItem, type PostItem, cn, formatCount } from '@/lib';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useMyNoteLink } from '@/lib/hooks/useMyNoteLink';
 import { BookmarkButton } from './BookmarkButton';
 import { LikeButton } from './LikeButton';
@@ -97,5 +98,26 @@ function MyNoteLink({ item }: { item: PostWithBookItem }) {
         {!isMine && <span className="hidden sm:inline">{myNote.hasNote ? ' 보기' : ' 쓰기'}</span>}
       </span>
     </Link>
+  );
+}
+
+interface NoteActionsSkeletonProps {
+  hasBook?: boolean; // 책 정보가 있으면 오른쪽에 내 노트 링크 자리도 둔다
+  className?: string;
+}
+
+export function NoteActionsSkeleton({ hasBook = true, className }: NoteActionsSkeletonProps) {
+  return (
+    <div
+      className={cn('border-primary/8 flex items-center gap-3 border-t pt-3 sm:gap-4', className)}
+    >
+      <div className="flex h-7 items-center gap-3 sm:gap-4">
+        <Skeleton className="h-4.5 w-8" />
+        <Skeleton className="h-4.5 w-8" />
+        <Skeleton className="size-4.5" />
+        <Skeleton className="size-4.5" />
+      </div>
+      {hasBook && <Skeleton className="ml-auto h-4 w-20" />}
+    </div>
   );
 }
