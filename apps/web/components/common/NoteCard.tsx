@@ -45,8 +45,7 @@ export function NoteCard({ item, className }: NoteCardProps) {
 
       <NoteCardHeader user={user} createdAt={createdAt} />
 
-      {/* 책 블록이 없으면 별점이 기댈 곳이 없어서 감상 맨 위로 올린다 */}
-      {!book && rating !== null && <RatingStars value={rating} size="sm" />}
+      {rating !== null && <RatingStars value={rating} size="sm" />}
 
       {(noteTitle || notePreview) && (
         <div className="flex flex-col gap-2.5 font-serif">
@@ -63,13 +62,13 @@ export function NoteCard({ item, className }: NoteCardProps) {
         </div>
       )}
 
-      {book && <NoteCardBook book={book} rating={rating} />}
+      {book && <NoteCardBook book={book} />}
       <NoteActions item={item} />
     </article>
   );
 }
 
-function NoteCardBook({ book, rating }: { book: BookSummary; rating: number | null }) {
+function NoteCardBook({ book }: { book: BookSummary }) {
   return (
     <Link
       href={`/books/${book.id}`}
@@ -81,7 +80,6 @@ function NoteCardBook({ book, rating }: { book: BookSummary; rating: number | nu
           {book.title}
         </p>
         <BookMeta author={book.author} publisher={book.publisher} className="text-xs" />
-        {rating !== null && <RatingStars value={rating} size="compact" />}
       </div>
     </Link>
   );

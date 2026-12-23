@@ -7,14 +7,6 @@ import { cn, formatRatingLabel } from '@/lib/utils';
 const RATING_MAX = 5;
 
 const SIZE_STYLES = {
-  default: {
-    root: 'gap-3',
-    stars: 'gap-1',
-    cell: 'p-0.5',
-    box: 'size-7',
-    star: 'size-7',
-    label: 'text-lg',
-  },
   sm: {
     root: 'gap-1.5',
     stars: 'gap-0.5',
@@ -23,28 +15,30 @@ const SIZE_STYLES = {
     star: 'size-4',
     label: 'text-sm',
   },
+  md: {
+    root: 'gap-2',
+    stars: 'gap-0.5',
+    cell: '',
+    box: 'size-5.5',
+    star: 'size-5.5',
+    label: 'text-base',
+  },
+  lg: {
+    root: 'gap-3',
+    stars: 'gap-1',
+    cell: 'p-0.5',
+    box: 'size-7',
+    star: 'size-7',
+    label: 'text-lg',
+  },
 } as const;
 
 interface RatingStarsProps {
   value: number;
-  // compact: 별 하나 + 숫자. 좁은 자리(피드 카드 등)용
-  size?: keyof typeof SIZE_STYLES | 'compact';
+  size?: keyof typeof SIZE_STYLES;
 }
 
-export function RatingStars({ value, size = 'default' }: RatingStarsProps) {
-  if (size === 'compact') {
-    return (
-      <span
-        role="img"
-        aria-label={`평점 ${formatRatingLabel(value)}점`}
-        className="text-primary flex items-center gap-1 text-sm font-medium tabular-nums"
-      >
-        <Star className="size-3.5 fill-amber-300 text-amber-300" aria-hidden="true" />
-        <span aria-hidden="true">{formatRatingLabel(value)}</span>
-      </span>
-    );
-  }
-
+export function RatingStars({ value, size = 'md' }: RatingStarsProps) {
   const styles = SIZE_STYLES[size];
 
   return (

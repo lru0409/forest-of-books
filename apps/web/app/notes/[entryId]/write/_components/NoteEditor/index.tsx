@@ -1,14 +1,13 @@
 'use client';
 
-import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
+import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { CharacterCount, Placeholder } from '@tiptap/extensions';
-
-import { cn, formatCount } from '@/lib/utils';
 
 import { NOTE_TEXT_MAX_LENGTH } from '../../constants';
 
 import { BookQuote } from './BookQuote';
+import { CharacterCounter } from './CharacterCounter';
 import { NoteToolbar } from './NoteToolbar';
 
 interface NoteEditorProps {
@@ -49,18 +48,10 @@ export function NoteEditor({ initialContent, onChange }: NoteEditorProps) {
     },
   });
 
-  const characters = useEditorState({
-    editor,
-    selector: ({ editor: e }) => e?.storage.characterCount.characters() ?? 0,
-  });
-
   // immediatelyRender: false라서 첫 렌더(서버·하이드레이션)에는 editor가 아직 없음
   if (!editor) {
     return null;
   }
-
-  const count = characters ?? 0;
-  const isAtLimit = count >= NOTE_TEXT_MAX_LENGTH;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -69,19 +60,7 @@ export function NoteEditor({ initialContent, onChange }: NoteEditorProps) {
         editor={editor}
         className="flex flex-1 flex-col pt-6 [&>.ProseMirror]:flex-1"
       />
-      <p
-        className={cn(
-          'text-secondary mt-4 self-end py-1.5 font-sans text-xs tabular-nums',
-          isAtLimit && 'text-destructive',
-        )}
-      >
-        {formatCount(count)} / {formatCount(NOTE_TEXT_MAX_LENGTH)}
-      </p>
-      {isAtLimit && (
-        <p role="status" className="sr-only">
-          최대 글자 수에 도달했어요.
-        </p>
-      )}
+      <CharacterCounter editor={editor} />
     </div>
   );
 }

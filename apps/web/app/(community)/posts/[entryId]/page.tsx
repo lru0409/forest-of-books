@@ -64,7 +64,7 @@ export default function PostDetailPage() {
   return <PostDetailContent post={state.post} />;
 }
 
-// 피드 카드와 달리 카드 테두리 없이 종이 위에 펼친다. 제목 → 작성자 → 책 → 본문 순서로 읽힌다
+// 별점·제목 → 작성자 → 책 → 본문 순서로 읽힌다
 function PostDetailContent({ post }: { post: PostDetail }) {
   const { user, book, rating, noteTitle, note, recordCreatedAt, createdAt } = post;
 
@@ -75,13 +75,18 @@ function PostDetailContent({ post }: { post: PostDetail }) {
       </h1>
 
       <div className="flex flex-1 flex-col gap-6 pb-8 font-serif sm:pb-10">
-        {noteTitle && (
-          <p className="text-primary text-[28px] leading-[1.3] font-bold tracking-tight break-keep sm:text-4xl">
-            {noteTitle}
-          </p>
+        {(rating !== null || noteTitle) && (
+          <div className="flex flex-col gap-3">
+            {rating !== null && <RatingStars value={rating} size="md" />}
+            {noteTitle && (
+              <p className="text-primary text-[28px] leading-[1.3] font-bold tracking-tight break-keep sm:text-4xl">
+                {noteTitle}
+              </p>
+            )}
+          </div>
         )}
         <PostByline user={user} writtenAt={recordCreatedAt ?? createdAt} />
-        <PostBook book={book} rating={rating} />
+        <PostBook book={book} />
         {note ? (
           <div className="note-content" dangerouslySetInnerHTML={{ __html: note }} />
         ) : (
@@ -141,7 +146,7 @@ function PostByline({ user, writtenAt }: { user: PostDetail['user']; writtenAt: 
   );
 }
 
-function PostBook({ book, rating }: { book: BookSummary; rating: number | null }) {
+function PostBook({ book }: { book: BookSummary }) {
   return (
     <div className="border-primary/15 border-y py-6">
       <Link
@@ -154,11 +159,6 @@ function PostBook({ book, rating }: { book: BookSummary; rating: number | null }
             {book.title}
           </p>
           <BookMeta author={book.author} publisher={book.publisher} className="font-sans text-sm" />
-          {rating !== null && (
-            <div className="mt-1.5">
-              <RatingStars value={rating} size="sm" />
-            </div>
-          )}
         </div>
       </Link>
     </div>
