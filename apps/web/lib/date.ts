@@ -3,6 +3,11 @@ export function formatDate(iso: string) {
   return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
 }
 
+// 시각 없는 날짜(YYYY-MM-DD)를 YYYY.MM.DD로 표시한다
+export function formatDateOnly(value: string) {
+  return value.replaceAll('-', '.');
+}
+
 // 시각만 표시한다 (오후 3:05)
 export function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });

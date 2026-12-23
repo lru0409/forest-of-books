@@ -6,7 +6,7 @@ export {
   matchRoute,
   buildQueryString,
 } from './utils';
-export { formatDate, formatRelativeTime, formatTime } from './date';
+export { formatDate, formatDateOnly, formatRelativeTime, formatTime } from './date';
 export { getLoginProvider } from './user';
 export { useDebounce } from './hooks/useDebounce';
 export { useMediaQuery } from './hooks/useMediaQuery';

@@ -65,6 +65,7 @@ export class PostItemsService {
         id: entry.book.id,
         title: entry.book.title,
         author: entry.book.author,
+        publisher: entry.book.publisher,
         coverUrl: entry.book.coverUrl,
         genre: entry.book.genre,
       },

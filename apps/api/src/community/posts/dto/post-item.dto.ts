@@ -12,6 +12,7 @@ export class BookSummaryDto {
   id!: string;
   title!: string;
   author!: string;
+  publisher!: string | null;
   coverUrl!: string | null;
   genre!: Genre;
 }

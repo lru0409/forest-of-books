@@ -15,6 +15,7 @@ export interface LibraryEntryListItem {
 
 export interface LibraryEntryDetailItem extends LibraryEntryListItem {
   publisher: string | null;
+  publishedAt: string | null; // YYYY-MM-DD
   rating: number | null;
   noteTitle: string | null;
   note: string | null;

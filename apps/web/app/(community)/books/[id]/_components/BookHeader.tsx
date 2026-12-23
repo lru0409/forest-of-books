@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import { ExternalLink, Star } from 'lucide-react';
 
-import { BookCover, GenreBadge } from '@/components/common';
+import { BookCover, BookMeta, GenreBadge } from '@/components/common';
 import { type BookDetail, formatCount, formatRatingLabel } from '@/lib';
 
 // 카카오 책 검색 contents는 약 250자에서 문장 중간에 잘림
@@ -22,10 +22,12 @@ export function BookHeader({ book }: { book: BookDetail }) {
         <h1 className="text-primary font-serif text-2xl leading-tight font-bold tracking-tight break-keep sm:text-[34px]">
           {book.title}
         </h1>
-        <p className="text-secondary text-sm sm:text-base">
-          {book.author}
-          {book.publisher && <span className="text-secondary/70"> / {book.publisher}</span>}
-        </p>
+        <BookMeta
+          author={book.author}
+          publisher={book.publisher}
+          publishedAt={book.publishedAt}
+          className="line-clamp-none text-sm sm:text-base"
+        />
       </div>
 
       <dl className="col-span-2 flex items-end gap-6 sm:col-span-1 sm:col-start-2 sm:self-end">

@@ -4,11 +4,17 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FileXCorner, TriangleAlert } from 'lucide-react';
 
-import { BookColorPicker, BookCover, LoadingNotice, StatusNotice } from '@/components/common';
+import {
+  BookColorPicker,
+  BookCover,
+  BookMeta,
+  LoadingNotice,
+  StatusNotice,
+} from '@/components/common';
 import { Modal } from '@/components/layout';
 import { Button } from '@/components/ui';
 import { useDialog } from '@/context/dialog';
-import { type BookDetail, GENRE_LABELS } from '@/lib';
+import { type BookDetail } from '@/lib';
 import { useBookDetail } from '@/lib/hooks/useBookDetail';
 import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
 import LibraryService from '@/services/library';
@@ -120,9 +126,12 @@ function PrefillForm({ book }: { book: BookDetail }) {
           <BookCover coverUrl={book.coverUrl} title={book.title} size="lg" className="shrink-0" />
           <div className="flex min-w-0 flex-col gap-1">
             <p className="line-clamp-2 text-lg font-semibold break-keep">{book.title}</p>
-            <p className="text-secondary text-sm">
-              {book.author} / {GENRE_LABELS[book.genre]}
-            </p>
+            <BookMeta
+              author={book.author}
+              publisher={book.publisher}
+              publishedAt={book.publishedAt}
+              className="line-clamp-none text-sm"
+            />
           </div>
         </div>
         <div>

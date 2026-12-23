@@ -7,7 +7,6 @@ import {
   type BookSummary,
   type PostAuthor,
   type PostItem,
-  GENRE_LABELS,
   formatRelativeTime,
 } from '@/lib';
 import { cn } from '@/lib/utils';
@@ -15,6 +14,7 @@ import { useAuthStore } from '@/store/authStore';
 
 import { Avatar } from './Avatar';
 import { BookCover } from './BookCover';
+import { BookMeta } from './BookMeta';
 import { FollowButton } from './FollowButton';
 import { NoteActions } from './NoteActions';
 import { RatingStars } from './RatingStars';
@@ -80,9 +80,7 @@ function NoteCardBook({ book, rating }: { book: BookSummary; rating: number | nu
         <p className="line-clamp-1 text-sm font-semibold group-hover/book:underline">
           {book.title}
         </p>
-        <p className="text-secondary line-clamp-1 text-xs">
-          {book.author} / {GENRE_LABELS[book.genre]}
-        </p>
+        <BookMeta author={book.author} publisher={book.publisher} className="text-xs" />
         {rating !== null && <RatingStars value={rating} size="compact" />}
       </div>
     </Link>

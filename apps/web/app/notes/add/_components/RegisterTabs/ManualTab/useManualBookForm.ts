@@ -14,6 +14,7 @@ export function useManualBookForm(
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
   const [publisher, setPublisher] = useState('');
+  const [publishedDate, setPublishedDate] = useState(''); // YYYY-MM-DD (date input 값)
   const [genre, setGenre] = useState<Genre | null>(null);
   const [color, setColor] = useState<string | null>(null);
   const [touched, setTouched] = useState({
@@ -65,6 +66,7 @@ export function useManualBookForm(
         author: author.trim(),
         genre: genre as Genre,
         ...(publisher.trim() !== '' && { publisher: publisher.trim() }),
+        ...(publishedDate !== '' && { publishedAt: publishedDate }),
       },
       color as string,
     );
@@ -90,6 +92,10 @@ export function useManualBookForm(
     publisher: {
       value: publisher,
       onChange: setPublisher,
+    },
+    publishedDate: {
+      value: publishedDate,
+      onChange: setPublishedDate,
     },
     genre: {
       value: genre,

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Heart, PenLine } from 'lucide-react';
 
-import { BookCover } from '@/components/common';
+import { BookCover, BookMeta } from '@/components/common';
 import { type CommunityBook, formatCount } from '@/lib';
 
 // 패널용 인기 책 목록
@@ -30,7 +30,7 @@ function PopularBookItem({ item }: { item: CommunityBook }) {
         <p className="text-primary truncate font-serif text-[15px] leading-snug font-bold">
           {book.title}
         </p>
-        <p className="text-secondary line-clamp-1 text-xs">{book.author}</p>
+        <BookMeta author={book.author} className="text-xs" />
         <p className="text-primary/60 flex items-center gap-2.5 text-xs tabular-nums">
           <span className="flex items-center gap-1">
             <PenLine className="size-3" aria-hidden="true" />

@@ -54,6 +54,7 @@ const book = {
   genre: 'LITERATURE',
   publisher: '나남출판',
   coverUrl: 'https://image.example.com/cover.jpg',
+  publishedAt: new Date('1994-01-01T00:00:00.000Z'),
 };
 
 const entry = {
@@ -208,6 +209,7 @@ describe('LibraryService', () => {
         color: '#A27873',
         isPublic: true,
         publisher: book.publisher,
+        publishedAt: '1994-01-01',
         rating: 5,
         noteTitle: '좋았다',
         note: '자유 기록',
@@ -295,6 +297,35 @@ describe('LibraryService', () => {
         where: { isbn: '9780000000000' },
         update: {},
         create: { ...searchedBook, genre: 'HISTORY' },
+      });
+    });
+
+    it('출간일(publishedAt)은 Date로 바꿔 저장', async () => {
+      mockPrisma.book.findUnique.mockResolvedValue(null);
+      mockGenreService.resolveByIsbn.mockResolvedValue('LITERATURE');
+      mockPrisma.book.upsert.mockResolvedValue(book);
+      mockPrisma.libraryEntry.create.mockResolvedValue(entry);
+
+      await service.create('user-1', {
+        book: {
+          title: '토지',
+          author: '박경리',
+          isbn: '9780000000000',
+          publishedAt: '1994-01-01',
+        },
+        note: noteInput,
+      });
+
+      expect(mockPrisma.book.upsert).toHaveBeenCalledWith({
+        where: { isbn: '9780000000000' },
+        update: {},
+        create: {
+          title: '토지',
+          author: '박경리',
+          isbn: '9780000000000',
+          publishedAt: new Date('1994-01-01T00:00:00.000Z'),
+          genre: 'LITERATURE',
+        },
       });
     });
 

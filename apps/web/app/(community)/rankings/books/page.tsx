@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { Heart, PenLine } from 'lucide-react';
 
-import { BookCover } from '@/components/common';
-import { type CommunityBook, formatCount, GENRE_LABELS, usePopularBooks } from '@/lib';
+import { BookCover, BookMeta } from '@/components/common';
+import { type CommunityBook, formatCount, usePopularBooks } from '@/lib';
 import { RankingBoard } from '../_components/RankingBoard';
 
 const RANKING_LIMIT = 20;
@@ -42,7 +42,7 @@ function PodiumBook({ item, rank }: { item: CommunityBook; rank: number }) {
         <span className="text-primary line-clamp-2 font-serif text-[15px] leading-snug font-bold break-keep group-hover/book:underline">
           {book.title}
         </span>
-        <span className="text-secondary line-clamp-1 text-xs">{book.author}</span>
+        <BookMeta author={book.author} publisher={book.publisher} className="text-xs" />
       </span>
       <BookStats noteCount={noteCount} likeCount={likeCount} />
     </Link>
@@ -60,9 +60,7 @@ function BookRow({ item }: { item: CommunityBook }) {
       <BookCover coverUrl={book.coverUrl} title={book.title} size="sm" className="shrink-0" />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="text-primary line-clamp-1 font-serif text-base font-bold">{book.title}</p>
-        <p className="text-secondary line-clamp-1 text-xs">
-          {book.author} / {GENRE_LABELS[book.genre]}
-        </p>
+        <BookMeta author={book.author} publisher={book.publisher} className="text-xs" />
       </div>
       <BookStats noteCount={noteCount} likeCount={likeCount} />
     </Link>

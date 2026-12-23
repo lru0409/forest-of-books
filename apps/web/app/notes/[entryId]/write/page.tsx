@@ -172,6 +172,7 @@ function NoteWriteForm({ entry }: { entry: LibraryEntryDetailItem }) {
         <BookSummary
           item={{ ...entry, status: values.status, color: values.color }}
           publisher={entry.publisher}
+          publishedAt={entry.publishedAt}
           onStatusChange={form.changeStatus}
           onColorChange={form.changeColor}
         />

@@ -8,6 +8,7 @@ export class SearchBookItemDto {
   coverUrl?: string;
   description?: string;
   sourceUrl?: string;
+  publishedAt?: string; // YYYY-MM-DD
 }
 
 export class SearchBooksResponseDto {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatRelativeTime } from './date';
+import { formatDateOnly, formatRelativeTime } from './date';
 
 const NOW = new Date('2026-03-10T12:00:00.000Z');
 
@@ -36,5 +36,11 @@ describe('formatRelativeTime', () => {
     expect(formatRelativeTime(new Date(NOW.getTime() + 5 * SECOND).toISOString(), NOW)).toBe(
       '방금 전',
     );
+  });
+});
+
+describe('formatDateOnly', () => {
+  it('formats a YYYY-MM-DD date with dots', () => {
+    expect(formatDateOnly('1994-01-01')).toBe('1994.01.01');
   });
 });

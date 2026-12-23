@@ -42,6 +42,7 @@ export class RankingsService {
             id: book.id,
             title: book.title,
             author: book.author,
+            publisher: book.publisher,
             coverUrl: book.coverUrl,
             genre: book.genre,
           },

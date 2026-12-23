@@ -17,16 +17,23 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { BookCover, BookColorPalette, GenreBadge } from '@/components/common';
+import { BookCover, BookColorPalette, BookMeta, GenreBadge } from '@/components/common';
 
 interface BookSummaryProps {
   item: LibraryEntryListItem;
   publisher?: string | null;
+  publishedAt?: string | null;
   onStatusChange: (status: ReadingStatus) => void;
   onColorChange: (color: string) => void;
 }
 
-export function BookSummary({ item, publisher, onStatusChange, onColorChange }: BookSummaryProps) {
+export function BookSummary({
+  item,
+  publisher,
+  publishedAt,
+  onStatusChange,
+  onColorChange,
+}: BookSummaryProps) {
   return (
     <div className="flex gap-5">
       <BookCover coverUrl={item.coverUrl} title={item.title} color={item.color} size="lg" />
@@ -34,10 +41,12 @@ export function BookSummary({ item, publisher, onStatusChange, onColorChange }: 
         <h2 className="text-primary font-heading line-clamp-2 text-xl font-semibold">
           {item.title}
         </h2>
-        <p className="text-secondary mt-1 text-sm">
-          {item.author}
-          {publisher ? ` | ${publisher}` : ''}
-        </p>
+        <BookMeta
+          author={item.author}
+          publisher={publisher}
+          publishedAt={publishedAt}
+          className="mt-1 text-sm"
+        />
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <GenreBadge genre={item.genre} />
           <ReadingStatusSelect status={item.status} onChange={onStatusChange} />

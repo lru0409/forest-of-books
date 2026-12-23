@@ -91,6 +91,7 @@ describe('PostItemsService', () => {
           id: 'book-1',
           title: '책',
           author: '저자',
+          publisher: null,
           coverUrl: 'cover.png',
           genre: 'LITERATURE',
         },

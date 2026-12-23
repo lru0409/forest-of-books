@@ -19,8 +19,17 @@ interface ManualTabProps {
 
 export function ManualTab({ onAdd }: ManualTabProps) {
   const { showActionFailed } = useCommonDialog();
-  const { title, author, publisher, genre, color, isSubmitting, canSubmit, handleSubmit } =
-    useManualBookForm(onAdd);
+  const {
+    title,
+    author,
+    publisher,
+    publishedDate,
+    genre,
+    color,
+    isSubmitting,
+    canSubmit,
+    handleSubmit,
+  } = useManualBookForm(onAdd);
 
   const onSubmit = async (e: React.FormEvent) => {
     const result = await handleSubmit(e);
@@ -72,6 +81,19 @@ export function ManualTab({ onAdd }: ManualTabProps) {
             value={publisher.value}
             onChange={(e) => publisher.onChange(e.target.value)}
             placeholder="출판사를 입력하세요."
+            disabled={isSubmitting}
+          />
+        </div>
+        <div>
+          <label htmlFor="publishedDate" className="mb-1 block text-lg font-semibold">
+            출간일
+          </label>
+          <p className="text-secondary mb-2 text-sm">선택적으로 입력해주세요.</p>
+          <Input
+            id="publishedDate"
+            type="date"
+            value={publishedDate.value}
+            onChange={(e) => publishedDate.onChange(e.target.value)}
             disabled={isSubmitting}
           />
         </div>

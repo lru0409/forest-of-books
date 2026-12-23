@@ -190,6 +190,7 @@ function BookDetailPanel({
         <BookSummary
           item={item}
           publisher={detail?.publisher}
+          publishedAt={detail?.publishedAt}
           onStatusChange={handleStatusChange}
           onColorChange={handleColorChange}
         />

@@ -7,6 +7,7 @@ import { FileXCorner, NotebookPen, TriangleAlert } from 'lucide-react';
 import {
   Avatar,
   BookCover,
+  BookMeta,
   FollowButton,
   LoadingNotice,
   NoteActions,
@@ -14,7 +15,7 @@ import {
   StatusNotice,
 } from '@/components/common';
 import { Button } from '@/components/ui';
-import { type BookSummary, GENRE_LABELS, type PostDetail, formatRelativeTime } from '@/lib';
+import { type BookSummary, type PostDetail, formatRelativeTime } from '@/lib';
 import { useAuthStore } from '@/store/authStore';
 import { usePost } from './_hooks/usePost';
 
@@ -152,9 +153,7 @@ function PostBook({ book, rating }: { book: BookSummary; rating: number | null }
           <p className="text-primary font-serif text-xl font-bold break-keep group-hover/book:underline">
             {book.title}
           </p>
-          <p className="text-secondary font-sans text-sm">
-            {book.author} / {GENRE_LABELS[book.genre]}
-          </p>
+          <BookMeta author={book.author} publisher={book.publisher} className="font-sans text-sm" />
           {rating !== null && (
             <div className="mt-1.5">
               <RatingStars value={rating} size="sm" />

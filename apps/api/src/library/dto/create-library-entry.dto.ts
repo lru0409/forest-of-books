@@ -3,10 +3,12 @@ import {
   IsBoolean,
   IsEnum,
   IsIn,
+  IsISO8601,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUrl,
+  Matches,
   MaxLength,
   ValidateIf,
   ValidateNested,
@@ -51,6 +53,12 @@ export class CreateLibraryEntryBookDto {
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(2000)
   sourceUrl?: string;
+
+  // 출간일. 시각 없이 날짜만 받는다 (YYYY-MM-DD)
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsISO8601({ strict: true })
+  publishedAt?: string;
 }
 
 export class CreateLibraryEntryNoteDto {

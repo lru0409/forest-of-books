@@ -23,9 +23,9 @@ export function SearchTab({ onAdd, onGoToManual }: SearchTabProps) {
   const searchQuery = useDebounce(query).trim();
 
   const handleConfirmAdd = async (book: SearchBook, color: string) => {
-    const { title, author, publisher, isbn, coverUrl, description, sourceUrl } = book;
+    const { title, author, publisher, isbn, coverUrl, description, sourceUrl, publishedAt } = book;
     const result = await onAdd(
-      { title, author, publisher, isbn, coverUrl, description, sourceUrl },
+      { title, author, publisher, isbn, coverUrl, description, sourceUrl, publishedAt },
       color,
     );
     if (result === 'success') {

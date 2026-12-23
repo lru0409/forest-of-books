@@ -2,6 +2,7 @@ import { LibraryEntryListItemResponseDto } from './library-entry-list-item-respo
 
 export class LibraryEntryDetailResponseDto extends LibraryEntryListItemResponseDto {
   publisher!: string | null;
+  publishedAt!: string | null; // YYYY-MM-DD
   rating!: number | null;
   noteTitle!: string | null;
   note!: string | null;

@@ -25,6 +25,23 @@ describe('CreateLibraryEntryBookDto', () => {
       expect(errors.map((error) => error.property)).toEqual(['sourceUrl']);
     },
   );
+
+  const validatePublishedAt = (publishedAt: unknown) =>
+    validate(
+      plainToInstance(CreateLibraryEntryBookDto, { title: '토지', author: '박경리', publishedAt }),
+    );
+
+  it.each(['1994-01-01', '2024-02-29'])('YYYY-MM-DD 출간일은 통과: %s', async (publishedAt) => {
+    await expect(validatePublishedAt(publishedAt)).resolves.toEqual([]);
+  });
+
+  it.each(['1994-01-01T00:00:00.000Z', '1994-1-1', '2019-02-30', '19940101'])(
+    '날짜만 있는 형식이 아니거나 없는 날짜인 출간일은 거부: %s',
+    async (publishedAt) => {
+      const errors = await validatePublishedAt(publishedAt);
+      expect(errors.map((error) => error.property)).toEqual(['publishedAt']);
+    },
+  );
 });
 
 describe('CreateLibraryEntryNoteDto', () => {

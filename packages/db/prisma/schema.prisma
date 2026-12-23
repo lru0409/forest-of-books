@@ -71,7 +71,7 @@ model Book {
   coverUrl    String?
   description String?
   sourceUrl   String?
-  publishedAt DateTime?
+  publishedAt DateTime? @db.Date
   createdAt   DateTime  @default(now())
 
   libraryEntries LibraryEntry[]
@@ -90,8 +90,8 @@ model LibraryEntry {
   likeCount       Int           @default(0)
   viewCount       Int           @default(0)
   // 읽기 시작일/완독일
-  startedAt       DateTime?
-  finishedAt      DateTime?
+  startedAt       DateTime?     @db.Date
+  finishedAt      DateTime?     @db.Date
   // 별점·제목·노트가 처음 기록된 시각과 마지막으로 바뀐 시각
   recordCreatedAt DateTime?
   recordUpdatedAt DateTime?

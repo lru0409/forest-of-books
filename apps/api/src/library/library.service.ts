@@ -13,6 +13,7 @@ import {
 } from 'src/badges/constants/badge-triggers.constant';
 import { BadgesService } from 'src/badges/badges.service';
 import { BookGenreService } from 'src/books/book-genre.service';
+import { toDateOnly } from 'src/common/date/date';
 import { sanitizeNoteHtml } from 'src/common/note-html/note-html';
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -133,8 +134,18 @@ export class LibraryService {
     }
 
     // 클라이언트가 보낸 필드만 골라 쓴다 (검색 결과의 id 같은 값이 Book에 섞이지 않도록)
-    const { title, author, genre, publisher, coverUrl, isbn, description, sourceUrl } = dto.book;
-    const data = { title, author, publisher, coverUrl, isbn, description, sourceUrl };
+    const { title, author, genre, publisher, coverUrl, isbn, description, sourceUrl, publishedAt } =
+      dto.book;
+    const data = {
+      title,
+      author,
+      publisher,
+      coverUrl,
+      isbn,
+      description,
+      sourceUrl,
+      ...(publishedAt !== undefined && { publishedAt: new Date(publishedAt) }),
+    };
 
     if (!isbn) {
       return this.prisma.book.create({ data: { ...data, genre: genre ?? 'OTHER' } });
@@ -181,6 +192,7 @@ function toDetailDto(entry: LibraryEntry & { book: Book }): LibraryEntryDetailRe
   return {
     ...toListItemDto(entry),
     publisher: entry.book.publisher,
+    publishedAt: toDateOnly(entry.book.publishedAt),
     rating: entry.rating,
     noteTitle: entry.noteTitle,
     note: entry.note,

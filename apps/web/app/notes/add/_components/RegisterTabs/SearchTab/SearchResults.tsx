@@ -2,7 +2,13 @@
 
 import { CircleX, SearchX } from 'lucide-react';
 
-import { BookCover, LoadingNotice, LoadMoreSentinel, StatusNotice } from '@/components/common';
+import {
+  BookCover,
+  BookMeta,
+  LoadingNotice,
+  LoadMoreSentinel,
+  StatusNotice,
+} from '@/components/common';
 import { Button } from '@/components/ui';
 import { type SearchBook, useCursorList } from '@/lib';
 import booksService from '@/services/books';
@@ -73,10 +79,12 @@ export function SearchResults({ query, onSelect, onGoToManual }: SearchResultsPr
             <BookCover coverUrl={book.coverUrl ?? null} title={book.title} />
             <div className="flex flex-1 flex-col gap-1">
               <span className="line-clamp-2 text-base font-semibold">{book.title}</span>
-              <span className="text-secondary line-clamp-1 text-sm">
-                {book.author}
-                {book.publisher ? ` | ${book.publisher}` : ''}
-              </span>
+              <BookMeta
+                author={book.author}
+                publisher={book.publisher}
+                publishedAt={book.publishedAt}
+                className="text-sm"
+              />
             </div>
           </button>
         ))}

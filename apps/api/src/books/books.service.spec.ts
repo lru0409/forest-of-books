@@ -159,6 +159,7 @@ describe('BooksService', () => {
             coverUrl: 'https://search1.kakaocdn.net/thumb/R120x174/cover.jpg',
             description: '박경리 대하소설',
             sourceUrl: 'https://search.daum.net/search?q=토지',
+            publishedAt: '1994-01-01',
           },
         ],
       });
@@ -180,9 +181,11 @@ describe('BooksService', () => {
       expect(result.items[1]).not.toHaveProperty('isbn');
     });
 
-    it('빈 문자열인 출판사/표지/소개/url은 응답에서 생략', async () => {
+    it('빈 문자열인 출판사/표지/소개/url/출간일은 응답에서 생략', async () => {
       fetchSpy.mockResolvedValue(
-        makeKakaoResponse([makeKakaoDoc({ publisher: '', thumbnail: '', contents: '', url: '' })]),
+        makeKakaoResponse([
+          makeKakaoDoc({ publisher: '', thumbnail: '', contents: '', url: '', datetime: '' }),
+        ]),
       );
 
       const result = await service.search('토지');
@@ -223,6 +226,7 @@ describe('BooksService', () => {
       coverUrl: 'cover.png',
       description: '책 소개',
       sourceUrl: 'https://search.daum.net/search?q=토지',
+      publishedAt: new Date('1994-01-01T00:00:00.000Z'),
     };
 
     const setupCounts = (average: number | null) => {
@@ -254,6 +258,7 @@ describe('BooksService', () => {
         coverUrl: 'cover.png',
         description: '책 소개',
         sourceUrl: 'https://search.daum.net/search?q=토지',
+        publishedAt: '1994-01-01',
         publicNoteCount: 7,
         averageRating: 4.3,
         readingCount: 3,
