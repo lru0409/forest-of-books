@@ -13,7 +13,7 @@ import {
 } from 'src/badges/constants/badge-triggers.constant';
 import { BadgesService } from 'src/badges/badges.service';
 import { BookGenreService } from 'src/books/book-genre.service';
-import { toDateOnly } from 'src/common/date/date';
+import { dateToYmd, ymdToDate } from 'src/common/date/date';
 import { sanitizeNoteHtml } from 'src/common/note-html/note-html';
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -90,12 +90,15 @@ export class LibraryService {
     currentUserId: string,
     dto: UpdateLibraryEntryDto,
   ): Promise<LibraryEntryDetailResponseDto> {
-    await this.ensureCanEdit(entryId, currentUserId);
+    const current = await this.ensureCanEdit(entryId, currentUserId);
+    this.ensureValidReadingDates(current, dto);
 
     const entry = await this.prisma.libraryEntry.update({
       where: { id: entryId },
       data: {
         ...(dto.status !== undefined && { status: dto.status }),
+        ...(dto.startedAt !== undefined && { startedAt: ymdToDate(dto.startedAt) }),
+        ...(dto.finishedAt !== undefined && { finishedAt: ymdToDate(dto.finishedAt) }),
         ...(dto.color !== undefined && { color: dto.color }),
         ...(dto.isPublic !== undefined && { isPublic: dto.isPublic }),
         ...(dto.rating !== undefined && { rating: dto.rating }),
@@ -144,7 +147,7 @@ export class LibraryService {
       isbn,
       description,
       sourceUrl,
-      ...(publishedAt !== undefined && { publishedAt: new Date(publishedAt) }),
+      ...(publishedAt !== undefined && { publishedAt: ymdToDate(publishedAt) }),
     };
 
     if (!isbn) {
@@ -163,10 +166,20 @@ export class LibraryService {
     });
   }
 
-  private async ensureCanEdit(entryId: string, currentUserId: string): Promise<void> {
+  private ensureValidReadingDates(current: LibraryEntry, dto: UpdateLibraryEntryDto): void {
+    const startedAt = dto.startedAt !== undefined ? dto.startedAt : dateToYmd(current.startedAt);
+    const finishedAt =
+      dto.finishedAt !== undefined ? dto.finishedAt : dateToYmd(current.finishedAt);
+
+    if (startedAt !== null && finishedAt !== null && finishedAt < startedAt) {
+      throw new BadRequestException('완독일은 읽기 시작일보다 빠를 수 없습니다.');
+    }
+  }
+
+  private async ensureCanEdit(entryId: string, currentUserId: string): Promise<LibraryEntry> {
     const entry = await this.prisma.libraryEntry.findUnique({ where: { id: entryId } });
     if (!entry) throw new NotFoundException('서재 항목을 찾을 수 없습니다.');
-    if (entry.userId === currentUserId) return;
+    if (entry.userId === currentUserId) return entry;
 
     if (entry.isPublic) {
       throw new ForbiddenException('본인 서재 항목만 수정할 수 있습니다.');
@@ -192,7 +205,9 @@ function toDetailDto(entry: LibraryEntry & { book: Book }): LibraryEntryDetailRe
   return {
     ...toListItemDto(entry),
     publisher: entry.book.publisher,
-    publishedAt: toDateOnly(entry.book.publishedAt),
+    publishedAt: dateToYmd(entry.book.publishedAt),
+    startedAt: dateToYmd(entry.startedAt),
+    finishedAt: dateToYmd(entry.finishedAt),
     rating: entry.rating,
     noteTitle: entry.noteTitle,
     note: entry.note,

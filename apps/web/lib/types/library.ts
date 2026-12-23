@@ -16,6 +16,8 @@ export interface LibraryEntryListItem {
 export interface LibraryEntryDetailItem extends LibraryEntryListItem {
   publisher: string | null;
   publishedAt: string | null; // YYYY-MM-DD
+  startedAt: string | null; // YYYY-MM-DD
+  finishedAt: string | null; // YYYY-MM-DD
   rating: number | null;
   noteTitle: string | null;
   note: string | null;
@@ -25,5 +27,8 @@ export interface LibraryEntryDetailItem extends LibraryEntryListItem {
 
 export type LibraryEntryNotePatch = Partial<
   Pick<LibraryEntryListItem, 'status' | 'color' | 'isPublic'> &
-    Pick<LibraryEntryDetailItem, 'rating' | 'noteTitle' | 'note' | 'createdAt' | 'updatedAt'>
+    Pick<
+      LibraryEntryDetailItem,
+      'rating' | 'noteTitle' | 'note' | 'startedAt' | 'finishedAt' | 'createdAt' | 'updatedAt'
+    >
 >;

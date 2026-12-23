@@ -4,8 +4,13 @@ export function formatDate(iso: string) {
 }
 
 // 시각 없는 날짜(YYYY-MM-DD)를 YYYY.MM.DD로 표시한다
-export function formatDateOnly(value: string) {
+export function formatYmd(value: string) {
   return value.replaceAll('-', '.');
+}
+
+// 사용자 기기 기준 오늘 날짜를 YYYY-MM-DD로 반환한다
+export function todayYmd(now: Date = new Date()) {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
 // 시각만 표시한다 (오후 3:05)

@@ -24,6 +24,7 @@ interface BookSummaryProps {
   publisher?: string | null;
   publishedAt?: string | null;
   onStatusChange: (status: ReadingStatus) => void;
+  isStatusDisabled?: boolean;
   onColorChange: (color: string) => void;
 }
 
@@ -32,6 +33,7 @@ export function BookSummary({
   publisher,
   publishedAt,
   onStatusChange,
+  isStatusDisabled = false,
   onColorChange,
 }: BookSummaryProps) {
   return (
@@ -49,7 +51,11 @@ export function BookSummary({
         />
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <GenreBadge genre={item.genre} />
-          <ReadingStatusSelect status={item.status} onChange={onStatusChange} />
+          <ReadingStatusSelect
+            status={item.status}
+            disabled={isStatusDisabled}
+            onChange={onStatusChange}
+          />
           <BookColorSwatch color={item.color} onChange={onColorChange} />
         </div>
       </div>
@@ -59,13 +65,19 @@ export function BookSummary({
 
 function ReadingStatusSelect({
   status,
+  disabled,
   onChange,
 }: {
   status: ReadingStatus;
+  disabled: boolean;
   onChange: (status: ReadingStatus) => void;
 }) {
   return (
-    <Select value={status} onValueChange={(value) => onChange(value as ReadingStatus)}>
+    <Select
+      value={status}
+      disabled={disabled}
+      onValueChange={(value) => onChange(value as ReadingStatus)}
+    >
       <SelectTrigger
         aria-label="읽기 상태 변경"
         emphasizeOpenState={false}

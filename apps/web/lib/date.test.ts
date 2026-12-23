@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDateOnly, formatRelativeTime } from './date';
+import { formatYmd, formatRelativeTime, todayYmd } from './date';
 
 const NOW = new Date('2026-03-10T12:00:00.000Z');
 
@@ -39,8 +39,14 @@ describe('formatRelativeTime', () => {
   });
 });
 
-describe('formatDateOnly', () => {
+describe('formatYmd', () => {
   it('formats a YYYY-MM-DD date with dots', () => {
-    expect(formatDateOnly('1994-01-01')).toBe('1994.01.01');
+    expect(formatYmd('1994-01-01')).toBe('1994.01.01');
+  });
+});
+
+describe('todayYmd', () => {
+  it('returns the local date as YYYY-MM-DD', () => {
+    expect(todayYmd(new Date(2026, 11, 2, 23, 59))).toBe('2026-12-02');
   });
 });

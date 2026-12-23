@@ -1,4 +1,4 @@
-import { cn, formatDateOnly } from '@/lib';
+import { cn, formatYmd } from '@/lib';
 
 interface BookMetaProps {
   author: string;
@@ -11,7 +11,7 @@ interface BookMetaProps {
 export function BookMeta({ author, publisher, publishedAt, className }: BookMetaProps) {
   return (
     <span className={cn('text-secondary line-clamp-1 block', className)}>
-      {[author, publisher, publishedAt && formatDateOnly(publishedAt)].filter(Boolean).join(' / ')}
+      {[author, publisher, publishedAt && formatYmd(publishedAt)].filter(Boolean).join(' / ')}
     </span>
   );
 }

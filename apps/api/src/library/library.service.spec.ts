@@ -67,6 +67,8 @@ const entry = {
   rating: null,
   noteTitle: null,
   note: null,
+  startedAt: new Date('2026-01-01'),
+  finishedAt: null,
   createdAt: new Date('2026-01-01'),
   updatedAt: new Date('2026-01-02'),
   book,
@@ -210,6 +212,8 @@ describe('LibraryService', () => {
         isPublic: true,
         publisher: book.publisher,
         publishedAt: '1994-01-01',
+        startedAt: '2026-01-01',
+        finishedAt: null,
         rating: 5,
         noteTitle: '좋았다',
         note: '자유 기록',
@@ -525,6 +529,56 @@ describe('LibraryService', () => {
         data: { note: null },
         include: { book: true },
       });
+    });
+
+    it('상태와 함께 보낸 읽기 날짜를 저장', async () => {
+      mockPrisma.libraryEntry.findUnique.mockResolvedValue(entry);
+      mockPrisma.libraryEntry.update.mockResolvedValue(entry);
+
+      await service.update('entry-1', 'user-1', { status: 'COMPLETED', finishedAt: '2026-12-22' });
+
+      expect(mockPrisma.libraryEntry.update).toHaveBeenCalledWith({
+        where: { id: 'entry-1' },
+        data: { status: 'COMPLETED', finishedAt: new Date('2026-12-22') },
+        include: { book: true },
+      });
+    });
+
+    it('직접 고친 날짜는 그대로 저장하고 null이면 지움', async () => {
+      mockPrisma.libraryEntry.findUnique.mockResolvedValue({
+        ...entry,
+        finishedAt: new Date('2026-02-01'),
+      });
+      mockPrisma.libraryEntry.update.mockResolvedValue(entry);
+
+      await service.update('entry-1', 'user-1', { startedAt: '2026-03-01', finishedAt: null });
+
+      expect(mockPrisma.libraryEntry.update).toHaveBeenCalledWith({
+        where: { id: 'entry-1' },
+        data: { startedAt: new Date('2026-03-01'), finishedAt: null },
+        include: { book: true },
+      });
+    });
+
+    it('읽기 상태와 상관없이 완독일이 시작일보다 이르면 BadRequestException', async () => {
+      mockPrisma.libraryEntry.findUnique.mockResolvedValue(entry);
+
+      await expect(
+        service.update('entry-1', 'user-1', { finishedAt: '2025-12-31' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(mockPrisma.libraryEntry.update).not.toHaveBeenCalled();
+    });
+
+    it('새 시작일이 저장된 완독일보다 늦으면 BadRequestException', async () => {
+      mockPrisma.libraryEntry.findUnique.mockResolvedValue({
+        ...entry,
+        finishedAt: new Date('2026-02-01'),
+      });
+
+      await expect(
+        service.update('entry-1', 'user-1', { startedAt: '2026-03-01' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(mockPrisma.libraryEntry.update).not.toHaveBeenCalled();
     });
 
     it('남의 공개 항목이면 ForbiddenException', async () => {

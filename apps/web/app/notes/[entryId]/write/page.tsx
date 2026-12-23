@@ -123,6 +123,7 @@ function NoteWriteForm({ entry }: { entry: LibraryEntryDetailItem }) {
     }
 
     setIsSaving(true);
+    // TODO: 상태를 바꾸면 읽기 시작일·완독일도 채워 보내야 하지만, write 페이지에서 상태 편집을 뺄 예정이라 생략
     const result = await LibraryService.updateEntry(
       entry.id,
       { ...values, noteTitle: values.noteTitle.trim() || null },

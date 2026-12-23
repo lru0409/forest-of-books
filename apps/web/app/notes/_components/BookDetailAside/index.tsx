@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import {
   cn,
+  todayYmd,
   useIsScrolled,
   useLocalStorage,
   useMediaQuery,
@@ -17,6 +18,7 @@ import { useAuthStore } from '@/store/authStore';
 import LibraryService from '@/services/library';
 
 import { PanelToolBar } from './PanelToolBar';
+import { ReadingDates } from './ReadingDates';
 import { BookSummary } from '../BookSummary';
 import { RecordView } from './RecordView';
 
@@ -158,9 +160,34 @@ function BookDetailPanel({
     });
   }, [item.id, token]);
 
+  // 읽기 날짜는 상세 정보에 있으므로 상세 정보에도 먼저 반영하고 저장한다. 실패하면 되돌린다
+  const saveReading = async (patch: LibraryEntryNotePatch) => {
+    const previous = detail;
+    setDetail((current) => current && { ...current, ...patch });
+    const success = await updateItem(patch);
+    if (!success) {
+      setDetail(previous);
+      showActionFailed('저장');
+    }
+    return success;
+  };
+
+  // 상태를 바꾸면 비어 있는 읽기 날짜를 오늘로 채워 함께 저장한다
+  // 읽는 중이 되면 시작일, 다 읽음이 되면 완독일. 다른 날짜와 순서가 어긋나면 채우지 않는다
   const handleStatusChange = async (status: ReadingStatus) => {
-    const success = await updateItem({ status });
-    if (!success) showActionFailed('저장');
+    if (!detail) return;
+    const { startedAt, finishedAt } = detail;
+    const today = todayYmd();
+    const shouldFillStartedAt =
+      status === 'READING' && !startedAt && (!finishedAt || today <= finishedAt);
+    const shouldFillFinishedAt =
+      status === 'COMPLETED' && !finishedAt && (!startedAt || startedAt <= today);
+
+    await saveReading({
+      status,
+      ...(shouldFillStartedAt && { startedAt: today }),
+      ...(shouldFillFinishedAt && { finishedAt: today }),
+    });
   };
 
   const handleColorChange = async (color: string) => {
@@ -192,7 +219,14 @@ function BookDetailPanel({
           publisher={detail?.publisher}
           publishedAt={detail?.publishedAt}
           onStatusChange={handleStatusChange}
+          isStatusDisabled={!detail}
           onColorChange={handleColorChange}
+        />
+        <ReadingDates
+          startedAt={detail?.startedAt ?? null}
+          finishedAt={detail?.finishedAt ?? null}
+          disabled={!detail}
+          onChange={saveReading}
         />
         <div className="border-primary/20 mt-8 mb-6 flex flex-1 border-t" />
         <RecordView

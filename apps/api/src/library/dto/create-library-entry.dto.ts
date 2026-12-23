@@ -3,18 +3,17 @@ import {
   IsBoolean,
   IsEnum,
   IsIn,
-  IsISO8601,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUrl,
-  Matches,
   MaxLength,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
 
 import { Genre, ReadingStatus } from '@repo/db';
+import { IsYmd } from 'src/common/date/is-ymd.decorator';
 
 import { BOOK_COLORS } from '../constants/book-colors.constant';
 import { RATING_VALUES } from '../constants/rating.constant';
@@ -56,8 +55,7 @@ export class CreateLibraryEntryBookDto {
 
   // 출간일. 시각 없이 날짜만 받는다 (YYYY-MM-DD)
   @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
-  @IsISO8601({ strict: true })
+  @IsYmd()
   publishedAt?: string;
 }
 

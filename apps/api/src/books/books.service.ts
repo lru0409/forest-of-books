@@ -7,7 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 
 import { PostItemsService, postEntryInclude } from 'src/community/posts/post-items.service';
-import { toDateOnly } from 'src/common/date/date';
+import { dateToYmd } from 'src/common/date/date';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { KAKAO_BOOK_SEARCH_MAX_PAGE, KAKAO_BOOK_SEARCH_URL } from './lib/constants';
@@ -116,7 +116,7 @@ export class BooksService {
       coverUrl: book.coverUrl,
       description: book.description,
       sourceUrl: book.sourceUrl,
-      publishedAt: toDateOnly(book.publishedAt),
+      publishedAt: dateToYmd(book.publishedAt),
       publicNoteCount,
       averageRating: average === null ? null : Math.round(average * 10) / 10,
       readingCount,
