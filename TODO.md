@@ -24,10 +24,6 @@
 - [ ] 서재 패널 데이터 흐름 정리: 상태·색상·공개 여부는 목록 항목(`item`), 출판사·읽기 날짜·기록은 상세(`detail`)에서 읽어 섞여 있음
   - 로드한 상세 데이터를 기준으로 쓰고 목록 항목은 로드 전 초기값으로만 쓰도록 리팩토링 (`apps/web/app/notes/_components/BookDetailAside/index.tsx`)
   - 상세 로드 전에는 상태 변경을 막고 있음 (읽기 날짜 자동 채우기에 현재 날짜가 필요해서). 정리하면서 함께 검토
-- [ ] 서재의 불러오기 상태를 `isLoading`/`isError` 대신 `RequestStatus`(`idle | loading | success | error`)로 통일
-  - 대상: `apps/web/app/notes/_hooks/useLibrary.ts`와 이를 쓰는 `apps/web/app/notes/page.tsx`, `apps/web/app/notes/_components/BookDetailAside`의 `index.tsx`·`RecordView.tsx`
-  - 지금은 요청 전에도 `isLoading`이 `false`라서 첫 순간에 빈 서재 안내나 상세 오류 안내가 스칠 수 있음. `idle`도 로딩 화면으로 처리하면 해결됨
-  - 상세 패널 쪽은 위의 '서재 패널 데이터 흐름 정리'와 함께 진행
 - [ ] 독서 진행률: 읽은 쪽수(또는 퍼센트) 기록, 서재·카드에 진행 바 표시
   - 카카오 책 검색 응답에 쪽수가 없어서 전체 쪽수 입력 방식 결정 필요 (직접 입력 또는 퍼센트만)
 - [ ] 연간 독서 목표: "올해 N권 읽기" 목표를 정하고 완독할 때마다 진행률 표시 (예: 프로필에 12/24권 · 50% 진행 바)
@@ -97,9 +93,6 @@
 
 - [ ] 폼 필드: 라벨 + 힌트 + 에러 메시지 (`settings/password`, `settings/delete-account`, `signup`, `notes/add` 수동 등록)
 - [ ] 알림/확인 모달 호출 중복 (`settings/delete-account`, `notes/add`, `notes` 패널 툴바, `signup`)
-- [ ] 스켈레톤 로딩 도입: 목록·카드가 불러오는 동안 실제 모양의 자리표시를 보여주기 (남은 곳: 독서 노트, 프로필, 저장한 노트)
-  - shadcn `skeleton` 컴포넌트 활용 (`apps/web/components/ui/skeleton.tsx`)
-  - 서재 패널: 상세 로드 전에는 읽기 상태 선택을 비활성화 대신 스켈레톤으로 표시 (`BookSummary`의 `isStatusDisabled`, 읽기 날짜 자동 채우기에 상세의 현재 날짜가 필요해서 로드 전 변경을 막는 중)
 
 ## 디자인
 

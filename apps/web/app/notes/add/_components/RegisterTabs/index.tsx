@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { SegmentedToggle, type SegmentedToggleOption } from '@/components/common';
+import { Skeleton } from '@/components/ui/skeleton';
 import { type NewBookInput } from '@/lib';
 import LibraryService from '@/services/library';
 import { useAuthStore } from '@/store/authStore';
@@ -57,5 +58,19 @@ export function RegisterTabs() {
         )}
       </div>
     </>
+  );
+}
+
+export function RegisterTabsSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="책 등록 화면을 불러오는 중"
+      className="animate-shimmer [--shimmer-color:var(--background)]"
+    >
+      <Skeleton className="mt-0.5 mb-3.5 h-5 w-3/5" />
+      <Skeleton className="mb-4 h-9.5 rounded-full" />
+      <Skeleton className="h-9.5 rounded-full" />
+    </div>
   );
 }

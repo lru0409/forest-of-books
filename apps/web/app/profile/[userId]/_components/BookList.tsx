@@ -3,6 +3,7 @@ import { BookOpen, Eye, EyeOff } from 'lucide-react';
 
 import { type LibraryEntryListItem } from '@/lib';
 import { StatusNotice, ReadingStatusBadge, BookCover, GenreBadge } from '@/components/common';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface BookListProps {
   items: LibraryEntryListItem[];
@@ -68,5 +69,30 @@ function Item({ item, isOwner }: { item: LibraryEntryListItem; isOwner: boolean 
         </div>
       </div>
     </Link>
+  );
+}
+
+const SKELETON_COUNT = 6;
+
+export function BookListSkeleton() {
+  return (
+    <div aria-hidden="true" className="flex flex-col gap-2.5">
+      {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+        <div
+          key={index}
+          className="animate-shimmer bg-card flex items-center gap-5 rounded-xl p-3 pr-4.5 shadow-sm"
+        >
+          <Skeleton className="h-21 w-14 shrink-0 rounded-sm" />
+          <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-3.5 w-1/3" />
+          </div>
+          <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
+            <Skeleton className="h-7 w-18 rounded-full" />
+            <Skeleton className="h-7.5 w-13 rounded-full" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

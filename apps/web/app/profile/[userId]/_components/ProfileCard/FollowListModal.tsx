@@ -4,6 +4,7 @@ import { AlertCircle, UserRoundX } from 'lucide-react';
 import { Avatar, Spinner } from '@/components/common';
 import { Modal } from '@/components/layout';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { type FollowUser, useFollowToggle } from '@/lib';
 import { useAuthStore } from '@/store/authStore';
 import { useDialog } from '@/context/dialog';
@@ -34,12 +35,7 @@ function FollowListBody({ userId, mode, isOwner, onProfileRefresh }: FollowListM
 
   return (
     <div className="h-96 max-h-[60vh] overflow-y-auto">
-      {viewState === 'loading' && (
-        <FollowListStatus
-          icon={<Spinner className="size-8" strokeWidth={1.6} />}
-          description="불러오는 중이에요"
-        />
-      )}
+      {viewState === 'loading' && <FollowListSkeleton />}
 
       {viewState === 'error' && (
         <FollowListStatus
@@ -155,6 +151,28 @@ function FollowListRow({
           나
         </div>
       )}
+    </div>
+  );
+}
+
+const SKELETON_COUNT = 6;
+
+function FollowListSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="목록을 불러오는 중"
+      className="animate-shimmer flex flex-col gap-1"
+    >
+      {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+        <div key={index} className="flex items-center gap-3 p-2">
+          <Skeleton className="size-10 shrink-0 rounded-full" />
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <Skeleton className="h-3.5 w-24" />
+            <Skeleton className="h-3 w-2/3" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

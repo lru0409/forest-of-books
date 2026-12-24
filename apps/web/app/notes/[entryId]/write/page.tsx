@@ -7,16 +7,17 @@ import { toast } from 'sonner';
 
 import { type LibraryEntryDetailItem } from '@/lib';
 import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
-import { LoadingNotice, Spinner, StatusNotice } from '@/components/common';
+import { Spinner, StatusNotice } from '@/components/common';
 import { Button } from '@/components/ui';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Modal } from '@/components/layout';
 import { useDialog } from '@/context/dialog';
 import { useAuthStore } from '@/store/authStore';
 import LibraryService from '@/services/library';
-import { BookInfo } from './_components/BookInfo';
+import { BookInfo, BookInfoSkeleton } from './_components/BookInfo';
 import { DraftBanner } from './_components/DraftBanner';
-import { NoteEditor } from './_components/NoteEditor';
-import { RatingInput } from './_components/RatingInput';
+import { NoteEditor, NoteEditorSkeleton } from './_components/NoteEditor';
+import { RatingInput, RatingInputSkeleton } from './_components/RatingInput';
 import { SaveStatus } from './_components/SaveStatus';
 import { WriteLayout } from './_components/WriteLayout';
 import { COMMENT_MAX_LENGTH, NOTE_HTML_MAX_LENGTH } from './constants';
@@ -32,7 +33,7 @@ export default function NoteWritePage() {
     return (
       <WriteLayout onExit={() => router.push(`/notes?item=${entryId}`)}>
         {state.status === 'loading' ? (
-          <LoadingNotice className="flex-1" title="기록을 불러오는 중이에요" />
+          <NoteWriteFormSkeleton />
         ) : (
           <StatusNotice
             className="flex-1"
@@ -194,5 +195,24 @@ function NoteWriteForm({ entry }: { entry: LibraryEntryDetailItem }) {
         </div>
       </main>
     </WriteLayout>
+  );
+}
+
+function NoteWriteFormSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="기록을 불러오는 중"
+      className="flex flex-1 flex-col pt-6 sm:pt-10"
+    >
+      <BookInfoSkeleton />
+      <div className="mt-8">
+        <RatingInputSkeleton />
+      </div>
+      <Skeleton className="animate-shimmer mt-4 h-9 w-4/5 [--shimmer-color:var(--background)] sm:h-12" />
+      <div className="mt-6 flex flex-1 flex-col">
+        <NoteEditorSkeleton />
+      </div>
+    </div>
   );
 }

@@ -34,7 +34,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
     if (matched) router.replace(consumePostLoginRedirect(matched.redirectTo));
   }, [hasHydrated, token, pathname, router]);
 
-  if (!token) {
+  if (hasHydrated && !token) {
     const matched = AUTH_NOTICE_ROUTES.find((route) => matchRoute(pathname, route.pattern));
     if (matched) {
       return (

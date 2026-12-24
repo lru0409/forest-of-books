@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Eraser, Star } from 'lucide-react';
 
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn, formatRatingLabel } from '@/lib/utils';
 
 const RATING_MAX = 5;
@@ -137,9 +138,13 @@ export function RatingInput({ rating, onChange }: RatingInputProps) {
           className="text-primary/70 bg-primary/5 hover:bg-primary/10 hover:text-primary focus-visible:ring-ring/50 flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-md px-2.5 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3"
         >
           <Eraser className="size-3.5" aria-hidden="true" />
-          지우기
+          <span className="sr-only sm:not-sr-only">지우기</span>
         </button>
       )}
     </div>
   );
+}
+
+export function RatingInputSkeleton() {
+  return <Skeleton className="animate-shimmer h-8 w-44 [--shimmer-color:var(--background)]" />;
 }

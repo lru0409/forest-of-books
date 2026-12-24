@@ -12,13 +12,14 @@ import {
   type LibraryEntryListItem,
   type LibraryEntryNotePatch,
   type ReadingStatus,
+  type RequestStatus,
 } from '@/lib';
 import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
 import { useAuthStore } from '@/store/authStore';
 import LibraryService from '@/services/library';
 
 import { PanelToolBar } from './PanelToolBar';
-import { ReadingDates } from './ReadingDates';
+import { ReadingDates, ReadingDatesSkeleton } from './ReadingDates';
 import { BookSummary } from '../BookSummary';
 import { RecordView } from './RecordView';
 
@@ -141,22 +142,20 @@ function BookDetailPanel({
   const isScrolled = useIsScrolled(scrollRef);
 
   const [detail, setDetail] = useState<LibraryEntryDetailItem | null>(null);
-  const [isDetailLoading, setIsDetailLoading] = useState(false);
-  const [isDetailError, setIsDetailError] = useState(false);
+  const [detailStatus, setDetailStatus] = useState<RequestStatus>('idle');
 
   useEffect(() => {
     if (!token) return;
 
     setDetail(null);
-    setIsDetailError(false);
-    setIsDetailLoading(true);
+    setDetailStatus('loading');
     LibraryService.getLibraryEntry(item.id, token).then((result) => {
       if (result.isSuccess) {
         setDetail(result.data);
+        setDetailStatus('success');
       } else {
-        setIsDetailError(true);
+        setDetailStatus('error');
       }
-      setIsDetailLoading(false);
     });
   }, [item.id, token]);
 
@@ -175,7 +174,12 @@ function BookDetailPanel({
   // 상태를 바꾸면 비어 있는 읽기 날짜를 오늘로 채워 함께 저장한다
   // 읽는 중이 되면 시작일, 다 읽음이 되면 완독일. 다른 날짜와 순서가 어긋나면 채우지 않는다
   const handleStatusChange = async (status: ReadingStatus) => {
-    if (!detail) return;
+    // 상세를 불러오지 못해 현재 날짜를 모르면 날짜는 건드리지 않고 상태만 저장한다
+    if (!detail) {
+      await saveReading({ status });
+      return;
+    }
+
     const { startedAt, finishedAt } = detail;
     const today = todayYmd();
     const shouldFillStartedAt =
@@ -219,20 +223,23 @@ function BookDetailPanel({
           publisher={detail?.publisher}
           publishedAt={detail?.publishedAt}
           onStatusChange={handleStatusChange}
-          isStatusDisabled={!detail}
+          detailStatus={detailStatus}
           onColorChange={handleColorChange}
         />
-        <ReadingDates
-          startedAt={detail?.startedAt ?? null}
-          finishedAt={detail?.finishedAt ?? null}
-          disabled={!detail}
-          onChange={saveReading}
-        />
+        {detailStatus === 'idle' || detailStatus === 'loading' ? (
+          <ReadingDatesSkeleton />
+        ) : (
+          <ReadingDates
+            startedAt={detail?.startedAt ?? null}
+            finishedAt={detail?.finishedAt ?? null}
+            disabled={!detail}
+            onChange={saveReading}
+          />
+        )}
         <div className="border-primary/20 mt-8 mb-6 flex flex-1 border-t" />
         <RecordView
           detail={detail}
-          isLoading={isDetailLoading}
-          isError={isDetailError}
+          status={detailStatus}
           updateItem={updateItem}
           isPublic={item.isPublic}
         />

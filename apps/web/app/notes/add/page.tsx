@@ -3,19 +3,13 @@
 import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 
-import { LoadingNotice, PageHeader } from '@/components/common';
-import { Container, NarrowPageLayout } from '@/components/layout';
-import { PrefillBook, RegisterTabs } from './_components';
+import { PageHeader } from '@/components/common';
+import { NarrowPageLayout } from '@/components/layout';
+import { PrefillBook, RegisterTabs, RegisterTabsSkeleton } from './_components';
 
 export default function AddBookPage() {
   return (
-    <Suspense
-      fallback={
-        <Container className="flex items-center justify-center">
-          <LoadingNotice />
-        </Container>
-      }
-    >
+    <Suspense fallback={<AddBookContentSkeleton />}>
       <AddBookContent />
     </Suspense>
   );
@@ -28,6 +22,15 @@ function AddBookContent() {
     <NarrowPageLayout backFallbackHref="/notes">
       <PageHeader title="책 등록하기" />
       {bookId ? <PrefillBook bookId={bookId} /> : <RegisterTabs />}
+    </NarrowPageLayout>
+  );
+}
+
+function AddBookContentSkeleton() {
+  return (
+    <NarrowPageLayout backFallbackHref="/notes">
+      <PageHeader title="책 등록하기" />
+      <RegisterTabsSkeleton />
     </NarrowPageLayout>
   );
 }

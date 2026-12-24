@@ -1,18 +1,35 @@
 'use client';
 
+import { Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpen, TriangleAlert } from 'lucide-react';
 
 import { useLocalStorage, type LibraryEntryListItem } from '@/lib';
 import { Container } from '@/components/layout';
 import { Button } from '@/components/ui/button';
-import { LoadingNotice, StatusNotice } from '@/components/common';
+import { StatusNotice } from '@/components/common';
 import { useAuthStore } from '@/store/authStore';
 import { type ViewMode } from './types';
-import { BookShelf, BookCardGrid, FilterBar, BookDetailAside } from './_components';
+import {
+  BookShelf,
+  BookShelfSkeleton,
+  BookCardGrid,
+  BookCardGridSkeleton,
+  FilterBar,
+  FilterBarSkeleton,
+  BookDetailAside,
+} from './_components';
 import { useLibrary, useLibraryFilters, useSelectedLibraryItem } from './_hooks';
 
 export default function NotesPage() {
+  return (
+    <Suspense fallback={<NotesPageSkeleton />}>
+      <NotesContent />
+    </Suspense>
+  );
+}
+
+function NotesContent() {
   const router = useRouter();
 
   const token = useAuthStore((state) => state.token);
@@ -20,7 +37,7 @@ export default function NotesPage() {
 
   const [viewMode, setViewMode] = useLocalStorage<ViewMode>('notes-view-mode', 'shelf');
 
-  const { items, isLoading, isError, updateItem, deleteItem } = useLibrary({ token });
+  const { items, status, updateItem, deleteItem } = useLibrary({ token });
   const {
     searchQuery,
     setSearchQuery,
@@ -32,7 +49,9 @@ export default function NotesPage() {
   } = useLibraryFilters(items);
   const { selectedItem, isClosing, isEntering } = useSelectedLibraryItem(items);
 
-  if (isError) {
+  const isLoading = !user || status === 'idle' || status === 'loading';
+
+  if (status === 'error') {
     return (
       <Container>
         <StatusNotice
@@ -47,15 +66,7 @@ export default function NotesPage() {
     );
   }
 
-  if (!user || isLoading) {
-    return (
-      <Container>
-        <LoadingNotice className="h-full" title="서재를 불러오는 중이에요" />
-      </Container>
-    );
-  }
-
-  if (items.length === 0) {
+  if (!isLoading && items.length === 0) {
     return (
       <Container>
         <StatusNotice
@@ -99,7 +110,11 @@ export default function NotesPage() {
           onViewChange={setViewMode}
         />
         <div className="mt-6 flex flex-1 flex-col md:mt-8">
-          <BooksView mode={viewMode} filteredItems={filteredItems} />
+          {isLoading ? (
+            <BooksViewSkeleton mode={viewMode} />
+          ) : (
+            <BooksView mode={viewMode} filteredItems={filteredItems} />
+          )}
         </div>
       </div>
     </Container>
@@ -129,3 +144,20 @@ const BooksView = ({
   }
   return <BookCardGrid items={filteredItems} />;
 };
+
+function NotesPageSkeleton() {
+  return (
+    <Container>
+      <div className="flex min-h-full flex-col md:min-w-[400px]">
+        <FilterBarSkeleton />
+        <div className="mt-6 flex flex-1 flex-col md:mt-8">
+          <BooksViewSkeleton mode="shelf" />
+        </div>
+      </div>
+    </Container>
+  );
+}
+
+function BooksViewSkeleton({ mode }: { mode: ViewMode }) {
+  return mode === 'shelf' ? <BookShelfSkeleton /> : <BookCardGridSkeleton />;
+}

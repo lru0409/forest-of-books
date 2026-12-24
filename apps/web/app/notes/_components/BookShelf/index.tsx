@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { Skeleton } from '@/components/ui/skeleton';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { type LibraryEntryListItem } from '@/lib';
 import { Item } from './Item';
@@ -70,5 +71,25 @@ export function BookShelf({ items }: BookShelfProps) {
         ))}
       </div>
     </TooltipProvider>
+  );
+}
+
+const SKELETON_SHELF_COUNT = 2;
+const SKELETON_BOOK_COUNT = 40; // 넓은 화면의 한 줄도 채우는 개수. 넘치는 책은 다음 줄로 밀려 가려진다
+
+export function BookShelfSkeleton() {
+  return (
+    <div role="status" aria-label="서재를 불러오는 중" className="flex flex-col gap-6">
+      {Array.from({ length: SKELETON_SHELF_COUNT }, (_, shelfIndex) => (
+        <div key={shelfIndex} className="animate-shimmer [--shimmer-color:var(--background)]">
+          <div className="flex h-50 flex-wrap justify-center gap-1.5 overflow-hidden px-2.5">
+            {Array.from({ length: SKELETON_BOOK_COUNT }, (_, bookIndex) => (
+              <Skeleton key={bookIndex} className="h-50 w-12 rounded-t-sm rounded-b-none" />
+            ))}
+          </div>
+          <Skeleton className="bg-primary/20 h-4 rounded-sm" />
+        </div>
+      ))}
+    </div>
   );
 }

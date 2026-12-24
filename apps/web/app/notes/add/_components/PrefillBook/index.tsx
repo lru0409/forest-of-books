@@ -4,15 +4,10 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FileXCorner, TriangleAlert } from 'lucide-react';
 
-import {
-  BookColorPicker,
-  BookCover,
-  BookMeta,
-  LoadingNotice,
-  StatusNotice,
-} from '@/components/common';
+import { BookColorPicker, BookCover, BookMeta, StatusNotice } from '@/components/common';
 import { Modal } from '@/components/layout';
 import { Button } from '@/components/ui';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useDialog } from '@/context/dialog';
 import { type BookDetail } from '@/lib';
 import { useBookDetail } from '@/lib/hooks/useBookDetail';
@@ -47,7 +42,7 @@ function PrefillContent({ bookId }: PrefillBookProps) {
   }, [myLibraryEntryId, router]);
 
   if (state.status === 'loading' || myLibraryEntryId) {
-    return <LoadingNotice className="flex-1" title="책을 불러오는 중이에요" />;
+    return <PrefillFormSkeleton />;
   }
 
   if (state.status === 'notFound' || state.status === 'error') {
@@ -149,6 +144,31 @@ function PrefillForm({ book }: { book: BookDetail }) {
       >
         등록하기
       </Button>
+    </div>
+  );
+}
+
+function PrefillFormSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="책을 불러오는 중"
+      className="animate-shimmer flex flex-1 flex-col justify-between gap-6 [--shimmer-color:var(--background)]"
+    >
+      <div className="flex flex-col gap-6">
+        <div className="border-primary/15 flex items-center gap-4 rounded-xl border p-4">
+          <Skeleton className="h-30 w-20 shrink-0 rounded-sm" />
+          <div className="flex flex-1 flex-col gap-2">
+            <Skeleton className="h-6 w-3/5" />
+            <Skeleton className="h-4 w-4/5" />
+          </div>
+        </div>
+        <div>
+          <Skeleton className="mb-2 h-7 w-10" />
+          <Skeleton className="h-12.5 rounded-xl" />
+        </div>
+      </div>
+      <Skeleton className="h-13.5 rounded-xl" />
     </div>
   );
 }

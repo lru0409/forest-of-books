@@ -6,6 +6,7 @@ import { TriangleAlert } from 'lucide-react';
 import { Spinner, StatusNotice } from '@/components/common';
 import { Modal } from '@/components/layout';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { BADGE_LIST, cn, type Badge, type RequestStatus } from '@/lib';
 import BadgesService from '@/services/badges';
@@ -43,11 +44,10 @@ export function BadgeCollectionModal({ userId, ...gridProps }: BadgeCollectionMo
       title="획득한 뱃지"
       content={
         <div className="relative">
-          <BadgeGrid earnedBadgeCodes={earnedBadgeCodes} {...gridProps} />
-          {status === 'loading' && (
-            <div className="absolute inset-0 flex items-center justify-center bg-white/80">
-              <Spinner className="text-primary size-8" />
-            </div>
+          {status === 'loading' ? (
+            <BadgeGridSkeleton />
+          ) : (
+            <BadgeGrid earnedBadgeCodes={earnedBadgeCodes} {...gridProps} />
           )}
           {status === 'error' && (
             <div className="absolute inset-0 flex items-center justify-center bg-white">
@@ -170,5 +170,22 @@ function BadgeGrid({ earnedBadgeCodes, selectedBadgeCode, isOwner, onSelect }: B
         })}
       </div>
     </TooltipProvider>
+  );
+}
+
+function BadgeGridSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="뱃지를 불러오는 중"
+      className="animate-shimmer grid grid-cols-4 gap-3 p-3"
+    >
+      {BADGE_LIST.map((badge) => (
+        <div key={badge.code} className="flex flex-col items-center py-1">
+          <Skeleton className="mb-1.5 size-15 rounded-full" />
+          <Skeleton className="my-0.5 h-3 w-12" />
+        </div>
+      ))}
+    </div>
   );
 }

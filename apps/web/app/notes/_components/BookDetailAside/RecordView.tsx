@@ -2,28 +2,28 @@ import { type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, PenLine, TriangleAlert } from 'lucide-react';
 
-import { cn, formatDate, type LibraryEntryDetailItem, type LibraryEntryNotePatch } from '@/lib';
-import { RatingStars, Spinner, StatusNotice } from '@/components/common';
+import {
+  cn,
+  formatDate,
+  type LibraryEntryDetailItem,
+  type LibraryEntryNotePatch,
+  type RequestStatus,
+} from '@/lib';
+import { RatingStars, StatusNotice } from '@/components/common';
 import { Button, Switch } from '@/components/ui';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Modal } from '@/components/layout';
 import { useDialog } from '@/context/dialog';
 import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
 
 interface RecordViewProps {
   detail: LibraryEntryDetailItem | null;
-  isLoading: boolean;
-  isError: boolean;
+  status: RequestStatus;
   updateItem: (patch: LibraryEntryNotePatch) => Promise<boolean>;
   isPublic: boolean;
 }
 
-export const RecordView = ({
-  detail,
-  isLoading,
-  isError,
-  updateItem,
-  isPublic,
-}: RecordViewProps) => {
+export const RecordView = ({ detail, status, updateItem, isPublic }: RecordViewProps) => {
   const { openDialog, closeDialog } = useDialog();
   const { showActionFailed } = useCommonDialog();
 
@@ -57,16 +57,11 @@ export const RecordView = ({
     );
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-1.5">
-        <Spinner className="text-secondary size-6" strokeWidth={3} />
-        <p className="text-secondary text-sm">불러오는 중...</p>
-      </div>
-    );
+  if (status === 'idle' || status === 'loading') {
+    return <RecordViewSkeleton />;
   }
 
-  if (isError || !detail) {
+  if (status === 'error' || !detail) {
     return (
       <StatusNotice
         className="min-h-[60vh]"
@@ -189,5 +184,26 @@ function EmptySlot({ className, children }: { className?: string; children: Reac
     >
       {children}
     </p>
+  );
+}
+
+function RecordViewSkeleton() {
+  return (
+    <div role="status" aria-label="내 기록을 불러오는 중" className="animate-shimmer">
+      <div className="mb-6 flex items-center gap-2">
+        <Skeleton className="h-9 w-32" />
+        <Skeleton className="h-9 w-24" />
+      </div>
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-8.5 w-3/5" />
+        <div className="mt-2 flex flex-col gap-4">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-11/12" />
+          <Skeleton className="h-4 w-3/5" />
+        </div>
+      </div>
+    </div>
   );
 }

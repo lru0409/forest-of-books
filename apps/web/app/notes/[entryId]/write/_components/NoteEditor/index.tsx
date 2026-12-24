@@ -4,6 +4,8 @@ import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { CharacterCount, Placeholder } from '@tiptap/extensions';
 
+import { Skeleton } from '@/components/ui/skeleton';
+
 import { NOTE_TEXT_MAX_LENGTH } from '../../constants';
 
 import { BookQuote } from './BookQuote';
@@ -50,7 +52,7 @@ export function NoteEditor({ initialContent, onChange }: NoteEditorProps) {
 
   // immediatelyRender: false라서 첫 렌더(서버·하이드레이션)에는 editor가 아직 없음
   if (!editor) {
-    return null;
+    return <NoteEditorSkeleton />;
   }
 
   return (
@@ -61,6 +63,20 @@ export function NoteEditor({ initialContent, onChange }: NoteEditorProps) {
         className="flex flex-1 flex-col pt-6 [&>.ProseMirror]:flex-1"
       />
       <CharacterCounter editor={editor} />
+    </div>
+  );
+}
+
+export function NoteEditorSkeleton() {
+  return (
+    <div className="animate-shimmer [--shimmer-color:var(--background)]">
+      <Skeleton className="h-11.5" />
+      <div className="flex flex-col gap-4 pt-7">
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-11/12" />
+        <Skeleton className="h-4 w-3/5" />
+      </div>
     </div>
   );
 }

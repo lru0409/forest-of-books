@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Bookmark, EyeOff, TriangleAlert } from 'lucide-react';
 
-import { LoadingNotice, LoadMoreSentinel, NoteCard, StatusNotice } from '@/components/common';
+import { LoadMoreSentinel, NoteCard, NoteCardSkeleton, StatusNotice } from '@/components/common';
 import { Container } from '@/components/layout';
 import { Button } from '@/components/ui';
 import { type BookmarkItem, useCursorList } from '@/lib';
@@ -20,7 +20,7 @@ export default function SavedPage() {
     <Container>
       <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col gap-5">
         <h1 className="text-primary font-serif text-2xl font-bold">저장함</h1>
-        {token && <SavedList token={token} />}
+        {token ? <SavedList token={token} /> : <SavedListSkeleton />}
       </div>
     </Container>
   );
@@ -36,7 +36,7 @@ function SavedList({ token }: { token: string }) {
     });
 
   if (viewState === 'loading') {
-    return <LoadingNotice className="flex-1" title="저장한 노트를 불러오는 중이에요" />;
+    return <SavedListSkeleton />;
   }
 
   if (viewState === 'error') {
@@ -134,6 +134,18 @@ function UnavailableSavedCard({
       >
         저장 취소
       </Button>
+    </div>
+  );
+}
+
+const SKELETON_COUNT = 3;
+
+function SavedListSkeleton() {
+  return (
+    <div role="status" aria-label="저장한 노트를 불러오는 중" className="flex flex-col gap-4">
+      {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+        <NoteCardSkeleton key={index} />
+      ))}
     </div>
   );
 }

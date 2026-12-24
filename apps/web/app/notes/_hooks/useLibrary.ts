@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 
-import { type LibraryEntryListItem, type LibraryEntryNotePatch } from '@/lib';
+import { type LibraryEntryListItem, type LibraryEntryNotePatch, type RequestStatus } from '@/lib';
 import LibraryService from '@/services/library';
 
 function useLibrary({ token }: { token: string | null }) {
@@ -9,21 +9,19 @@ function useLibrary({ token }: { token: string | null }) {
   const pathname = usePathname();
 
   const [items, setItems] = useState<LibraryEntryListItem[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isError, setIsError] = useState(false);
+  const [status, setStatus] = useState<RequestStatus>('idle');
 
   useEffect(() => {
     if (!token) return;
 
-    setIsLoading(true);
-    setIsError(false);
+    setStatus('loading');
     LibraryService.getMyLibrary(token).then((result) => {
       if (result.isSuccess) {
         setItems(result.data);
+        setStatus('success');
       } else {
-        setIsError(true);
+        setStatus('error');
       }
-      setIsLoading(false);
     });
   }, [token]);
 
@@ -72,8 +70,7 @@ function useLibrary({ token }: { token: string | null }) {
 
   return {
     items,
-    isLoading,
-    isError,
+    status,
     updateItem,
     deleteItem,
   };

@@ -18,6 +18,7 @@ import {
   SegmentedToggle,
   type SegmentedToggleOption,
 } from '@/components/common';
+import { Skeleton } from '@/components/ui/skeleton';
 import type { ViewMode } from '../../types';
 
 const VIEW_OPTIONS: SegmentedToggleOption<ViewMode>[] = [
@@ -88,6 +89,23 @@ export function FilterBar({
         >
           <Plus className="size-4" aria-hidden="true" />
         </button>
+      </div>
+    </div>
+  );
+}
+
+export function FilterBarSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="animate-shimmer flex flex-wrap items-center gap-2 [--shimmer-color:var(--background)] md:gap-3"
+    >
+      <Skeleton className="h-9.5 min-w-full rounded-full md:min-w-70" />
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Skeleton className="h-7.5 w-15.5 rounded-full" />
+        <Skeleton className="h-7.5 w-22 rounded-full" />
+        <Skeleton className="h-8.5 w-18 rounded-full md:w-31.5" />
+        <Skeleton className="size-7.5 rounded-full" />
       </div>
     </div>
   );

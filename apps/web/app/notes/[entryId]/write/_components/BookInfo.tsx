@@ -1,5 +1,6 @@
 import { type LibraryEntryDetailItem } from '@/lib';
 import { BookCover, BookMeta, GenreBadge } from '@/components/common';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface BookInfoProps {
   entry: LibraryEntryDetailItem;
@@ -27,5 +28,20 @@ export function BookInfo({ entry }: BookInfoProps) {
         />
       </div>
     </section>
+  );
+}
+
+export function BookInfoSkeleton() {
+  return (
+    <div className="border-primary/15 border-b pb-8">
+      <div className="animate-shimmer flex items-center gap-5 [--shimmer-color:var(--background)]">
+        <Skeleton className="h-30 w-20 shrink-0 rounded-sm" />
+        <div className="flex flex-1 flex-col items-start">
+          <Skeleton className="h-7.5 w-12 rounded-full" />
+          <Skeleton className="mt-2.5 h-7 w-3/5" />
+          <Skeleton className="mt-1.5 h-4 w-2/5" />
+        </div>
+      </div>
+    </div>
   );
 }

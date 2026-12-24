@@ -8,6 +8,7 @@ import {
   READING_STATUS_STYLES,
   type LibraryEntryListItem,
   type ReadingStatus,
+  type RequestStatus,
 } from '@/lib';
 import {
   Select,
@@ -17,6 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Skeleton } from '@/components/ui/skeleton';
 import { BookCover, BookColorPalette, BookMeta, GenreBadge } from '@/components/common';
 
 interface BookSummaryProps {
@@ -24,7 +26,7 @@ interface BookSummaryProps {
   publisher?: string | null;
   publishedAt?: string | null;
   onStatusChange: (status: ReadingStatus) => void;
-  isStatusDisabled?: boolean;
+  detailStatus: RequestStatus;
   onColorChange: (color: string) => void;
 }
 
@@ -33,7 +35,7 @@ export function BookSummary({
   publisher,
   publishedAt,
   onStatusChange,
-  isStatusDisabled = false,
+  detailStatus,
   onColorChange,
 }: BookSummaryProps) {
   return (
@@ -51,11 +53,11 @@ export function BookSummary({
         />
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <GenreBadge genre={item.genre} />
-          <ReadingStatusSelect
-            status={item.status}
-            disabled={isStatusDisabled}
-            onChange={onStatusChange}
-          />
+          {detailStatus === 'idle' || detailStatus === 'loading' ? (
+            <ReadingStatusSelectSkeleton />
+          ) : (
+            <ReadingStatusSelect status={item.status} onChange={onStatusChange} />
+          )}
           <BookColorSwatch color={item.color} onChange={onColorChange} />
         </div>
       </div>
@@ -65,19 +67,13 @@ export function BookSummary({
 
 function ReadingStatusSelect({
   status,
-  disabled,
   onChange,
 }: {
   status: ReadingStatus;
-  disabled: boolean;
   onChange: (status: ReadingStatus) => void;
 }) {
   return (
-    <Select
-      value={status}
-      disabled={disabled}
-      onValueChange={(value) => onChange(value as ReadingStatus)}
-    >
+    <Select value={status} onValueChange={(value) => onChange(value as ReadingStatus)}>
       <SelectTrigger
         aria-label="읽기 상태 변경"
         emphasizeOpenState={false}
@@ -146,4 +142,8 @@ function BookColorSwatch({
       </PopoverContent>
     </Popover>
   );
+}
+
+function ReadingStatusSelectSkeleton() {
+  return <Skeleton className="animate-shimmer h-7.5 w-22 rounded-full" />;
 }

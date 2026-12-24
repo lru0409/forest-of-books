@@ -3,14 +3,14 @@
 import { use, useEffect, useState } from 'react';
 import { TriangleAlert, UserRoundX } from 'lucide-react';
 
-import { type LibraryEntryListItem, type RequestStatus } from '@/lib';
+import { type LibraryEntryListItem, type PublicUserProfile, type RequestStatus } from '@/lib';
 import { Container } from '@/components/layout';
-import { BackButton, LoadingNotice, StatusNotice } from '@/components/common';
+import { BackButton, StatusNotice } from '@/components/common';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/authStore';
 import LibraryService from '@/services/library';
-import { ProfileCard } from './_components/ProfileCard';
-import { BookList } from './_components/BookList';
+import { BookList, BookListSkeleton } from './_components/BookList';
+import { ProfileCard, ProfileCardSkeleton } from './_components/ProfileCard';
 import { useProfile } from './useProfile';
 
 interface ProfilePageProps {
@@ -80,35 +80,79 @@ export default function ProfilePage({ params }: ProfilePageProps) {
   if (!user || profileStatus === 'loading' || itemsStatus === 'loading') {
     return (
       <Container>
-        <LoadingNotice className="h-full" title="프로필을 불러오는 중이에요" />
+        {isAuthStoreHydrated && !isOwner && <BackButton fallbackHref="/" className="mb-5" />}
+        <ProfileContentSkeleton />
       </Container>
     );
   }
 
-  const isEmpty = items.length === 0;
-
   return (
     <Container>
       {!isOwner && <BackButton fallbackHref="/" className="mb-5" />}
-      <div
-        className={cn(
-          'flex min-h-200 flex-col gap-5 xl:flex-row xl:items-start xl:gap-8',
-          isEmpty && 'xl:h-full',
-        )}
-      >
-        <div className="w-full xl:sticky xl:top-0 xl:w-74 xl:min-w-74">
-          <ProfileCard
-            user={user}
-            isOwner={isOwner}
-            bookCount={items.length}
-            onUserNotFound={markNotFound}
-            onProfileRefresh={refresh}
-          />
-        </div>
-        <div className={cn('flex flex-1 flex-col', isEmpty && 'xl:h-full')}>
-          <BookList items={items} isOwner={isOwner} />
-        </div>
-      </div>
+      <ProfileContent
+        user={user}
+        items={items}
+        isOwner={isOwner}
+        onUserNotFound={markNotFound}
+        onProfileRefresh={refresh}
+      />
     </Container>
+  );
+}
+
+interface ProfileContentProps {
+  user: PublicUserProfile;
+  items: LibraryEntryListItem[];
+  isOwner: boolean;
+  onUserNotFound: () => void;
+  onProfileRefresh: () => void;
+}
+
+function ProfileContent({
+  user,
+  items,
+  isOwner,
+  onUserNotFound,
+  onProfileRefresh,
+}: ProfileContentProps) {
+  const isEmpty = items.length === 0;
+
+  return (
+    <div
+      className={cn(
+        'flex min-h-200 flex-col gap-5 xl:flex-row xl:items-start xl:gap-8',
+        isEmpty && 'xl:h-full',
+      )}
+    >
+      <div className="w-full xl:sticky xl:top-0 xl:w-74 xl:min-w-74">
+        <ProfileCard
+          user={user}
+          isOwner={isOwner}
+          bookCount={items.length}
+          onUserNotFound={onUserNotFound}
+          onProfileRefresh={onProfileRefresh}
+        />
+      </div>
+      <div className={cn('flex flex-1 flex-col', isEmpty && 'xl:h-full')}>
+        <BookList items={items} isOwner={isOwner} />
+      </div>
+    </div>
+  );
+}
+
+export function ProfileContentSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="프로필을 불러오는 중"
+      className="flex min-h-200 flex-col gap-5 xl:flex-row xl:items-start xl:gap-8"
+    >
+      <div className="w-full xl:w-74 xl:min-w-74">
+        <ProfileCardSkeleton />
+      </div>
+      <div className="flex flex-1 flex-col">
+        <BookListSkeleton />
+      </div>
+    </div>
   );
 }

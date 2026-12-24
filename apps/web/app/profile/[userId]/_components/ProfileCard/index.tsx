@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Pencil } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, GenreBadge } from '@/components/common';
 import { type Badge, type PublicUserProfile, formatCount, useFollowToggle } from '@/lib';
 import { useAuthStore } from '@/store/authStore';
@@ -212,3 +213,28 @@ const ProfileActions = ({
     </Button>
   );
 };
+
+export function ProfileCardSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="animate-shimmer bg-primary flex flex-col items-center rounded-3xl px-4 pt-8 pb-4 shadow-lg [--shimmer-color:var(--primary)]"
+    >
+      <Skeleton className="mb-3.5 size-36 rounded-full bg-white/15" />
+
+      <div className="mb-6 flex w-full flex-col items-center gap-2">
+        <Skeleton className="h-6 w-28 bg-white/15" />
+        <Skeleton className="h-4 w-44 bg-white/15" />
+      </div>
+
+      <div className="flex w-full flex-col gap-2">
+        <div className="flex gap-2">
+          <Skeleton className="h-18 flex-1 rounded-xl bg-white/15" />
+          <Skeleton className="h-18 flex-1 rounded-xl bg-white/15" />
+          <Skeleton className="h-18 flex-1 rounded-xl bg-white/15" />
+        </div>
+        <Skeleton className="h-20 rounded-xl bg-white/15" />
+      </div>
+    </div>
+  );
+}

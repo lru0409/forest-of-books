@@ -1,5 +1,6 @@
 import { toast } from 'sonner';
 
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib';
 
 export interface ReadingDatesPatch {
@@ -10,7 +11,7 @@ export interface ReadingDatesPatch {
 interface ReadingDatesProps {
   startedAt: string | null; // YYYY-MM-DD
   finishedAt: string | null; // YYYY-MM-DD
-  disabled: boolean; // 상세 정보 로드 전
+  disabled: boolean; // 상세 정보를 불러오지 못함
   onChange: (patch: ReadingDatesPatch) => Promise<boolean>;
 }
 
@@ -96,6 +97,19 @@ function DateField({
           'disabled:bg-primary/5 disabled:text-primary/40 disabled:cursor-not-allowed',
         )}
       />
+    </div>
+  );
+}
+
+export function ReadingDatesSkeleton() {
+  return (
+    <div aria-hidden="true" className="animate-shimmer mt-5 grid grid-cols-2 gap-3">
+      {['startedAt', 'finishedAt'].map((field) => (
+        <div key={field} className="flex flex-col gap-1">
+          <Skeleton className="my-0.5 h-3 w-14" />
+          <Skeleton className="h-7.5" />
+        </div>
+      ))}
     </div>
   );
 }
