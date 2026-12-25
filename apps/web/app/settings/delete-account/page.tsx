@@ -122,7 +122,7 @@ function DeleteAccountForm({ user }: { user: Me }) {
             </>
           ) : (
             <>
-              <label htmlFor="confirmValue" className="mb-1 block text-lg font-semibold">
+              <label htmlFor="confirmValue" className="mb-1 block font-serif text-lg font-bold">
                 닉네임 확인
               </label>
               <p className="text-secondary mb-2 text-sm">

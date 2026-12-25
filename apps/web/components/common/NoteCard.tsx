@@ -41,7 +41,7 @@ export function NoteCard({ item, className }: NoteCardProps) {
         aria-label={
           book ? `${user.nickname}님의 ${book.title} 노트 보기` : `${user.nickname}님의 노트 보기`
         }
-        className="hover:bg-primary/3 focus-visible:ring-ring/50 absolute inset-0 rounded-2xl transition-colors outline-none focus-visible:ring-3"
+        className="focus-visible:ring-ring/50 absolute inset-0 rounded-2xl transition-shadow outline-none hover:shadow-md focus-visible:ring-3"
       />
 
       <NoteCardHeader user={user} sharedAt={sharedAt} />
@@ -76,8 +76,8 @@ function NoteCardBook({ book }: { book: BookSummary }) {
       className="group/book focus-visible:ring-ring/50 bg-primary-foreground/50 hover:bg-primary-foreground relative z-10 flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors outline-none focus-visible:ring-3"
     >
       <BookCover coverUrl={book.coverUrl} title={book.title} size="sm" className="shrink-0" />
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="line-clamp-1 text-sm font-semibold group-hover/book:underline">
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="line-clamp-1 font-serif text-sm font-bold group-hover/book:underline">
           {book.title}
         </p>
         <BookMeta author={book.author} publisher={book.publisher} className="text-xs" />
@@ -107,7 +107,7 @@ function NoteCardHeader({ user, sharedAt }: NoteCardHeaderProps) {
             nickname={user.nickname}
             className="border-primary/10 size-8 border shadow-none"
           />
-          <span className="truncate text-sm font-semibold group-hover/author:underline">
+          <span className="truncate font-semibold group-hover/author:underline">
             {user.nickname}
           </span>
         </Link>

@@ -71,7 +71,7 @@ function ChangePasswordForm() {
         }}
       >
         <div>
-          <label htmlFor="currentPassword" className="mb-2 block text-lg font-semibold">
+          <label htmlFor="currentPassword" className="mb-2 block font-serif text-lg font-bold">
             현재 비밀번호
           </label>
           <Input
@@ -87,7 +87,7 @@ function ChangePasswordForm() {
             className="mb-6"
           />
 
-          <label htmlFor="newPassword" className="mb-1 block text-lg font-semibold">
+          <label htmlFor="newPassword" className="mb-1 block font-serif text-lg font-bold">
             새 비밀번호
           </label>
           <p className="text-secondary mb-2 text-sm">

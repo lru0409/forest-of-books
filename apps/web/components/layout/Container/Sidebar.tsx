@@ -16,7 +16,7 @@ export function Sidebar() {
     >
       {/* 상단 영역 */}
       <div className="text-primary-foreground hidden items-center px-3.5 pt-5 pb-4 lg:flex">
-        <Link href="/" className="text-2xl font-semibold whitespace-nowrap">
+        <Link href="/" className="font-serif text-2xl font-bold whitespace-nowrap">
           책의 숲
         </Link>
       </div>

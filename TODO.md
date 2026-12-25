@@ -24,6 +24,9 @@
 - [ ] 서재 패널 데이터 흐름 정리: 상태·색상·공개 여부는 목록 항목(`item`), 출판사·읽기 날짜·기록은 상세(`detail`)에서 읽어 섞여 있음
   - 로드한 상세 데이터를 기준으로 쓰고 목록 항목은 로드 전 초기값으로만 쓰도록 리팩토링 (`apps/web/app/notes/_components/BookDetailAside/index.tsx`)
   - 상세 로드 전에는 상태 변경을 막고 있음 (읽기 날짜 자동 채우기에 현재 날짜가 필요해서). 정리하면서 함께 검토
+- [ ] 읽기 시작일·완독일을 브라우저 기본 날짜 입력 대신 shadcn 날짜 선택(Date Picker)으로 바꾸기 (`apps/web/app/notes/_components/BookDetailAside/ReadingDates.tsx`)
+  - Date Picker는 `Calendar`와 `Popover`를 조합해서 만드는 방식. `Popover`는 이미 있으므로 `calendar`만 추가
+  - 지금 되는 것 유지: 시작일과 완독일 순서 제한, 날짜 지우기, 상세를 불러오지 못했을 때 비활성화
 - [ ] 독서 진행률: 읽은 쪽수(또는 퍼센트) 기록, 서재·카드에 진행 바 표시
   - 카카오 책 검색 응답에 쪽수가 없어서 전체 쪽수 입력 방식 결정 필요 (직접 입력 또는 퍼센트만)
 - [ ] 연간 독서 목표: "올해 N권 읽기" 목표를 정하고 완독할 때마다 진행률 표시 (예: 프로필에 12/24권 · 50% 진행 바)
@@ -99,6 +102,8 @@
 - [ ] 전체 화면 디자인 통일: 모든 화면을 돌며 글꼴(sans/serif 사용처), 색, 간격, 분위기가 페이지마다 다른 부분을 맞추기
   - 먼저 화면별 현황을 캡처해 기준(타이포 스케일, 제목·본문 글꼴 규칙, 카드·여백 규칙)을 정하고 적용
   - '공통 컴포넌트화' 항목들과 겹치므로 함께 진행 검토
+- [ ] 책 목록 디자인 개선: 프로필의 책 목록과 독서 노트의 카드 보기
+  - 대상: `apps/web/app/profile/[userId]/_components/BookList.tsx`, `apps/web/app/notes/_components/BookCardGrid`. 모양이 바뀌면 같은 파일의 스켈레톤도 함께 수정
 - [ ] 기본 글꼴을 serif(고운바탕)로 통일하고 로드 실패 시 sans(Noto Sans KR)로 대체: '디자인 통일'과 함께 진행
   - `globals.css`: `html { @apply font-sans }` → `font-serif`, `--font-serif: var(--font-serif), var(--font-sans)`
   - 고운바탕은 400/700만 있어 `font-medium`(500)·`font-semibold`(600) 사용처 굵기 확인

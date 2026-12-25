@@ -14,7 +14,7 @@ export function BookList({ items, isOwner }: BookListProps) {
   if (items.length === 0) {
     return (
       <StatusNotice
-        className="flex-1"
+        className="min-h-60 flex-1"
         icon={<BookOpen className="text-primary size-14" strokeWidth={1.2} aria-hidden="true" />}
         title="등록한 책이 없어요"
       />
@@ -45,7 +45,7 @@ function Item({ item, isOwner }: { item: LibraryEntryListItem; isOwner: boolean 
 
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2">
-          <h3 className="text-primary text-md line-clamp-2 font-semibold">{title}</h3>
+          <h3 className="text-primary text-md line-clamp-2 font-serif font-bold">{title}</h3>
         </div>
         <p className="text-secondary truncate text-sm">{author}</p>
       </div>

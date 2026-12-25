@@ -4,7 +4,8 @@ import Link from 'next/link';
 
 import { Avatar, FollowButton } from '@/components/common';
 import { Skeleton } from '@/components/ui/skeleton';
-import { type CommunityUser, cn, formatCount, usePopularUsers } from '@/lib';
+import { type CommunityUser, cn, formatCount } from '@/lib';
+import { usePopularUsers } from '../../_hooks/usePopularLists';
 import { RankingBoard } from '../_components/RankingBoard';
 
 const RANKING_LIMIT = 20;

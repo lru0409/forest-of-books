@@ -30,19 +30,21 @@ export function Modal({
       onEscapeKeyDown={(e) => preventClose && e.preventDefault()}
       onPointerDownOutside={(e) => preventClose && e.preventDefault()}
     >
-      <div className="flex min-w-0 flex-col items-center gap-4">
+      <div className="flex min-w-0 flex-col items-center gap-3">
         <DialogTitle
           className={cn(
-            'text-center font-semibold whitespace-pre-wrap',
+            'text-center text-lg font-semibold whitespace-pre-wrap',
             showCloseButton ? 'mx-8' : 'mx-2',
-            content ? 'mt-2 text-xl' : 'mt-5 text-lg',
+            content ? 'mt-2' : 'mt-5',
           )}
         >
           {title}
         </DialogTitle>
         {content &&
           (typeof content === 'string' ? (
-            <DialogDescription className="text-lg whitespace-pre-wrap">{content}</DialogDescription>
+            <DialogDescription className="text-base whitespace-pre-wrap">
+              {content}
+            </DialogDescription>
           ) : (
             <div className="w-full">{content}</div>
           ))}

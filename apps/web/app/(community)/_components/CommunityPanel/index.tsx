@@ -5,7 +5,8 @@ import { type ReactNode } from 'react';
 import { BookOpen, ChevronRight, TriangleAlert, UsersRound } from 'lucide-react';
 
 import { StatusNotice } from '@/components/common';
-import { cn, type RequestStatus, useMediaQuery, usePopularBooks, usePopularUsers } from '@/lib';
+import { cn, type RequestStatus, useMediaQuery } from '@/lib';
+import { usePopularBooks, usePopularUsers } from '../../_hooks/usePopularLists';
 import { PopularBookList, PopularBookListSkeleton } from './PopularBookList';
 import { PopularUserList, PopularUserListSkeleton } from './PopularUserList';
 
@@ -99,7 +100,7 @@ function PanelSection<T>({
         {status === 'error' && (
           <StatusNotice
             size="sm"
-            className="flex-1 font-serif break-keep"
+            className="flex-1 break-keep"
             icon={
               <TriangleAlert className="text-primary size-6" strokeWidth={1.6} aria-hidden="true" />
             }
@@ -108,7 +109,7 @@ function PanelSection<T>({
           />
         )}
         {status === 'success' && items.length === 0 && (
-          <StatusNotice size="sm" className="flex-1 font-serif break-keep" {...emptyNotice} />
+          <StatusNotice size="sm" className="flex-1 break-keep" {...emptyNotice} />
         )}
         {status === 'success' && items.length > 0 && children(items)}
       </div>

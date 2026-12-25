@@ -40,7 +40,9 @@ export function RegisterTabs() {
 
   return (
     <>
-      <p className="text-secondary mb-3 text-base">검색해서 등록하거나 직접 입력해주세요.</p>
+      <p className="text-secondary mb-3 font-serif text-base font-semibold">
+        검색해서 등록하거나 직접 입력해주세요.
+      </p>
       <div className="mb-4">
         <SegmentedToggle
           value={mode}

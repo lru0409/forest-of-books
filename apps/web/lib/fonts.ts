@@ -1,10 +1,6 @@
-import { Gowun_Batang, Noto_Sans_KR } from 'next/font/google';
+import { Noto_Sans_KR, Noto_Serif_KR } from 'next/font/google';
 
 const notoSansKR = Noto_Sans_KR({ subsets: ['latin'], variable: '--font-sans' });
-const gowunBatang = Gowun_Batang({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-serif',
-});
+const notoSerifKR = Noto_Serif_KR({ subsets: ['latin'], variable: '--font-serif' });
 
-export const fontVariables = `${notoSansKR.variable} ${gowunBatang.variable}`;
+export const fontVariables = `${notoSansKR.variable} ${notoSerifKR.variable}`;

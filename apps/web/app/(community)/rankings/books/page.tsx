@@ -5,7 +5,8 @@ import { Heart, PenLine } from 'lucide-react';
 
 import { BookCover, BookMeta } from '@/components/common';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn, type CommunityBook, formatCount, usePopularBooks } from '@/lib';
+import { cn, type CommunityBook, formatCount } from '@/lib';
+import { usePopularBooks } from '../../_hooks/usePopularLists';
 import { RankingBoard } from '../_components/RankingBoard';
 
 const RANKING_LIMIT = 20;

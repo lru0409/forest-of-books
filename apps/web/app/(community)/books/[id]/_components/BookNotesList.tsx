@@ -47,8 +47,7 @@ export function BookNotesList({ bookId, pinnedEntryId }: BookNotesListProps) {
   if (isEmpty && pinnedEntryId) {
     return (
       <StatusNotice
-        size="sm"
-        className="min-h-40 flex-1 font-serif"
+        className="min-h-40 flex-1"
         icon={
           <MessageSquareText className="text-primary size-8" strokeWidth={1.6} aria-hidden="true" />
         }

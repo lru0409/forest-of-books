@@ -37,7 +37,7 @@ export const RecordView = ({ detail, status, updateItem, isPublic }: RecordViewP
     openDialog(
       <Modal
         title="이 기록을 공개할까요?"
-        content={'공개로 전환하면 다른 사용자도 이 기록을 볼 수 있어요.'}
+        content={'공개로 전환하면 다른 사용자도\n이 기록을 볼 수 있어요.'}
         buttons={[
           <Button key="cancel" variant="outline" onClick={closeDialog}>
             취소
@@ -167,7 +167,7 @@ function RecordDates({ createdAt, updatedAt }: { createdAt: string; updatedAt: s
   const updatedDate = updatedAt && formatDate(updatedAt);
 
   return (
-    <p className="text-secondary mt-8 text-xs">
+    <p className="text-secondary mt-5 text-sm">
       {createdDate} 작성
       {updatedDate && updatedDate !== createdDate && ` · ${updatedDate} 수정`}
     </p>
@@ -178,7 +178,7 @@ function EmptySlot({ className, children }: { className?: string; children: Reac
   return (
     <p
       className={cn(
-        'border-primary/40 text-secondary rounded-lg border border-dashed px-4 py-3 text-center text-sm',
+        'border-primary/40 text-secondary rounded-lg border border-dashed px-4 py-3 text-center font-serif text-sm font-bold',
         className,
       )}
     >

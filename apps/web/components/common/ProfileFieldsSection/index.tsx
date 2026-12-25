@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { Button, Input, Textarea } from '@/components/ui';
 import { PROFILE_IMAGE_ACCEPTED_TYPES } from '@/lib';
 import type useProfileFields from '@/lib/hooks/useProfileFields';
-import { Avatar } from './Avatar';
+import { Avatar } from '../Avatar';
 import { ProfileImageOverlay } from './ProfileImageOverlay';
 
 interface ProfileFieldsSectionProps {
@@ -21,7 +21,7 @@ export const ProfileFieldsSection = ({ fields }: ProfileFieldsSectionProps) => {
 
   return (
     <>
-      <label htmlFor="nickname" className="mb-1 block text-lg font-semibold">
+      <label htmlFor="nickname" className="mb-1 block font-serif text-lg font-bold">
         닉네임
       </label>
       <p className="text-secondary mb-2 text-sm">* 2~12자의 한글, 영문, 숫자</p>
@@ -50,7 +50,7 @@ export const ProfileFieldsSection = ({ fields }: ProfileFieldsSectionProps) => {
         className="mb-5"
       />
 
-      <label htmlFor="bio" className="mb-1 block text-lg font-semibold">
+      <label htmlFor="bio" className="mb-1 block font-serif text-lg font-bold">
         자기소개
       </label>
       <p className="text-secondary mb-2.5 text-sm">언제든지 다시 수정할 수 있어요.</p>
@@ -67,7 +67,7 @@ export const ProfileFieldsSection = ({ fields }: ProfileFieldsSectionProps) => {
         className="mb-5"
       />
 
-      <label htmlFor="profileImage" className="mb-1 block text-lg font-semibold">
+      <label htmlFor="profileImage" className="mb-1 block font-serif text-lg font-bold">
         프로필 이미지
       </label>
       <p className="text-secondary mb-4 text-sm">

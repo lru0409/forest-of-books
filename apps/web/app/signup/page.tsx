@@ -37,7 +37,7 @@ function SignUpContent() {
           />
           <div className="flex items-center justify-between">
             <BackButton fallbackHref="/signin" />
-            <p className="text-secondary text-sm font-medium tabular-nums">
+            <p className="text-secondary font-serif text-sm font-bold tabular-nums">
               <span className="sr-only">{`${TOTAL_STEPS}단계 중 ${step}단계`}</span>
               <span aria-hidden="true">
                 {step} / {TOTAL_STEPS}

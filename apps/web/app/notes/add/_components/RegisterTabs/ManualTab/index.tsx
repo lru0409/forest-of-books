@@ -42,7 +42,7 @@ export function ManualTab({ onAdd }: ManualTabProps) {
     <form onSubmit={onSubmit} className="mt-2 flex flex-1 flex-col justify-between">
       <div className="flex flex-col gap-4">
         <div>
-          <label htmlFor="title" className="mb-2 block text-lg font-semibold">
+          <label htmlFor="title" className="mb-2 block font-serif text-lg font-bold">
             제목
           </label>
           <Input
@@ -57,7 +57,7 @@ export function ManualTab({ onAdd }: ManualTabProps) {
           />
         </div>
         <div>
-          <label htmlFor="author" className="mb-2 block text-lg font-semibold">
+          <label htmlFor="author" className="mb-2 block font-serif text-lg font-bold">
             저자
           </label>
           <Input
@@ -72,7 +72,7 @@ export function ManualTab({ onAdd }: ManualTabProps) {
           />
         </div>
         <div>
-          <label htmlFor="publisher" className="mb-1 block text-lg font-semibold">
+          <label htmlFor="publisher" className="mb-1 block font-serif text-lg font-bold">
             출판사
           </label>
           <p className="text-secondary mb-2 text-sm">선택적으로 입력해주세요.</p>
@@ -85,7 +85,7 @@ export function ManualTab({ onAdd }: ManualTabProps) {
           />
         </div>
         <div>
-          <label htmlFor="publishedDate" className="mb-1 block text-lg font-semibold">
+          <label htmlFor="publishedDate" className="mb-1 block font-serif text-lg font-bold">
             출간일
           </label>
           <p className="text-secondary mb-2 text-sm">선택적으로 입력해주세요.</p>
@@ -99,7 +99,7 @@ export function ManualTab({ onAdd }: ManualTabProps) {
         </div>
         <div className="flex flex-col gap-4 sm:flex-row">
           <div className="flex-1">
-            <label htmlFor="genre" className="mb-2 block text-lg font-semibold">
+            <label htmlFor="genre" className="mb-2 block font-serif text-lg font-bold">
               장르
             </label>
             <Select
@@ -124,7 +124,7 @@ export function ManualTab({ onAdd }: ManualTabProps) {
             {genre.message && <p className="text-destructive mt-1.5 text-sm">{genre.message}</p>}
           </div>
           <div className="flex-1">
-            <label htmlFor="color" className="mb-2 block text-lg font-semibold">
+            <label htmlFor="color" className="mb-2 block font-serif text-lg font-bold">
               색상
             </label>
             <BookColorPicker

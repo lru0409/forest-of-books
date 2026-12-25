@@ -66,7 +66,7 @@ export function BadgeCollectionModal({ userId, ...gridProps }: BadgeCollectionMo
                 action={
                   <Button
                     size="sm"
-                    className="px-4"
+                    className="px-3.5 py-1.5"
                     onClick={() => {
                       setStatus('loading');
                       setRetryCount((count) => count + 1);

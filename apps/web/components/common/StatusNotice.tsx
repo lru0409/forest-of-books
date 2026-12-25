@@ -6,11 +6,11 @@ type StatusNoticeSize = 'default' | 'sm';
 
 const CLASS_NAMES_BY_SIZE: Record<StatusNoticeSize, { title: string; description: string }> = {
   default: {
-    title: 'mt-5 mb-1.5 text-lg font-semibold',
-    description: 'text-base font-semibold',
+    title: 'mt-5 mb-1.5 text-lg',
+    description: 'text-base',
   },
   sm: {
-    title: 'mt-3 mb-1 text-[15px] font-bold',
+    title: 'mt-3 mb-1 text-[15px]',
     description: 'text-xs',
   },
 };
@@ -42,9 +42,9 @@ export function StatusNotice({
       )}
     >
       {icon}
-      <p className={cn('text-primary', classNames.title)}>{title}</p>
+      <p className={cn('text-primary font-bold', classNames.title)}>{title}</p>
       {description && (
-        <p className={cn('text-secondary', classNames.description, action && 'mb-3')}>
+        <p className={cn('text-secondary font-semibold', classNames.description, action && 'mb-3')}>
           {description}
         </p>
       )}

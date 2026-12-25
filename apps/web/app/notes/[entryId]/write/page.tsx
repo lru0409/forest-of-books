@@ -47,7 +47,7 @@ export default function NoteWritePage() {
             title="기록을 불러오지 못했어요"
             description="잠시 후 다시 시도해주세요."
             action={
-              <Button size="sm" onClick={reload}>
+              <Button size="sm" className="px-3.5 py-1.5" onClick={reload}>
                 다시 시도
               </Button>
             }
@@ -85,7 +85,7 @@ function NoteWriteForm({ entry }: { entry: LibraryEntryDetailItem }) {
         content={
           isDraftKept
             ? '저장하지 않은 내용은 임시저장돼요.\n다음에 다시 열면 불러올 수 있어요.'
-            : '임시저장하지 못해서, 저장하지 않은 내용은 사라져요.'
+            : '임시저장하지 못해서\n저장하지 않은 내용은 사라져요.'
         }
         buttons={[
           <Button key="cancel" variant="outline" onClick={closeDialog}>

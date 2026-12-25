@@ -18,9 +18,9 @@ import { useCommonDialog } from '@/lib/hooks/useCommonDialog';
 import { useAuthStore } from '@/store/authStore';
 import LibraryService from '@/services/library';
 
+import { BookSummary } from './BookSummary';
 import { PanelToolBar } from './PanelToolBar';
 import { ReadingDates, ReadingDatesSkeleton } from './ReadingDates';
-import { BookSummary } from '../BookSummary';
 import { RecordView } from './RecordView';
 
 const PANEL_DEFAULT_WIDTH = 672;

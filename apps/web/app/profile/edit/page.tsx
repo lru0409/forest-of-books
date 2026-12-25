@@ -36,7 +36,7 @@ function EditProfileForm({ user }: { user: Me }) {
       <ProfileFieldsSection fields={profileFields} />
 
       <div role="group" aria-labelledby="preferredGenresLabel">
-        <h2 id="preferredGenresLabel" className="mb-1 block text-lg font-semibold">
+        <h2 id="preferredGenresLabel" className="mb-1 block font-serif text-lg font-bold">
           선호 장르
         </h2>
         <p className="text-secondary mb-4 text-sm">좋아하는 장르를 선택해 주세요.</p>
@@ -49,7 +49,7 @@ function EditProfileForm({ user }: { user: Me }) {
       {submitErrorMessage && <p className="text-destructive mb-4 text-sm">{submitErrorMessage}</p>}
 
       <Button
-        className="w-full"
+        className="w-full text-xl"
         disabled={
           !isDirty ||
           isSubmitting ||

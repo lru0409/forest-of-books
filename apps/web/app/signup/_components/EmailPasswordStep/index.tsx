@@ -54,7 +54,7 @@ export const EmailPasswordStep = () => {
       <div>
         <PageHeader title="계정 만들기" description="이메일과 비밀번호를 입력해 주세요." />
 
-        <label htmlFor="email" className="mb-2 block text-lg font-semibold">
+        <label htmlFor="email" className="mb-2 block font-serif text-lg font-bold">
           이메일
         </label>
         <Input
@@ -131,7 +131,7 @@ export const EmailPasswordStep = () => {
           />
         </div>
 
-        <label htmlFor="password" className="mb-1 block text-lg font-semibold">
+        <label htmlFor="password" className="mb-1 block font-serif text-lg font-bold">
           비밀번호
         </label>
         <p className="text-secondary mb-2 text-sm">* 8~16자의 영문 대소문자, 숫자, 특수문자 조합</p>
@@ -161,7 +161,7 @@ export const EmailPasswordStep = () => {
 
       <Button
         type="submit"
-        className="mt-8 w-full"
+        className="mt-8 w-full text-xl"
         disabled={
           emailCodeVerifyStatus !== 'verified' ||
           passwordFeedback.state === 'error' ||

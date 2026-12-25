@@ -17,7 +17,7 @@ export function BookInfo({ entry }: BookInfoProps) {
       <BookCover coverUrl={coverUrl} title={title} color={color} size="lg" className="shrink-0" />
       <div className="flex min-w-0 flex-1 flex-col items-start">
         <GenreBadge genre={genre} />
-        <h2 className="text-primary font-heading mt-2.5 line-clamp-2 text-xl font-semibold break-keep">
+        <h2 className="text-primary mt-2.5 line-clamp-2 font-serif text-xl font-extrabold break-keep">
           {title}
         </h2>
         <BookMeta

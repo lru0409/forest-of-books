@@ -34,7 +34,9 @@ export function Item({ item, index = 0 }: ItemProps) {
       <div className="w-1.5" style={{ backgroundColor: color }} />
       <div className="flex flex-1 gap-3 p-4">
         <div className="flex flex-1 flex-col gap-1">
-          <h3 className="text-primary line-clamp-2 text-base leading-5.5 font-semibold">{title}</h3>
+          <h3 className="text-primary line-clamp-2 font-serif text-base leading-5.5 font-extrabold">
+            {title}
+          </h3>
           <p className="text-secondary line-clamp-1 text-sm">{author}</p>
 
           <div className="mt-auto flex items-center gap-1.5">

@@ -30,8 +30,10 @@ export default function SignupCompletePage() {
           </div>
 
           <div className="animate-emerge flex flex-col items-center gap-5 delay-300">
-            <h1 className="text-4xl font-bold tracking-tight text-[#2d4f2b]">환영합니다</h1>
-            <p className="text-center text-base leading-relaxed text-[#7d977b]">
+            <h1 className="font-serif text-4xl font-bold tracking-tight text-[#2d4f2b]">
+              환영합니다
+            </h1>
+            <p className="text-secondary text-center leading-relaxed">
               회원가입이 완료되었습니다.
               <br />
               책의 숲에서 나만의 독서 여정을 지금 시작해 보세요.

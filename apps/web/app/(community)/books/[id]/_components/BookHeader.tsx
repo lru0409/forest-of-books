@@ -34,7 +34,7 @@ export function BookHeader({ book }: { book: BookDetail }) {
         />
       </div>
 
-      <dl className="col-span-2 flex items-end gap-6 sm:col-span-1 sm:col-start-2 sm:self-end">
+      <dl className="divide-primary/15 col-span-2 flex divide-x sm:col-span-1 sm:col-start-2 sm:self-end">
         <BookStat
           label="평균 별점"
           value={
@@ -82,7 +82,7 @@ export function BookHeader({ book }: { book: BookDetail }) {
 
 function BookStat({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="flex flex-col-reverse gap-0.5">
+    <div className="flex flex-col-reverse items-center gap-1 px-5 first:pl-0 last:pr-0">
       <dt className="text-secondary text-xs">{label}</dt>
       <dd className="text-primary font-serif text-2xl leading-none font-bold tabular-nums">
         {value}
@@ -106,10 +106,10 @@ export function BookHeaderSkeleton() {
         <Skeleton className="h-5 w-3/5 sm:h-6" />
       </div>
 
-      <div className="col-span-2 flex items-end gap-6 sm:col-span-1 sm:col-start-2 sm:self-end">
-        <Skeleton className="h-10.5 w-12" />
-        <Skeleton className="h-10.5 w-10" />
-        <Skeleton className="h-10.5 w-10" />
+      <div className="col-span-2 flex gap-10 sm:col-span-1 sm:col-start-2 sm:self-end">
+        <Skeleton className="h-11 w-14" />
+        <Skeleton className="h-11 w-9" />
+        <Skeleton className="h-11 w-9" />
       </div>
 
       <div className="col-span-2 flex flex-col gap-2.5">

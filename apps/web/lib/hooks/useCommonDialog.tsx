@@ -73,7 +73,7 @@ export function useCommonDialog() {
   const showTooManyRequests = useCallback(() => openAlert(TOO_MANY_REQUESTS_MESSAGE), [openAlert]);
 
   const showUnavailableNote = useCallback(
-    () => openAlert('비공개로 전환되었거나 삭제된 노트예요.'),
+    () => openAlert('비공개로 전환되었거나\n삭제된 노트예요.'),
     [openAlert],
   );
 

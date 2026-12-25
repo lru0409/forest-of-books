@@ -83,7 +83,7 @@ export function ProfileCard({
       </div>
 
       <div className="mb-6 flex flex-col gap-0.5">
-        <p className="text-background text-xl font-semibold">{user.nickname}</p>
+        <p className="text-background font-serif text-xl font-bold">{user.nickname}</p>
         {user.bio && <p className="text-primary-foreground text-sm">&quot;{user.bio}&quot;</p>}
       </div>
 
@@ -91,7 +91,9 @@ export function ProfileCard({
         <div className="flex justify-between gap-2">
           <div className="flex-1 rounded-xl bg-black/30 py-3">
             <p className="text-primary-foreground mb-1 text-xs">등록한 책</p>
-            <b className="text-lg text-white">{formatCount(bookCount, { compact: true })}</b>
+            <b className="font-serif text-lg font-extrabold text-white">
+              {formatCount(bookCount, { compact: true })}
+            </b>
           </div>
           <button
             type="button"
@@ -108,7 +110,7 @@ export function ProfileCard({
             }
           >
             <p className="text-primary-foreground mb-1 text-xs">팔로워</p>
-            <b className="text-lg text-white">
+            <b className="font-serif text-lg font-extrabold text-white">
               {formatCount(user.followerCount, { compact: true })}
             </b>
           </button>
@@ -127,7 +129,7 @@ export function ProfileCard({
             }
           >
             <p className="text-primary-foreground mb-1 text-xs">팔로잉</p>
-            <b className="text-lg text-white">
+            <b className="font-serif text-lg font-extrabold text-white">
               {formatCount(user.followingCount, { compact: true })}
             </b>
           </button>

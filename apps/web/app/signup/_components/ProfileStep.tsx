@@ -6,7 +6,7 @@ import { Button } from '@/components/ui';
 import { PageHeader, ProfileFieldsSection } from '@/components/common';
 import useProfileFields from '@/lib/hooks/useProfileFields';
 import { useSignupStore } from '@/store/signupStore';
-import { Step } from '../../constants';
+import { Step } from '../constants';
 
 export const ProfileStep = () => {
   const router = useRouter();
@@ -45,7 +45,7 @@ export const ProfileStep = () => {
 
       <Button
         type="submit"
-        className="mt-8 w-full"
+        className="mt-8 w-full text-xl"
         disabled={
           nickname.checkStatus !== 'available' ||
           profileImage.isUploading ||

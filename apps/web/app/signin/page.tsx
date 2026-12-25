@@ -71,7 +71,7 @@ export default function SignIn() {
     <Container className="flex w-full justify-center">
       <div className="flex min-h-170 w-125 flex-col justify-center">
         {/* 브랜드 */}
-        <h1 className="mb-14 text-center text-5xl font-bold">책의 숲</h1>
+        <h1 className="mb-14 text-center font-serif text-5xl font-bold">책의 숲</h1>
 
         {/* 로그인 폼 */}
         <form onSubmit={handleLogin}>
@@ -103,7 +103,7 @@ export default function SignIn() {
           <div className="relative mb-6">
             <Button
               type="submit"
-              className="w-full"
+              className="w-full text-xl"
               isLoading={isSubmitting}
               disabled={!email || !password}
             >

@@ -42,7 +42,7 @@ export function BookSummary({
     <div className="flex gap-5">
       <BookCover coverUrl={item.coverUrl} title={item.title} color={item.color} size="lg" />
       <div className="flex-1 pt-1">
-        <h2 className="text-primary font-heading line-clamp-2 text-xl font-semibold">
+        <h2 className="text-primary line-clamp-2 font-serif text-xl font-extrabold">
           {item.title}
         </h2>
         <BookMeta

@@ -23,7 +23,9 @@ interface PrefillBookProps {
 export function PrefillBook({ bookId }: PrefillBookProps) {
   return (
     <>
-      <p className="text-secondary mb-4 text-base">이 책을 내 서재에 등록할게요.</p>
+      <p className="text-secondary mb-4 font-serif text-base font-semibold">
+        이 책을 내 서재에 등록할게요.
+      </p>
       <div className="flex flex-1 flex-col">
         <PrefillContent bookId={bookId} />
       </div>
@@ -120,7 +122,9 @@ function PrefillForm({ book }: { book: BookDetail }) {
         <div className="border-primary/15 bg-primary/5 flex items-center gap-4 rounded-xl border p-4">
           <BookCover coverUrl={book.coverUrl} title={book.title} size="lg" className="shrink-0" />
           <div className="flex min-w-0 flex-col gap-1">
-            <p className="line-clamp-2 text-lg font-semibold break-keep">{book.title}</p>
+            <p className="line-clamp-2 font-serif text-lg font-extrabold break-keep">
+              {book.title}
+            </p>
             <BookMeta
               author={book.author}
               publisher={book.publisher}
@@ -130,7 +134,7 @@ function PrefillForm({ book }: { book: BookDetail }) {
           </div>
         </div>
         <div>
-          <label htmlFor="color" className="mb-2 block text-lg font-semibold">
+          <label htmlFor="color" className="mb-2 block font-serif text-lg font-bold">
             색상
           </label>
           <BookColorPicker id="color" value={color} onChange={setColor} disabled={isSubmitting} />

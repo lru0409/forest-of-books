@@ -16,7 +16,6 @@ export { NoteActions, NoteActionsSkeleton } from './NoteActions';
 export { NoteCard, NoteCardSkeleton } from './NoteCard';
 export { PageHeader } from './PageHeader';
 export { ProfileFieldsSection } from './ProfileFieldsSection';
-export { ProfileImageOverlay } from './ProfileImageOverlay';
 export { SearchInput } from './SearchInput';
 export {
   SegmentedToggle,

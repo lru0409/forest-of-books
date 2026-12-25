@@ -53,7 +53,7 @@ export function SearchResults({ query, onSelect, onGoToManual }: SearchResultsPr
         title="검색 결과가 없어요."
         description="직접 입력해서 등록해주세요"
         action={
-          <Button size="sm" className="mt-2" onClick={onGoToManual}>
+          <Button size="sm" className="mt-2 px-3.5 py-1.5" onClick={onGoToManual}>
             직접 입력하기
           </Button>
         }

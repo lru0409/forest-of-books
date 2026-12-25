@@ -15,7 +15,7 @@ export function LoadingScreen({ message = '로딩 중...', className }: LoadingS
       )}
     >
       <Spinner className="text-primary size-10" />
-      <p className="text-foreground text-lg font-semibold">{message}</p>
+      <p className="text-foreground font-serif text-lg font-bold">{message}</p>
     </div>
   );
 }
