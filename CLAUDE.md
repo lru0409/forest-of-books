@@ -36,6 +36,8 @@ pnpm add -w <pkg>                # 루트에
 - **Prettier**: singleQuote, trailingComma: all, printWidth: 100, tabWidth: 2
 - **TypeScript**: strict mode, no any
 - **공유 설정 패키지**: `@repo/eslint-config`, `@repo/typescript-config` 사용
+- **네이밍**: 이름만 보고 용도를 구분할 수 있게 짓는다. 새 코드의 이름이 기존 코드와 상충되거나 헷갈리면, 새 이름만 맞추지 말고 기존 코드의 이름 변경도 고려한다 (예: `sendPasswordResetCode`를 추가하면 기존 `sendCode`는 `sendSignupCode`로 변경)
+- **기존 구조 참고**: 새 훅이나 컴포넌트를 만들기 전에 비슷한 기존 훅·컴포넌트를 먼저 찾아 상태 관리, 반환값, 핸들러 구조를 맞춘다. 기존 코드에 없는 타입, 상수, 헬퍼는 꼭 필요할 때만 추가한다 (예: 폼 훅은 `useChangePasswordForm`, `useManualBookForm` 참고)
 
 ## MVP 범위 (Phase 1)
 

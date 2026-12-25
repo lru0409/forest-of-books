@@ -17,11 +17,13 @@ type MockAuthService = {
   socialRegister: jest.Mock;
   register: jest.Mock;
   login: jest.Mock;
+  resetPassword: jest.Mock;
 };
 
 type MockEmailVerificationService = {
-  sendCode: jest.Mock;
-  verifyCode: jest.Mock;
+  sendSignupCode: jest.Mock;
+  verifySignupCode: jest.Mock;
+  sendPasswordResetCode: jest.Mock;
 };
 
 const createMockAuthService = (): MockAuthService => ({
@@ -34,11 +36,13 @@ const createMockAuthService = (): MockAuthService => ({
   socialRegister: jest.fn(),
   register: jest.fn(),
   login: jest.fn(),
+  resetPassword: jest.fn(),
 });
 
 const createMockEmailVerificationService = (): MockEmailVerificationService => ({
-  sendCode: jest.fn(),
-  verifyCode: jest.fn(),
+  sendSignupCode: jest.fn(),
+  verifySignupCode: jest.fn(),
+  sendPasswordResetCode: jest.fn(),
 });
 
 const makeRes = () =>
@@ -192,32 +196,32 @@ describe('AuthController', () => {
   });
 
   // ─────────────────────────────────────────────
-  // sendEmailVerificationCode
+  // sendSignupCode
   // ─────────────────────────────────────────────
-  describe('sendEmailVerificationCode', () => {
-    it('sendCode 호출 후 null 반환', async () => {
-      mockEmailVerificationService.sendCode.mockResolvedValue(undefined);
+  describe('sendSignupCode', () => {
+    it('sendSignupCode 호출 후 null 반환', async () => {
+      mockEmailVerificationService.sendSignupCode.mockResolvedValue(undefined);
 
-      const result = await controller.sendEmailVerificationCode({ email: 'test@example.com' });
+      const result = await controller.sendSignupCode({ email: 'test@example.com' });
 
-      expect(mockEmailVerificationService.sendCode).toHaveBeenCalledWith('test@example.com');
+      expect(mockEmailVerificationService.sendSignupCode).toHaveBeenCalledWith('test@example.com');
       expect(result).toBeNull();
     });
   });
 
   // ─────────────────────────────────────────────
-  // verifyEmailCode
+  // verifySignupCode
   // ─────────────────────────────────────────────
-  describe('verifyEmailCode', () => {
-    it('verifyCode 호출 후 null 반환', async () => {
-      mockEmailVerificationService.verifyCode.mockResolvedValue(undefined);
+  describe('verifySignupCode', () => {
+    it('verifySignupCode 호출 후 null 반환', async () => {
+      mockEmailVerificationService.verifySignupCode.mockResolvedValue(undefined);
 
-      const result = await controller.verifyEmailCode({
+      const result = await controller.verifySignupCode({
         email: 'test@example.com',
         code: '123456',
       });
 
-      expect(mockEmailVerificationService.verifyCode).toHaveBeenCalledWith(
+      expect(mockEmailVerificationService.verifySignupCode).toHaveBeenCalledWith(
         'test@example.com',
         '123456',
       );
@@ -292,7 +296,9 @@ describe('AuthController', () => {
       const req = { cookies: { social_pending_token: 'pending.token' } } as unknown as Request;
       const res = makeRes();
 
-      await expect(controller.socialRegister(body, req, res)).rejects.toThrow('registration failed');
+      await expect(controller.socialRegister(body, req, res)).rejects.toThrow(
+        'registration failed',
+      );
       expect(res.clearCookie).toHaveBeenCalledWith('social_pending_token');
     });
   });
@@ -331,6 +337,29 @@ describe('AuthController', () => {
 
       expect(mockAuthService.login).toHaveBeenCalledWith(body);
       expect(result).toEqual({ token: 'user.jwt' });
+    });
+  });
+
+  // ─────────────────────────────────────────────
+  // sendPasswordResetCode / resetPassword
+  // ─────────────────────────────────────────────
+  describe('sendPasswordResetCode', () => {
+    it('sendPasswordResetCode 호출', async () => {
+      await controller.sendPasswordResetCode({ email: 'user@example.com' });
+
+      expect(mockEmailVerificationService.sendPasswordResetCode).toHaveBeenCalledWith(
+        'user@example.com',
+      );
+    });
+  });
+
+  describe('resetPassword', () => {
+    it('resetPassword 호출', async () => {
+      const body = { email: 'user@example.com', code: '123456', newPassword: 'NewPassword1!' };
+
+      await controller.resetPassword(body);
+
+      expect(mockAuthService.resetPassword).toHaveBeenCalledWith(body);
     });
   });
 });

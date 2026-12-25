@@ -56,6 +56,12 @@ pnpm dlx shadcn@latest add <component>   # apps/web 디렉토리에서 실행
 - 커서 목록은 `useCursorList`의 `viewState`(`loading | error | empty | results`)를 쓴다.
 - 새 상태 이름을 만들기 전에 비슷한 기존 훅을 먼저 확인하고 맞춘다.
 
+## API 실패 처리
+
+- 실패 종류는 `statusCode`로 먼저 나눈다. 그 요청에서 같은 `statusCode`가 여러 실패에 쓰일 때만 `errorCode`를 함께 검사한다. `errorCode`만으로 나누지 않는다.
+  - 예: 404가 '가입되지 않은 이메일' 하나뿐이면 `result.statusCode === 404`
+  - 예: 400이 여러 개면 `result.statusCode === 400 && result.errorCode === 'EMAIL_VERIFICATION_CODE_MISMATCH'`
+
 ## 웹 표준 & 접근성
 
 - 시맨틱 HTML 태그 우선 (`<main>`, `<nav>`, `<article>` 등)

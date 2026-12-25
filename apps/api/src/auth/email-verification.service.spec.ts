@@ -5,6 +5,7 @@ import {
   HttpException,
   HttpStatus,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -16,7 +17,7 @@ import {
 } from './email-verification.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
-// nodemailer는 sendVerificationEmail 내부에서 직접 생성되므로 DI로 주입 불가, 모듈 전체를 mock
+// nodemailer는 sendCodeEmail 내부에서 직접 생성되므로 DI로 주입 불가, 모듈 전체를 mock
 jest.mock('nodemailer', () => ({
   createTransport: jest.fn().mockReturnValue({
     sendMail: jest.fn().mockResolvedValue({}),
@@ -95,13 +96,13 @@ describe('EmailVerificationService', () => {
   });
 
   // ─────────────────────────────────────────────
-  // sendCode
+  // sendSignupCode
   // ─────────────────────────────────────────────
-  describe('sendCode', () => {
+  describe('sendSignupCode', () => {
     it('이미 가입된 이메일이면 ConflictException', async () => {
       mockPrisma.user.findUnique.mockResolvedValue({ id: '1' });
 
-      await expect(service.sendCode('test@example.com')).rejects.toThrow(ConflictException);
+      await expect(service.sendSignupCode('test@example.com')).rejects.toThrow(ConflictException);
 
       expect(mockPrisma.emailVerificationCode.create).not.toHaveBeenCalled();
     });
@@ -110,7 +111,7 @@ describe('EmailVerificationService', () => {
       mockPrisma.user.findUnique.mockResolvedValue(null);
       mockPrisma.emailVerificationCode.create.mockResolvedValue(makeCode());
 
-      await service.sendCode('test@example.com');
+      await service.sendSignupCode('test@example.com');
 
       expect(mockPrisma.emailVerificationCode.deleteMany).toHaveBeenCalledWith({
         where: { email: 'test@example.com' },
@@ -132,7 +133,7 @@ describe('EmailVerificationService', () => {
         }),
       );
 
-      const err = await service.sendCode('test@example.com').catch((e) => e);
+      const err = await service.sendSignupCode('test@example.com').catch((e) => e);
       expect(err).toBeInstanceOf(HttpException);
       expect(err.getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
       expect(err.response).toMatchObject({ errorCode: 'EMAIL_SEND_COOLDOWN' });
@@ -153,7 +154,7 @@ describe('EmailVerificationService', () => {
       );
       mockPrisma.emailVerificationCode.create.mockResolvedValue(makeCode());
 
-      await service.sendCode('test@example.com');
+      await service.sendSignupCode('test@example.com');
 
       expect(mockPrisma.emailVerificationCode.deleteMany).toHaveBeenCalledWith({
         where: { email: 'test@example.com' },
@@ -171,7 +172,7 @@ describe('EmailVerificationService', () => {
       mockPrisma.user.findUnique.mockResolvedValue(null);
       mockPrisma.emailVerificationCode.create.mockResolvedValue(makeCode());
 
-      await service.sendCode('  TEST@Example.COM  ');
+      await service.sendSignupCode('  TEST@Example.COM  ');
 
       expect(mockPrisma.user.findUnique).toHaveBeenCalledWith({
         where: { email: 'test@example.com' },
@@ -198,7 +199,7 @@ describe('EmailVerificationService', () => {
       mockPrisma.user.findUnique.mockResolvedValue(null);
       mockPrisma.emailVerificationCode.create.mockResolvedValue(makeCode({ id: 99 }));
 
-      await expect(serviceWithMissingConfig.sendCode('test@example.com')).rejects.toThrow(
+      await expect(serviceWithMissingConfig.sendSignupCode('test@example.com')).rejects.toThrow(
         InternalServerErrorException,
       );
     });
@@ -212,7 +213,7 @@ describe('EmailVerificationService', () => {
         sendMail: jest.fn().mockRejectedValue(new Error('SMTP error')),
       });
 
-      await expect(service.sendCode('test@example.com')).rejects.toThrow(
+      await expect(service.sendSignupCode('test@example.com')).rejects.toThrow(
         InternalServerErrorException,
       );
 
@@ -223,23 +224,85 @@ describe('EmailVerificationService', () => {
   });
 
   // ─────────────────────────────────────────────
-  // verifyCode
+  // sendPasswordResetCode
   // ─────────────────────────────────────────────
-  describe('verifyCode', () => {
+  describe('sendPasswordResetCode', () => {
+    it('가입되지 않은 이메일이면 NotFoundException (EMAIL_NOT_REGISTERED)', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(null);
+
+      const err = await service.sendPasswordResetCode('test@example.com').catch((e) => e);
+      expect(err).toBeInstanceOf(NotFoundException);
+      expect(err.response).toMatchObject({ errorCode: 'EMAIL_NOT_REGISTERED' });
+      expect(mockPrisma.emailVerificationCode.create).not.toHaveBeenCalled();
+    });
+
+    it('정상 케이스: 이메일 정규화 후 새 코드 생성 + 재설정 메일 발송', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({ id: 'user-1' });
+      mockPrisma.emailVerificationCode.create.mockResolvedValue(makeCode());
+      const sendMail = jest.fn().mockResolvedValue({});
+      jest.requireMock('nodemailer').createTransport.mockReturnValueOnce({ sendMail });
+
+      await service.sendPasswordResetCode('  TEST@Example.COM  ');
+
+      expect(mockPrisma.user.findUnique).toHaveBeenCalledWith({
+        where: { email: 'test@example.com' },
+      });
+      expect(mockPrisma.emailVerificationCode.create).toHaveBeenCalledWith({
+        data: {
+          email: 'test@example.com',
+          codeHash: expect.any(String),
+          expiresAt: expect.any(Date),
+        },
+      });
+      expect(sendMail.mock.calls[0][0].to).toBe('test@example.com');
+      expect(sendMail.mock.calls[0][0].subject).toBe('책의 숲 - 비밀번호 재설정 코드');
+    });
+
+    it('재발송 대기 시간 안에 요청하면 429 + EMAIL_SEND_COOLDOWN', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({ id: 'user-1' });
+      mockPrisma.emailVerificationCode.findFirst.mockResolvedValue(makeCode());
+
+      const err = await service.sendPasswordResetCode('test@example.com').catch((e) => e);
+      expect(err).toBeInstanceOf(HttpException);
+      expect(err.getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
+      expect(err.response).toMatchObject({ errorCode: 'EMAIL_SEND_COOLDOWN' });
+      expect(mockPrisma.emailVerificationCode.create).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─────────────────────────────────────────────
+  // validateCode
+  // ─────────────────────────────────────────────
+  describe('validateCode', () => {
+    it('코드 일치 시 인증 표시 없이 레코드 반환', async () => {
+      const code = makeCode({ codeHash: await bcrypt.hash('123456', 10) });
+      mockPrisma.emailVerificationCode.findFirst.mockResolvedValue(code);
+
+      await expect(service.validateCode('test@example.com', '123456')).resolves.toEqual(code);
+      expect(mockPrisma.emailVerificationCode.update).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─────────────────────────────────────────────
+  // verifySignupCode
+  // ─────────────────────────────────────────────
+  describe('verifySignupCode', () => {
     it('미소비·미인증 코드가 없으면 BadRequestException (EMAIL_VERIFICATION_CODE_NOT_FOUND)', async () => {
       mockPrisma.emailVerificationCode.findFirst.mockResolvedValue(null);
 
-      const err = await service.verifyCode('test@example.com', '123456').catch((e) => e);
+      const err = await service.verifySignupCode('test@example.com', '123456').catch((e) => e);
       expect(err).toBeInstanceOf(BadRequestException);
       expect(err.response).toMatchObject({ errorCode: 'EMAIL_VERIFICATION_CODE_NOT_FOUND' });
     });
 
-    it('만료된 코드면 GoneException + 해당 코드 삭제', async () => {
+    it('만료된 코드면 GoneException (EMAIL_VERIFICATION_CODE_EXPIRED) + 해당 코드 삭제', async () => {
       mockPrisma.emailVerificationCode.findFirst.mockResolvedValue(
         makeCode({ expiresAt: new Date(Date.now() - 1000) }),
       );
 
-      await expect(service.verifyCode('test@example.com', '123456')).rejects.toThrow(GoneException);
+      const err = await service.verifySignupCode('test@example.com', '123456').catch((e) => e);
+      expect(err).toBeInstanceOf(GoneException);
+      expect(err.response).toMatchObject({ errorCode: 'EMAIL_VERIFICATION_CODE_EXPIRED' });
 
       expect(mockPrisma.emailVerificationCode.delete).toHaveBeenCalledWith({
         where: { id: 1 },
@@ -252,7 +315,7 @@ describe('EmailVerificationService', () => {
         makeCode({ codeHash: hashedCode, attemptCount: 2 }),
       );
 
-      const err = await service.verifyCode('test@example.com', '000000').catch((e) => e);
+      const err = await service.verifySignupCode('test@example.com', '000000').catch((e) => e);
       expect(err).toBeInstanceOf(BadRequestException);
       expect(err.response).toMatchObject({ errorCode: 'EMAIL_VERIFICATION_CODE_MISMATCH' });
 
@@ -268,7 +331,7 @@ describe('EmailVerificationService', () => {
         makeCode({ codeHash: hashedCode, attemptCount: 4 }),
       );
 
-      await expect(service.verifyCode('test@example.com', '000000')).rejects.toThrow(
+      await expect(service.verifySignupCode('test@example.com', '000000')).rejects.toThrow(
         BadRequestException,
       );
 
@@ -284,7 +347,7 @@ describe('EmailVerificationService', () => {
         makeCode({ codeHash: hashedCode }),
       );
 
-      await service.verifyCode('test@example.com', validCode);
+      await service.verifySignupCode('test@example.com', validCode);
 
       expect(mockPrisma.emailVerificationCode.update).toHaveBeenCalledWith({
         where: { id: 1 },
@@ -312,14 +375,14 @@ describe('EmailVerificationService', () => {
   });
 
   // ─────────────────────────────────────────────
-  // findValidVerifiedCode
+  // findVerifiedSignupCode
   // ─────────────────────────────────────────────
-  describe('findValidVerifiedCode', () => {
+  describe('findVerifiedSignupCode', () => {
     it('verified + 미소비 코드 반환 (만료 여부 무관)', async () => {
       const code = makeCode({ verifiedAt: new Date() });
       mockPrisma.emailVerificationCode.findFirst.mockResolvedValue(code);
 
-      const result = await service.findValidVerifiedCode('test@example.com');
+      const result = await service.findVerifiedSignupCode('test@example.com');
 
       expect(result).toEqual(code);
       expect(mockPrisma.emailVerificationCode.findFirst).toHaveBeenCalledWith({
@@ -338,7 +401,7 @@ describe('EmailVerificationService', () => {
       });
       mockPrisma.emailVerificationCode.findFirst.mockResolvedValue(expiredButVerified);
 
-      const result = await service.findValidVerifiedCode('test@example.com');
+      const result = await service.findVerifiedSignupCode('test@example.com');
 
       expect(result).toEqual(expiredButVerified);
     });
@@ -346,7 +409,7 @@ describe('EmailVerificationService', () => {
     it('해당 코드 없으면 null 반환', async () => {
       mockPrisma.emailVerificationCode.findFirst.mockResolvedValue(null);
 
-      const result = await service.findValidVerifiedCode('test@example.com');
+      const result = await service.findVerifiedSignupCode('test@example.com');
 
       expect(result).toBeNull();
     });

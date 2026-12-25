@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -137,7 +138,7 @@ export class AuthService {
     }
 
     const emailVerificationCode =
-      await this.emailVerificationService.findValidVerifiedCode(normalizedEmail);
+      await this.emailVerificationService.findVerifiedSignupCode(normalizedEmail);
     if (!emailVerificationCode) {
       throw new BadRequestException({
         errorCode: 'EMAIL_NOT_VERIFIED',
@@ -184,5 +185,24 @@ export class AuthService {
     }
 
     return this.issueToken(user.id);
+  }
+
+  // 비밀번호 재설정
+  async resetPassword(data: { email: string; code: string; newPassword: string }): Promise<void> {
+    const user = await this.findUserByEmail(data.email);
+    if (!user) {
+      throw new NotFoundException({
+        errorCode: 'EMAIL_NOT_REGISTERED',
+        message: '가입되지 않은 이메일입니다.',
+      });
+    }
+
+    const { id: codeId } = await this.emailVerificationService.validateCode(data.email, data.code);
+
+    const hashedPassword = await bcrypt.hash(data.newPassword, 10);
+    await this.prisma.$transaction([
+      this.prisma.emailVerificationCode.delete({ where: { id: codeId } }),
+      this.prisma.user.update({ where: { id: user.id }, data: { password: hashedPassword } }),
+    ]);
   }
 }

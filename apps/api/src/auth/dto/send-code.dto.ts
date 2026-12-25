@@ -1,6 +1,6 @@
 import { IsEmail } from 'class-validator';
 
-export class SendEmailVerificationCodeDto {
+export class SendCodeDto {
   @IsEmail()
   email!: string;
 }

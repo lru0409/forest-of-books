@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Injectable,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
@@ -21,6 +22,20 @@ const EMAIL_VERIFICATION_CODE_MAX_ATTEMPTS = 5;
 const EMAIL_VERIFICATION_CODE_LENGTH = 6;
 export const EMAIL_VERIFICATION_RESEND_COOLDOWN_MS = 60 * 1000; // 같은 이메일 재발송 대기 시간
 
+interface VerificationMail {
+  subject: string;
+  description: string;
+}
+
+const SIGNUP_MAIL: VerificationMail = {
+  subject: '책의 숲 - 이메일 인증 코드',
+  description: '이메일 주소 확인을 위한 인증 코드입니다.',
+};
+const PASSWORD_RESET_MAIL: VerificationMail = {
+  subject: '책의 숲 - 비밀번호 재설정 코드',
+  description: '비밀번호 재설정을 위한 인증 코드입니다.',
+};
+
 @Injectable()
 export class EmailVerificationService {
   constructor(
@@ -32,13 +47,13 @@ export class EmailVerificationService {
     return email.trim().toLowerCase();
   }
 
-  private generateEmailVerificationCode() {
+  private generateCode() {
     return randomInt(0, 10 ** EMAIL_VERIFICATION_CODE_LENGTH)
       .toString()
       .padStart(EMAIL_VERIFICATION_CODE_LENGTH, '0');
   }
 
-  private async sendVerificationEmail(email: string, code: string) {
+  private async sendCodeEmail(email: string, code: string, mail: VerificationMail) {
     const host = this.configService.get<string>('API_SMTP_HOST');
     const port = Number(this.configService.get<string>('API_SMTP_PORT'));
     const user = this.configService.get<string>('API_SMTP_USER');
@@ -60,13 +75,14 @@ export class EmailVerificationService {
       from,
       to: email,
       messageId: `<${randomUUID()}@forest-of-books>`,
-      subject: '책의 숲 - 이메일 인증 코드',
-      text: `인증 코드는 ${code}입니다. 10분 안에 입력해 주세요.`,
-      html: generateVerificationEmailHtml(code),
+      subject: mail.subject,
+      text: `${mail.description} 인증 코드는 ${code}입니다. 10분 안에 입력해 주세요.`,
+      html: generateVerificationEmailHtml(code, mail.description),
     });
   }
 
-  async sendCode(email: string) {
+  // 회원가입용 코드 발송
+  async sendSignupCode(email: string) {
     const normalizedEmail = this.normalizeEmail(email);
     const existingEmailUser = await this.prisma.user.findUnique({
       where: { email: normalizedEmail },
@@ -75,6 +91,24 @@ export class EmailVerificationService {
       throw new ConflictException('이미 가입된 이메일입니다.');
     }
 
+    await this.issueCode(normalizedEmail, SIGNUP_MAIL);
+  }
+
+  // 비밀번호 재설정용 코드 발송
+  async sendPasswordResetCode(email: string) {
+    const normalizedEmail = this.normalizeEmail(email);
+    const user = await this.prisma.user.findUnique({ where: { email: normalizedEmail } });
+    if (!user) {
+      throw new NotFoundException({
+        errorCode: 'EMAIL_NOT_REGISTERED',
+        message: '가입되지 않은 이메일입니다.',
+      });
+    }
+
+    await this.issueCode(normalizedEmail, PASSWORD_RESET_MAIL);
+  }
+
+  private async issueCode(normalizedEmail: string, mail: VerificationMail) {
     const now = new Date();
     const latestCode = await this.prisma.emailVerificationCode.findFirst({
       where: { email: normalizedEmail },
@@ -93,7 +127,7 @@ export class EmailVerificationService {
       );
     }
 
-    const code = this.generateEmailVerificationCode();
+    const code = this.generateCode();
     const codeHash = await bcrypt.hash(code, 10);
 
     await this.prisma.emailVerificationCode.deleteMany({
@@ -109,7 +143,7 @@ export class EmailVerificationService {
     });
 
     try {
-      await this.sendVerificationEmail(normalizedEmail, code);
+      await this.sendCodeEmail(normalizedEmail, code, mail);
     } catch (error) {
       await this.prisma.emailVerificationCode.delete({
         where: { id: emailVerificationCode.id },
@@ -121,7 +155,15 @@ export class EmailVerificationService {
     }
   }
 
-  async verifyCode(email: string, code: string) {
+  async verifySignupCode(email: string, code: string) {
+    const { id } = await this.validateCode(email, code);
+    await this.prisma.emailVerificationCode.update({
+      where: { id },
+      data: { verifiedAt: new Date() },
+    });
+  }
+
+  async validateCode(email: string, code: string) {
     const now = new Date();
 
     // 유효한 이메일 인증 코드를 찾을 수 없는 경우
@@ -142,7 +184,10 @@ export class EmailVerificationService {
       await this.prisma.emailVerificationCode.delete({
         where: { id: emailVerificationCode.id },
       });
-      throw new GoneException('이메일 인증 코드가 만료되었습니다.');
+      throw new GoneException({
+        errorCode: 'EMAIL_VERIFICATION_CODE_EXPIRED',
+        message: '이메일 인증 코드가 만료되었습니다.',
+      });
     }
 
     // 인증 코드가 email로 전송한 코드와 일치하지 않는 경우
@@ -169,14 +214,10 @@ export class EmailVerificationService {
       });
     }
 
-    // 인증 코드가 검증된 경우
-    await this.prisma.emailVerificationCode.update({
-      where: { id: emailVerificationCode.id },
-      data: { verifiedAt: now },
-    });
+    return emailVerificationCode;
   }
 
-  async findValidVerifiedCode(email: string) {
+  async findVerifiedSignupCode(email: string) {
     return this.prisma.emailVerificationCode.findFirst({
       where: { email: this.normalizeEmail(email), verifiedAt: { not: null } },
       orderBy: { verifiedAt: 'desc' },

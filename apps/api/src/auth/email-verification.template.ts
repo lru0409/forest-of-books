@@ -1,4 +1,4 @@
-export function generateVerificationEmailHtml(code: string): string {
+export function generateVerificationEmailHtml(code: string, description: string): string {
   return `<!DOCTYPE html>
 <html lang="ko">
   <head>
@@ -17,7 +17,7 @@ export function generateVerificationEmailHtml(code: string): string {
       </div>
       <div style="padding:40px;text-align:center">
         <p style="color:#2d4a3e;font-size:18px;margin:0 0 4px;line-height:1.8">
-          이메일 주소 확인을 위한 인증 코드입니다.
+          ${description}
         </p>
         <p style="color:#7a8f85;font-size:15px;margin:0 0 32px;line-height:1.8">
           10분 안에 입력하지 않으면 코드가 만료됩니다.

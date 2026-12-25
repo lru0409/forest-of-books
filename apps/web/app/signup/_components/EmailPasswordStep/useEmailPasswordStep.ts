@@ -1,6 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
-import { isValidEmail, isValidPassword, TOO_MANY_REQUESTS_MESSAGE } from '@/lib';
+import {
+  EMAIL_CODE_RESEND_COOLDOWN_MS,
+  isValidEmail,
+  isValidPassword,
+  TOO_MANY_REQUESTS_MESSAGE,
+  useResendCooldown,
+} from '@/lib';
 import authService from '@/services/auth';
 import type { InputState } from '@/components/ui/input';
 import { useSignupStore } from '@/store/signupStore';
@@ -24,9 +30,6 @@ type EmailCodeVerifyStatus =
   | 'tooManyRequests'
   | 'failed';
 
-// 같은 이메일로 인증 코드를 다시 보내기까지 기다리는 시간
-const EMAIL_CODE_RESEND_COOLDOWN_MS = 60 * 1000;
-
 type EmailCodeVerifyAttempt = {
   attemptCount: number;
   maxAttempts: number;
@@ -48,24 +51,11 @@ function useEmailPasswordStep(
     useState<EmailCodeVerifyAttempt | null>(null);
 
   const [hasSentEmailCode, setHasSentEmailCode] = useState(false);
-  const [resendAvailableAt, setResendAvailableAt] = useState<number | null>(null);
-  const [now, setNow] = useState(() => Date.now());
-
-  const resendRemainingSeconds = (() => {
-    if (resendAvailableAt === null) return 0;
-    const remainingSeconds = Math.ceil((resendAvailableAt - now) / 1000);
-    return Math.max(0, remainingSeconds);
-  })();
-
-  useEffect(() => {
-    if (resendAvailableAt === null) return;
-    const intervalId = setInterval(() => {
-      const current = Date.now();
-      setNow(current);
-      if (current >= resendAvailableAt) clearInterval(intervalId);
-    }, 1000);
-    return () => clearInterval(intervalId);
-  }, [resendAvailableAt]);
+  const {
+    remainingSeconds: resendRemainingSeconds,
+    start: startResendCooldown,
+    reset: resetResendCooldown,
+  } = useResendCooldown(EMAIL_CODE_RESEND_COOLDOWN_MS);
 
   const isEmailCodeVerifyAttemptExceeded =
     emailCodeVerifyAttempt !== null &&
@@ -169,7 +159,7 @@ function useEmailPasswordStep(
     return true;
   })();
 
-  const canVerifyEmailCode = (() => {
+  const canVerifySignupCode = (() => {
     if (!emailVerificationCode) return false;
     if (emailCodeSendStatus === 'sending') return false;
     if (
@@ -187,23 +177,21 @@ function useEmailPasswordStep(
     setEmailCodeVerifyStatus('idle');
     setEmailCodeVerifyAttempt(null);
     setHasSentEmailCode(false);
-    setResendAvailableAt(null);
+    resetResendCooldown();
   };
 
-  const handleSendEmailVerificationCode = async () => {
+  const handleSendSignupCode = async () => {
     setEmailCodeSendStatus('sending');
     setEmailCodeVerifyStatus('idle');
     setEmailCodeVerifyAttempt(null);
 
     try {
-      const result = await authService.sendEmailVerificationCode(email);
+      const result = await authService.sendSignupCode(email);
 
       if (result.isSuccess) {
         setEmailCodeSendStatus('sent');
         setHasSentEmailCode(true);
-        const sentAt = Date.now();
-        setNow(sentAt);
-        setResendAvailableAt(sentAt + EMAIL_CODE_RESEND_COOLDOWN_MS);
+        startResendCooldown();
       } else if (result.statusCode === 429) {
         setEmailCodeSendStatus(
           result.errorCode === 'EMAIL_SEND_COOLDOWN' ? 'cooldown' : 'tooManyRequests',
@@ -220,11 +208,11 @@ function useEmailPasswordStep(
     }
   };
 
-  const handleVerifyEmailCode = async () => {
+  const handleVerifySignupCode = async () => {
     setEmailCodeVerifyStatus('verifying');
 
     try {
-      const result = await authService.verifyEmailCode(email, emailVerificationCode);
+      const result = await authService.verifySignupCode(email, emailVerificationCode);
       let emailCodeVerifyAttempt: EmailCodeVerifyAttempt | null = null;
 
       if (result.isSuccess) {
@@ -258,12 +246,12 @@ function useEmailPasswordStep(
     passwordFeedback,
     confirmPasswordFeedback,
     canSendEmailCode,
-    canVerifyEmailCode,
+    canVerifySignupCode,
     hasSentEmailCode,
     resendRemainingSeconds,
     resetEmailVerification,
-    handleSendEmailVerificationCode,
-    handleVerifyEmailCode,
+    handleSendSignupCode,
+    handleVerifySignupCode,
   };
 }
 

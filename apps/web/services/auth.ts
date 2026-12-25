@@ -1,6 +1,6 @@
 import { type Genre, type ApiResponse, apiRequest } from '@/lib';
 
-function sendEmailVerificationCode(email: string): Promise<ApiResponse> {
+function sendSignupCode(email: string): Promise<ApiResponse> {
   return apiRequest('/auth/email-verifications', {
     method: 'POST',
     body: { email },
@@ -12,7 +12,7 @@ interface EmailVerificationCodeMismatchData {
   maxAttempts: number;
 }
 
-function verifyEmailCode(
+function verifySignupCode(
   email: string,
   code: string,
 ): Promise<ApiResponse<undefined, EmailVerificationCodeMismatchData>> {
@@ -72,12 +72,36 @@ function login(email: string, password: string): Promise<ApiResponse<{ token: st
   });
 }
 
+function sendPasswordResetCode(email: string): Promise<ApiResponse> {
+  return apiRequest('/auth/password-resets', {
+    method: 'POST',
+    body: { email },
+  });
+}
+
+interface ResetPasswordPayload {
+  email: string;
+  code: string;
+  newPassword: string;
+}
+
+function resetPassword(
+  payload: ResetPasswordPayload,
+): Promise<ApiResponse<undefined, EmailVerificationCodeMismatchData>> {
+  return apiRequest('/auth/password-resets/confirm', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
 export default {
   socialRegister,
   generalRegister,
   checkNickname,
-  sendEmailVerificationCode,
-  verifyEmailCode,
+  sendSignupCode,
+  verifySignupCode,
   uploadProfileImage,
   login,
+  sendPasswordResetCode,
+  resetPassword,
 };

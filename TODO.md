@@ -9,10 +9,13 @@
   - `apps/web/store/authStore.ts`는 user 상태만 남기고 토큰은 store에서 제거 (XSS 방지)
   - `apps/web/lib/api-request.ts`: `credentials: 'include'` 기본값화, 수동 Authorization 헤더 첨부 제거
   - 로그아웃 API(`POST /auth/logout`) 추가: 쿠키 삭제 + refresh token 폐기. 지금 로그아웃은 클라이언트 상태만 지움
-- [ ] 비밀번호 찾기/재설정: 이메일 가입자가 비밀번호를 잊으면 복구 수단이 없음
-  - 기존 이메일 인증 코드(`email-verification.service.ts`) 재사용 또는 재설정 링크 토큰 방식 검토
-  - 로그인 화면에 '비밀번호 찾기' 진입점 추가. 소셜 전용 계정은 안내 문구로 처리
-- [ ] 인증 이메일 발신 도메인 실제 값으로 교체 (`apps/api/src/auth/email-verification.service.ts`)
+  - 비밀번호를 재설정·변경하면 기존 refresh token을 모두 폐기: 지금은 이미 로그인된 다른 기기가 토큰 만료(7일)까지 유지됨
+- [ ] 가입 시 이메일을 인증한 사람과 가입하는 사람이 같은지 확인하지 않음
+  - 서버는 '이 이메일은 인증됨'(`EmailVerificationCode.verifiedAt`)만 기억함. A가 코드를 확인하고 가입을 마치기 전에, 이메일을 아는 B가 `POST /auth/register`를 직접 호출하면 A의 이메일로 B의 계정이 만들어짐
+  - 가입을 마치거나 코드를 다시 요청하지 않으면, 인증 표시는 하루 지난 것을 지우는 정리 작업(`cleanupExpiredCodes`)이 돌 때까지 남음. 가입할 때(`findVerifiedSignupCode`)는 인증한 지 얼마나 됐는지 확인하지 않음
+  - 보편적인 해결 방식을 먼저 조사하고 적용. 후보: 코드 확인에 성공하면 일회용 토큰을 발급하고 가입 요청에 함께 보내기
+  - 비밀번호 재설정은 코드와 새 비밀번호를 한 요청으로 받아 해당 없음
+- [ ] 인증 이메일 발신 도메인 실제 값으로 교체: 환경변수 `API_EMAIL_FROM`, `messageId`에 고정된 `@forest-of-books` (`apps/api/src/auth/email-verification.service.ts`)
 
 ## 보안/입력 검증
 
@@ -21,9 +24,9 @@
 
 ## 독서 기록
 
-- [ ] 서재 패널 데이터 흐름 정리: 상태·색상·공개 여부는 목록 항목(`item`), 출판사·읽기 날짜·기록은 상세(`detail`)에서 읽어 섞여 있음
+- [ ] 서재 패널 데이터 흐름 정리: 상태·색상·공개 여부는 목록 항목(`item`), 출판사·출간일·읽기 날짜·기록은 상세(`detail`)에서 읽어 섞여 있음
   - 로드한 상세 데이터를 기준으로 쓰고 목록 항목은 로드 전 초기값으로만 쓰도록 리팩토링 (`apps/web/app/notes/_components/BookDetailAside/index.tsx`)
-  - 상세 로드 전에는 상태 변경을 막고 있음 (읽기 날짜 자동 채우기에 현재 날짜가 필요해서). 정리하면서 함께 검토
+  - 상세를 불러오는 동안은 상태 변경을 막고(스켈레톤), 불러오지 못하면 날짜 자동 채우기 없이 상태만 저장함. 정리하면서 함께 검토
 - [ ] 읽기 시작일·완독일을 브라우저 기본 날짜 입력 대신 shadcn 날짜 선택(Date Picker)으로 바꾸기 (`apps/web/app/notes/_components/BookDetailAside/ReadingDates.tsx`)
   - Date Picker는 `Calendar`와 `Popover`를 조합해서 만드는 방식. `Popover`는 이미 있으므로 `calendar`만 추가
   - 지금 되는 것 유지: 시작일과 완독일 순서 제한, 날짜 지우기, 상세를 불러오지 못했을 때 비활성화
@@ -48,12 +51,12 @@
 - [ ] 안전: 신고 + 관리자 조치, 스포일러, 비속어 필터
   - DB/API: `User.role`(USER/ADMIN), `Report`(대상 종류/ID, 사유, 상태), 노트·댓글 `hiddenAt`, `LibraryEntry.isSpoiler`, 관리자 가드
   - 비속어: 서버 금칙어 검사, 걸리면 `PROFANITY_DETECTED` errorCode로 거절 (노트/댓글 생성·수정)
-  - 웹: 신고 모달, 스포일러 접힘 카드, 최소 관리자 화면 `/admin/reports` (신고 메뉴에 shadcn `dropdown-menu` 사용 예정)
+  - 웹: 신고 모달, 스포일러 접힘 카드, 최소 관리자 화면 `/admin/reports` (신고 메뉴에 shadcn `dropdown-menu` 추가해서 사용)
 - [ ] 에디터: 글자 가림(스포일러) 마크 추가 (`apps/web/app/notes/[entryId]/write/_components/NoteEditor`, 서버 sanitize 허용 태그도 함께 갱신)
 - [ ] 추천 탭 점수 정렬: 지금은 '선호 장르 또는 팔로잉' 필터 + 최신순. 점수 기반 정렬은 커서 페이지네이션과 함께 설계 필요
 - [ ] 인기 탭 페이지 넘기는 중 좋아요 수가 바뀌면 중복/누락이 생길 수 있음 (최근 30일 `likeCount` 정렬, 1차 허용한 상태)
 - [ ] 조회 기록(`EntryView`)이 지워지지 않고 계속 쌓임: 같은 날 중복 조회 판정에만 쓰이므로 이틀 이상 지난 기록을 매일 정리 (`apps/api/src/community/posts/posts.service.ts`의 `recordView`)
-  - Cloud Run에서는 `@Cron`이 돌지 않으므로 Cloud Scheduler 전환 작업과 함께 진행
+  - Cloud Run에서는 `@Cron` 실행이 보장되지 않으므로 Cloud Scheduler 전환 작업('배포')과 함께 진행
 - [ ] 인기 책/유저 집계가 요청마다 쿼리로 계산됨. 트래픽이 늘면 `@nestjs/schedule` 크론으로 집계 후 캐시 테이블 검토
 - [ ] 초기 활성화용 봇 계정: 실사용자가 적어도 피드가 비어 보이지 않도록 봇 계정이 주기적으로 책을 등록하고 공개 노트를 올리게 자동화
   - DB: `User.isBot`(또는 `role`). 카드에 눈에 띄는 '봇' 표시는 하지 않되, 프로필 소개에 '책의 숲 운영팀 큐레이션 계정' 정도로 밝혀두기 (들켰을 때 신뢰 하락 방지)
@@ -76,7 +79,7 @@
   - [ ] 로판덕후/추리광/SF 탐험가: 특정 장르 등록 비중이 압도적. 장르 enum에 세부 장르가 없어 현재 분류로는 판정 불가
   - [ ] 장문가: 노트 평균 글자 수 상위권
   - [ ] 호평가: 높은 별점(4~5점) 위주로 많이 부여
-  - [ ] 얼리어답터: 출간 30일 이내에 서재에 담은 책이 5권 이상 (`entry.createdAt - book.publishedAt <= 30일`, 출간일 없는 책은 제외). '책 출간일 저장' 이후 진행
+  - [ ] 얼리어답터: 출간 30일 이내에 서재에 담은 책이 5권 이상 (`entry.createdAt - book.publishedAt <= 30일`, 출간일 없는 책은 제외). 출간일은 저장하고 있어 바로 진행 가능
 
 ## 책 상세
 
@@ -95,7 +98,8 @@
 ## 공통 컴포넌트화
 
 - [ ] 폼 필드: 라벨 + 힌트 + 에러 메시지 (`settings/password`, `settings/delete-account`, `signup`, `notes/add` 수동 등록)
-- [ ] 알림/확인 모달 호출 중복 (`settings/delete-account`, `notes/add`, `notes` 패널 툴바, `signup`)
+- [ ] 알림/확인 모달 호출 중복 (`settings/delete-account`, `settings/password`, `notes/add`, `notes/[entryId]/write`, `notes` 패널, `signup`)
+  - 자주 쓰는 알림은 `useCommonDialog`로 모아둠. 화면마다 `Modal`을 직접 조립하는 나머지를 정리
 
 ## 디자인
 
@@ -104,10 +108,6 @@
   - '공통 컴포넌트화' 항목들과 겹치므로 함께 진행 검토
 - [ ] 책 목록 디자인 개선: 프로필의 책 목록과 독서 노트의 카드 보기
   - 대상: `apps/web/app/profile/[userId]/_components/BookList.tsx`, `apps/web/app/notes/_components/BookCardGrid`. 모양이 바뀌면 같은 파일의 스켈레톤도 함께 수정
-- [ ] 기본 글꼴을 serif(고운바탕)로 통일하고 로드 실패 시 sans(Noto Sans KR)로 대체: '디자인 통일'과 함께 진행
-  - `globals.css`: `html { @apply font-sans }` → `font-serif`, `--font-serif: var(--font-serif), var(--font-sans)`
-  - 고운바탕은 400/700만 있어 `font-medium`(500)·`font-semibold`(600) 사용처 굵기 확인
-  - 버튼·입력창·숫자 등 sans로 남길 UI는 `font-sans` 명시 여부 결정
 
 ## 배포
 
@@ -116,6 +116,9 @@
 - [ ] Vercel 웹 배포: 프로젝트 생성, 모노레포 Root Directory `apps/web`, 환경변수(`NEXT_PUBLIC_BASE_URL`, API 주소 등) 설정
   - 배포 후 대시보드에서 Analytics, Speed Insights 각각 Enable (코드는 추가 완료)
   - Hobby 플랜은 비상업 용도만 허용: 수익화 계획이 생기면 Pro 업그레이드 또는 Cloudflare(OpenNext) 이전
+
+- [ ] 매일 도는 정리 작업을 Cloud Scheduler로 전환: Cloud Run은 요청이 없으면 인스턴스가 꺼져 `@Cron` 실행이 보장되지 않음
+  - 대상: 만료된 이메일 인증 코드 정리(`email-verification.service.ts`), 고아 프로필 이미지 정리(`upload.service.ts`)
 
 ## 운영/어드민
 

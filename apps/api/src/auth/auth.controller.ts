@@ -18,12 +18,13 @@ import { RATE_LIMITS } from 'src/common/rate-limit';
 import { AuthService } from './auth.service';
 import { EmailVerificationService } from './email-verification.service';
 import {
-  SendEmailVerificationCodeDto,
-  VerifyEmailCodeDto,
+  SendCodeDto,
+  VerifySignupCodeDto,
   CheckNicknameDto,
   RegisterDto,
   SocialRegisterDto,
   LoginDto,
+  ResetPasswordDto,
   CheckNicknameResponseDto,
   AuthTokenResponseDto,
 } from './dto';
@@ -105,18 +106,18 @@ export class AuthController {
   }
 
   @Post('email-verifications')
-  @Throttle({ default: RATE_LIMITS.sendEmailVerification })
+  @Throttle({ default: RATE_LIMITS.sendCode })
   @HttpCode(204)
-  async sendEmailVerificationCode(@Body() body: SendEmailVerificationCodeDto) {
-    await this.emailVerificationService.sendCode(body.email);
+  async sendSignupCode(@Body() body: SendCodeDto) {
+    await this.emailVerificationService.sendSignupCode(body.email);
     return null;
   }
 
   @Post('email-verifications/verify')
-  @Throttle({ default: RATE_LIMITS.verifyEmailCode })
+  @Throttle({ default: RATE_LIMITS.verifyCode })
   @HttpCode(204)
-  async verifyEmailCode(@Body() body: VerifyEmailCodeDto) {
-    await this.emailVerificationService.verifyCode(body.email, body.code);
+  async verifySignupCode(@Body() body: VerifySignupCodeDto) {
+    await this.emailVerificationService.verifySignupCode(body.email, body.code);
     return null;
   }
 
@@ -152,5 +153,19 @@ export class AuthController {
   async login(@Body() body: LoginDto): Promise<AuthTokenResponseDto> {
     const token = await this.authService.login(body);
     return { token };
+  }
+
+  @Post('password-resets')
+  @Throttle({ default: RATE_LIMITS.sendCode })
+  @HttpCode(204)
+  async sendPasswordResetCode(@Body() body: SendCodeDto): Promise<void> {
+    await this.emailVerificationService.sendPasswordResetCode(body.email);
+  }
+
+  @Post('password-resets/confirm')
+  @Throttle({ default: RATE_LIMITS.verifyCode })
+  @HttpCode(204)
+  async resetPassword(@Body() body: ResetPasswordDto): Promise<void> {
+    await this.authService.resetPassword(body);
   }
 }

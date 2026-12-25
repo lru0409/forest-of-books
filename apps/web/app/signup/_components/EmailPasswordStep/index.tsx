@@ -36,12 +36,17 @@ export const EmailPasswordStep = () => {
     passwordFeedback,
     confirmPasswordFeedback,
     canSendEmailCode,
-    canVerifyEmailCode,
+    canVerifySignupCode,
     hasSentEmailCode,
     resetEmailVerification,
-    handleSendEmailVerificationCode,
-    handleVerifyEmailCode,
+    handleSendSignupCode,
+    handleVerifySignupCode,
   } = useEmailPasswordStep(email, emailVerificationCode, password, confirmPassword);
+
+  const sendSignupCode = () => {
+    setEmailVerificationCode('');
+    handleSendSignupCode();
+  };
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,6 +74,13 @@ export const EmailPasswordStep = () => {
             resetEmailVerification();
           }}
           onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+            setTouched((prev) => ({ ...prev, email: true }));
+            if (!canSendEmailCode) return;
+            e.preventDefault();
+            sendSignupCode();
+          }}
           readOnly={emailCodeSendStatus === 'sending' || emailCodeVerifyStatus === 'verifying'}
           state={touched.email ? emailFeedback.state : 'default'}
           message={touched.email ? emailFeedback.message : undefined}
@@ -76,10 +88,7 @@ export const EmailPasswordStep = () => {
             <Button
               type="button"
               size="xs"
-              onClick={() => {
-                setEmailVerificationCode('');
-                handleSendEmailVerificationCode();
-              }}
+              onClick={sendSignupCode}
               disabled={!canSendEmailCode}
               isLoading={emailCodeSendStatus === 'sending'}
               className="-mr-1.5 w-16.5"
@@ -119,8 +128,8 @@ export const EmailPasswordStep = () => {
               <Button
                 type="button"
                 size="xs"
-                onClick={() => handleVerifyEmailCode()}
-                disabled={!canVerifyEmailCode}
+                onClick={() => handleVerifySignupCode()}
+                disabled={!canVerifySignupCode}
                 isLoading={emailCodeVerifyStatus === 'verifying'}
                 className="-mr-1.5 w-16.5"
               >
