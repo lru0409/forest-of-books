@@ -43,7 +43,7 @@
 | 데이터베이스 | PostgreSQL, Prisma, Supabase(DB 호스팅, 프로필 이미지 스토리지)                                          |
 | 테스트       | Jest + Supertest(API), Vitest + Testing Library(웹)                                                      |
 | 도구         | ESLint, Prettier                                                                                         |
-| 배포 예정    | 웹 Vercel, API Railway, DB Supabase                                                                      |
+| 배포 예정    | 웹 Vercel, API Cloud Run, DB Supabase                                                                    |
 
 ## 프로젝트 구조
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatYmd, formatRelativeTime, todayYmd } from './date';
+import { dateToYmd, formatYmd, formatRelativeTime, ymdToDate } from './date';
 
 const NOW = new Date('2026-03-10T12:00:00.000Z');
 
@@ -45,8 +45,15 @@ describe('formatYmd', () => {
   });
 });
 
-describe('todayYmd', () => {
-  it('returns the local date as YYYY-MM-DD', () => {
-    expect(todayYmd(new Date(2026, 11, 2, 23, 59))).toBe('2026-12-02');
+describe('dateToYmd', () => {
+  it('기기 기준 날짜를 YYYY-MM-DD로 바꾼다', () => {
+    expect(dateToYmd(new Date(2026, 0, 5, 0, 0))).toBe('2026-01-05');
+    expect(dateToYmd(new Date(2026, 11, 2, 23, 59))).toBe('2026-12-02');
+  });
+});
+
+describe('ymdToDate', () => {
+  it('기기 기준 그날 0시로 바꾼다', () => {
+    expect(ymdToDate('2026-01-05')).toEqual(new Date(2026, 0, 5));
   });
 });

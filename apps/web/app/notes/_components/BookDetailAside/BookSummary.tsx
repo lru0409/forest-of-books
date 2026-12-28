@@ -38,6 +38,8 @@ export function BookSummary({
   detailStatus,
   onColorChange,
 }: BookSummaryProps) {
+  const isDetailLoading = detailStatus === 'idle' || detailStatus === 'loading';
+
   return (
     <div className="flex gap-5">
       <BookCover coverUrl={item.coverUrl} title={item.title} color={item.color} size="lg" />
@@ -49,11 +51,12 @@ export function BookSummary({
           author={item.author}
           publisher={publisher}
           publishedAt={publishedAt}
+          isLoadingPublicationInfo={isDetailLoading}
           className="mt-1 text-sm"
         />
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <GenreBadge genre={item.genre} />
-          {detailStatus === 'idle' || detailStatus === 'loading' ? (
+          {isDetailLoading ? (
             <ReadingStatusSelectSkeleton />
           ) : (
             <ReadingStatusSelect status={item.status} onChange={onStatusChange} />

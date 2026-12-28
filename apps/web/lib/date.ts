@@ -8,9 +8,14 @@ export function formatYmd(value: string) {
   return value.replaceAll('-', '.');
 }
 
-// 사용자 기기 기준 오늘 날짜를 YYYY-MM-DD로 반환한다
-export function todayYmd(now: Date = new Date()) {
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+// Date를 사용자 기기 기준 YYYY-MM-DD로 바꾼다
+export function dateToYmd(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+// YYYY-MM-DD를 사용자 기기 기준 그날 0시 Date로 바꾼다
+export function ymdToDate(value: string) {
+  return new Date(`${value}T00:00:00`);
 }
 
 // 시각만 표시한다 (오후 3:05)

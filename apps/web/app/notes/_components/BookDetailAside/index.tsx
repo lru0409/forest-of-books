@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import {
   cn,
-  todayYmd,
+  dateToYmd,
   useIsScrolled,
   useLocalStorage,
   useMediaQuery,
@@ -95,6 +95,7 @@ export const BookDetailAside = ({
     >
       {!isFullscreenView && <ResizeHandle onResizeStart={() => setIsResizing(true)} />}
       <BookDetailPanel
+        key={item.id}
         item={item}
         updateItem={updateItem}
         deleteItem={deleteItem}
@@ -181,7 +182,7 @@ function BookDetailPanel({
     }
 
     const { startedAt, finishedAt } = detail;
-    const today = todayYmd();
+    const today = dateToYmd(new Date());
     const shouldFillStartedAt =
       status === 'READING' && !startedAt && (!finishedAt || today <= finishedAt);
     const shouldFillFinishedAt =

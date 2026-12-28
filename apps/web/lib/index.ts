@@ -6,7 +6,14 @@ export {
   matchRoute,
   buildQueryString,
 } from './utils';
-export { formatDate, formatYmd, formatRelativeTime, formatTime, todayYmd } from './date';
+export {
+  dateToYmd,
+  formatDate,
+  formatYmd,
+  formatRelativeTime,
+  formatTime,
+  ymdToDate,
+} from './date';
 export { getLoginProvider } from './user';
 export { useResendCooldown } from './hooks/useResendCooldown';
 export { useDebounce } from './hooks/useDebounce';
