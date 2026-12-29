@@ -41,6 +41,7 @@ const toCursor = (createdAt: Date, id: string) =>
 const cursorCreatedAt = new Date('2026-01-01T00:00:00.000Z');
 const validCursor = toCursor(cursorCreatedAt, 'cursor-1');
 const cursorWhere = {
+  createdAt: { lte: cursorCreatedAt },
   OR: [
     { createdAt: { lt: cursorCreatedAt } },
     { createdAt: cursorCreatedAt, id: { lt: 'cursor-1' } },
@@ -241,6 +242,7 @@ describe('FollowService', () => {
       expect(mockPrisma.follow.findMany).toHaveBeenLastCalledWith({
         where: {
           followingId: 'user-1',
+          createdAt: { lte: cursorCreatedAt },
           OR: [
             { createdAt: { lt: cursorCreatedAt } },
             { createdAt: cursorCreatedAt, id: { lt: 'f1' } },

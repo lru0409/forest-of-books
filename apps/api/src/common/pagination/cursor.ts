@@ -14,8 +14,8 @@ type CursorSpec = Record<string, FieldType>;
 
 export type CursorValues<S extends CursorSpec> = { [K in keyof S]: FieldValues[S[K]] };
 
-// keyset 조건. 필드별로 값 그대로(=) 또는 { lt }만 쓰므로 Prisma where 입력에 그대로 들어간다.
-type CursorWhere<S extends CursorSpec> = {
+// keyset 조건. 필드별로 값 그대로(=), { lt }, { lte }만 쓰므로 Prisma where 입력에 그대로 들어간다.
+type CursorWhere<S extends CursorSpec> = { [K in keyof S]?: { lte: FieldValues[S[K]] } } & {
   OR?: { [K in keyof S]?: FieldValues[S[K]] | { lt: FieldValues[S[K]] } }[];
 };
 
@@ -68,6 +68,8 @@ export function defineCursorSort<S extends CursorSpec>(spec: S) {
   }
 
   // cursor 이후의 row만 조회하는 조건.
+  // OR만으로는 DB가 인덱스에서 시작 위치를 찾지 못해 앞의 row를 모두 읽는다.
+  // 그래서 결과에는 영향이 없는 첫 번째 정렬 필드의 lte 조건을 함께 준다.
   function where(cursor?: string): CursorWhere<S> {
     if (!cursor) return {};
 
@@ -76,7 +78,10 @@ export function defineCursorSort<S extends CursorSpec>(spec: S) {
       ...Object.fromEntries(fields.slice(0, index).map(([prev]) => [prev, values[prev]])),
       [name]: { lt: values[name] },
     }));
-    return { OR: or } as CursorWhere<S>;
+    const firstFieldBound = Object.fromEntries(
+      fields.slice(0, 1).map(([name]) => [name, { lte: values[name] }]),
+    );
+    return { ...firstFieldBound, OR: or } as CursorWhere<S>;
   }
 
   return { orderBy, encode, decode, where };

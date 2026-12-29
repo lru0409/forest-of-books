@@ -92,6 +92,7 @@ describe('BookmarksService', () => {
     expect(mockPrisma.bookmark.findMany).toHaveBeenCalledWith({
       where: {
         userId: 'viewer-1',
+        createdAt: { lte: t(5) },
         OR: [{ createdAt: { lt: t(5) } }, { createdAt: t(5), id: { lt: 'b-9' } }],
       },
       orderBy: LATEST_SORT.orderBy,

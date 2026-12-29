@@ -88,7 +88,10 @@ describe('FeedService', () => {
         where: {
           AND: [
             { isPublic: true },
-            { OR: [{ sharedAt: { lt: sharedAt } }, { sharedAt, id: { lt: 'e-9' } }] },
+            {
+              sharedAt: { lte: sharedAt },
+              OR: [{ sharedAt: { lt: sharedAt } }, { sharedAt, id: { lt: 'e-9' } }],
+            },
           ],
         },
         orderBy: LATEST_ORDER_BY,
@@ -167,6 +170,7 @@ describe('FeedService', () => {
           AND: [
             { isPublic: true, sharedAt: { gte: THIRTY_DAYS_AGO } },
             {
+              likeCount: { lte: 5 },
               OR: [
                 { likeCount: { lt: 5 } },
                 { likeCount: 5, sharedAt: { lt: sharedAt } },

@@ -324,6 +324,7 @@ describe('PostsService', () => {
         where: {
           bookId: 'book-1',
           isPublic: true,
+          sharedAt: { lte: t(5) },
           OR: [{ sharedAt: { lt: t(5) } }, { sharedAt: t(5), id: { lt: 'e-9' } }],
         },
         orderBy: POST_LATEST_SORT.orderBy,

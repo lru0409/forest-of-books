@@ -37,10 +37,6 @@
   - 지금 숫자는 최근 30일 동안 쓰인 공개 노트들의 좋아요 합 (`apps/api/src/community/rankings/rankings.service.ts`의 `getPopularBooks`)
   - 임시로 패널에 '최근 30일 공개 노트 기준' 안내와 스크린리더 라벨('공개 노트', '노트 좋아요')을 달아둠
   - 책 자체에 좋아요를 누르는 기능을 추가하고, 인기 책 목록에는 그 수를 보여주는 방식 검토 (순위 기준을 바꿀지도 함께 결정)
-- [ ] 커서 페이지네이션이 뒤쪽 페이지에서 느려짐: `OR` 조건만으로는 인덱스에서 시작 위치를 찾지 못해 앞의 행을 모두 읽고 버림 (`apps/api/src/common/pagination/cursor.ts`의 `where`)
-  - 첫 번째 정렬 필드에 `lte` 조건 추가 (예: `createdAt: { lte: 기준 시각 }`). 기존 `OR` 조건은 그대로 유지
-  - 호출하는 쪽의 where에 같은 필드 조건이 있으면 덮어쓰지 않는지 확인
-  - 데이터를 충분히 넣고 `EXPLAIN ANALYZE`로 수정 전후의 실행 시간과 `Rows Removed by Filter` 비교
 
 ### 커뮤니티 로드맵 (코어 이후 단계)
 

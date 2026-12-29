@@ -43,6 +43,7 @@ describe('cursor', () => {
 
       it('returns keyset condition for createdAt desc, id desc ordering', () => {
         expect(LATEST_SORT.where(LATEST_SORT.encode({ createdAt, id }))).toEqual({
+          createdAt: { lte: createdAt },
           OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: id } }],
         });
       });
@@ -66,6 +67,7 @@ describe('cursor', () => {
 
     it('returns keyset condition for sharedAt desc, id desc ordering', () => {
       expect(POST_LATEST_SORT.where(POST_LATEST_SORT.encode({ sharedAt, id }))).toEqual({
+        sharedAt: { lte: sharedAt },
         OR: [{ sharedAt: { lt: sharedAt } }, { sharedAt, id: { lt: id } }],
       });
     });
@@ -110,6 +112,7 @@ describe('cursor', () => {
 
       it('returns keyset condition for likeCount desc, sharedAt desc, id desc ordering', () => {
         expect(POPULAR_SORT.where(POPULAR_SORT.encode({ likeCount: 7, sharedAt, id }))).toEqual({
+          likeCount: { lte: 7 },
           OR: [
             { likeCount: { lt: 7 } },
             { likeCount: 7, sharedAt: { lt: sharedAt } },
