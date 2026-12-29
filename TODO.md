@@ -86,7 +86,6 @@
 ## 테스트
 
 - [ ] 웹 테스트 프레임워크 도입 (Vitest + Testing Library, E2E는 Playwright)
-- [ ] CI에 api e2e 테스트 추가: Postgres 서비스 컨테이너 + `prisma migrate deploy` 후 `test:e2e`를 별도 job으로 실행
 - [ ] Cloud Run/Vercel CD 도입 시 main 룰셋에 PR 필수 + `ci` status check 필수 추가
 
 ## 공통 컴포넌트화
