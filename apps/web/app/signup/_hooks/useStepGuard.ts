@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 
-import { isValidEmail, isValidNickname, isValidPassword } from '@/lib/validators';
+import { BIO_MAX_LENGTH, isValidEmail, isValidNickname, isValidPassword } from '@/lib';
 import { Step, TOTAL_STEPS } from '../constants';
 import { useSignupStore } from '@/store/signupStore';
 
@@ -42,7 +42,7 @@ function useStepGuard() {
 
     if (!isValidNickname(nickname)) return false;
     if (!nicknameVerified) return false;
-    if (bio.length > 160) return false;
+    if (bio.length > BIO_MAX_LENGTH) return false;
     return true;
   }, [hasHydrated, canProceedToProfileStep, nickname, nicknameVerified, bio]);
 

@@ -9,3 +9,6 @@ export const EMAIL_VERIFICATION_CODE_LENGTH = 6;
 export const EMAIL_VERIFICATION_CODE_EXPIRES_IN_MS = 10 * 60 * 1000; // 10분
 export const EMAIL_VERIFICATION_CODE_MAX_ATTEMPTS = 5;
 export const EMAIL_VERIFICATION_RESEND_COOLDOWN_MS = 60 * 1000; // 같은 이메일 재발송 대기 시간
+
+// 프로필 소개 최대 글자 수
+export const BIO_MAX_LENGTH = 160;

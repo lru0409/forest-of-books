@@ -42,7 +42,11 @@ export {
   LAST_LOGIN_PROVIDER_KEY,
   EMAIL_CODE_RESEND_COOLDOWN_MS,
 } from './constants/auth';
-export { PROFILE_IMAGE_ACCEPTED_TYPES, PROFILE_IMAGE_MAX_FILE_SIZE } from './constants/user';
+export {
+  PROFILE_IMAGE_ACCEPTED_TYPES,
+  PROFILE_IMAGE_MAX_FILE_SIZE,
+  BIO_MAX_LENGTH,
+} from './constants/user';
 export { savePostLoginRedirect, consumePostLoginRedirect } from './post-login-redirect';
 export { apiRequest } from './api-request';
 export type { ApiResponse, RequestStatus } from './types/api';

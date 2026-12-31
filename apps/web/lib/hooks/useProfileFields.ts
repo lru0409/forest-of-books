@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react';
 
-import { isValidNickname, PROFILE_IMAGE_ACCEPTED_TYPES, PROFILE_IMAGE_MAX_FILE_SIZE } from '@/lib';
+import {
+  BIO_MAX_LENGTH,
+  isValidNickname,
+  PROFILE_IMAGE_ACCEPTED_TYPES,
+  PROFILE_IMAGE_MAX_FILE_SIZE,
+} from '@/lib';
 import authService from '@/services/auth';
 import type { InputState } from '@/components/ui/input';
 import type { TextareaState } from '@/components/ui/textarea';
@@ -52,7 +57,8 @@ function useProfileFields({
   }, [nickname, isNicknameValid, nicknameCheckStatus]);
 
   const bioFeedback: { state: TextareaState; message?: string } = useMemo(() => {
-    if (bio.length > 160) return { state: 'error', message: '최대 160자까지 입력할 수 있어요.' };
+    if (bio.length > BIO_MAX_LENGTH)
+      return { state: 'error', message: `최대 ${BIO_MAX_LENGTH}자까지 입력할 수 있어요.` };
     return { state: 'default' };
   }, [bio]);
 

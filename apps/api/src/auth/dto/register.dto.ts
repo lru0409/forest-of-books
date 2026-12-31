@@ -1,16 +1,9 @@
-import {
-  IsString,
-  IsArray,
-  IsEnum,
-  IsEmail,
-  IsUUID,
-  MinLength,
-  MaxLength,
-  Matches,
-} from 'class-validator';
+import { IsString, IsArray, IsEnum, IsEmail, IsUUID, MaxLength } from 'class-validator';
 
 import { Genre } from '@repo/db';
+import { BIO_MAX_LENGTH } from '../constants/auth.constant';
 import { IsProfileImageUrl } from '../validators/is-profile-image-url.decorator';
+import { IsValidNickname } from '../validators/is-valid-nickname.decorator';
 import { IsValidPassword } from '../validators/is-valid-password.decorator';
 
 export class RegisterDto {
@@ -26,16 +19,11 @@ export class RegisterDto {
   @IsValidPassword()
   password!: string;
 
-  @IsString()
-  @MinLength(2)
-  @MaxLength(12)
-  @Matches(/^[가-힣a-zA-Z0-9]{2,12}$/, {
-    message: '닉네임은 2~12자의 한글, 영문, 숫자만 입력해 주세요.',
-  })
+  @IsValidNickname()
   nickname!: string;
 
   @IsString()
-  @MaxLength(160)
+  @MaxLength(BIO_MAX_LENGTH)
   bio!: string;
 
   @IsProfileImageUrl()

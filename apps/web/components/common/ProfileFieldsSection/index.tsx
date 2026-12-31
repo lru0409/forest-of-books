@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 
 import { Button, Input, Textarea } from '@/components/ui';
-import { PROFILE_IMAGE_ACCEPTED_TYPES } from '@/lib';
+import { BIO_MAX_LENGTH, PROFILE_IMAGE_ACCEPTED_TYPES } from '@/lib';
 import type useProfileFields from '@/lib/hooks/useProfileFields';
 import { Avatar } from '../Avatar';
 import { ProfileImageOverlay } from './ProfileImageOverlay';
@@ -58,7 +58,7 @@ export const ProfileFieldsSection = ({ fields }: ProfileFieldsSectionProps) => {
         id="bio"
         placeholder="소설책이나 철학책을 즐겨읽어요!"
         value={bio.value}
-        warnLength={160}
+        warnLength={BIO_MAX_LENGTH}
         showCounter
         onChange={(e) => bio.setValue(e.target.value)}
         onBlur={() => setTouched((prev) => ({ ...prev, bio: true }))}
