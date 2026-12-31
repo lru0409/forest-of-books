@@ -40,6 +40,11 @@ pnpm dlx shadcn@latest add <component>   # apps/web 디렉토리에서 실행
 - v4 문법 사용 (`@import "tailwindcss"` 등). v3 문법 혼용 금지.
 - 유틸리티 클래스 조합 시 `cn()` (`lib/utils.ts`) 사용.
 
+## 컴포넌트 파일 구성
+
+- 상위 컴포넌트와 그 안에서만 쓰는 하위 컴포넌트가 둘 다 단순하면 파일을 나누지 않고 같은 파일에 작성하는 것을 먼저 고려한다.
+- 컴포넌트 폴더 안에 파일이 하나뿐이면 폴더를 없애고 단일 파일로 바꾸는 것을 고려한다 (예: `Foo/index.tsx` → `Foo.tsx`).
+
 ## 스켈레톤 로딩
 
 - 컴포넌트의 스켈레톤은 별도 파일로 만들지 않고 **그 컴포넌트와 같은 파일**에 `<컴포넌트명>Skeleton`으로 추가 (예: `FeedList.tsx`의 `FeedListSkeleton`). 위치는 **파일 맨 하단**.

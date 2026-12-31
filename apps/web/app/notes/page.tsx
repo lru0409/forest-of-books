@@ -13,8 +13,8 @@ import { type ViewMode } from './types';
 import {
   BookShelf,
   BookShelfSkeleton,
-  BookCardGrid,
-  BookCardGridSkeleton,
+  LibraryShelf,
+  LibraryShelfSkeleton,
   FilterBar,
   FilterBarSkeleton,
   BookDetailAside,
@@ -142,7 +142,7 @@ const BooksView = ({
   if (mode === 'shelf') {
     return <BookShelf items={filteredItems} />;
   }
-  return <BookCardGrid items={filteredItems} />;
+  return <LibraryShelf items={filteredItems} />;
 };
 
 function NotesPageSkeleton() {
@@ -159,5 +159,5 @@ function NotesPageSkeleton() {
 }
 
 function BooksViewSkeleton({ mode }: { mode: ViewMode }) {
-  return mode === 'shelf' ? <BookShelfSkeleton /> : <BookCardGridSkeleton />;
+  return mode === 'shelf' ? <BookShelfSkeleton /> : <LibraryShelfSkeleton />;
 }

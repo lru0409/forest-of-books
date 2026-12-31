@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Plus, Rows3, LayoutGrid } from 'lucide-react';
+import { BookImage, Library, Plus } from 'lucide-react';
 
 import {
   GENRES,
@@ -22,8 +22,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { ViewMode } from '../../types';
 
 const VIEW_OPTIONS: SegmentedToggleOption<ViewMode>[] = [
-  { value: 'shelf', label: '책장', icon: Rows3 },
-  { value: 'card', label: '카드', icon: LayoutGrid },
+  { value: 'shelf', label: '책등', icon: Library },
+  { value: 'card', label: '표지', icon: BookImage },
 ];
 
 interface FilterBarProps {
