@@ -1,6 +1,6 @@
 import { type Genre, type ApiResponse, apiRequest } from '@/lib';
 
-function sendSignupCode(email: string): Promise<ApiResponse> {
+function sendSignupCode(email: string): Promise<ApiResponse<{ verificationId: string }>> {
   return apiRequest('/auth/email-verifications', {
     method: 'POST',
     body: { email },
@@ -14,11 +14,12 @@ interface EmailVerificationCodeMismatchData {
 
 function verifySignupCode(
   email: string,
+  verificationId: string,
   code: string,
 ): Promise<ApiResponse<undefined, EmailVerificationCodeMismatchData>> {
   return apiRequest('/auth/email-verifications/verify', {
     method: 'POST',
-    body: { email, code },
+    body: { email, verificationId, code },
   });
 }
 
@@ -50,6 +51,8 @@ function socialRegister(payload: SocialRegisterPayload): Promise<ApiResponse<{ t
 
 interface RegisterPayload {
   email: string;
+  emailVerificationId: string;
+  emailVerificationCode: string;
   password: string;
   nickname: string;
   bio: string;
@@ -72,7 +75,7 @@ function login(email: string, password: string): Promise<ApiResponse<{ token: st
   });
 }
 
-function sendPasswordResetCode(email: string): Promise<ApiResponse> {
+function sendPasswordResetCode(email: string): Promise<ApiResponse<{ verificationId: string }>> {
   return apiRequest('/auth/password-resets', {
     method: 'POST',
     body: { email },
@@ -81,6 +84,7 @@ function sendPasswordResetCode(email: string): Promise<ApiResponse> {
 
 interface ResetPasswordPayload {
   email: string;
+  verificationId: string;
   code: string;
   newPassword: string;
 }

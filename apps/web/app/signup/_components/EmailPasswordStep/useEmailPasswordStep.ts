@@ -41,11 +41,14 @@ function useEmailPasswordStep(
   password: string,
   confirmPassword: string,
 ) {
-  const { emailVerified: defaultEmailVerified } = useSignupStore();
+  const { emailVerification: defaultEmailVerification } = useSignupStore();
 
+  const [emailVerificationId, setEmailVerificationId] = useState(
+    defaultEmailVerification?.id ?? '',
+  );
   const [emailCodeSendStatus, setEmailCodeSendStatus] = useState<EmailCodeSendStatus>('idle');
   const [emailCodeVerifyStatus, setEmailCodeVerifyStatus] = useState<EmailCodeVerifyStatus>(
-    defaultEmailVerified ? 'verified' : 'idle',
+    defaultEmailVerification ? 'verified' : 'idle',
   );
   const [emailCodeVerifyAttempt, setEmailCodeVerifyAttempt] =
     useState<EmailCodeVerifyAttempt | null>(null);
@@ -177,6 +180,7 @@ function useEmailPasswordStep(
     setEmailCodeVerifyStatus('idle');
     setEmailCodeVerifyAttempt(null);
     setHasSentEmailCode(false);
+    setEmailVerificationId('');
     resetResendCooldown();
   };
 
@@ -189,6 +193,7 @@ function useEmailPasswordStep(
       const result = await authService.sendSignupCode(email);
 
       if (result.isSuccess) {
+        setEmailVerificationId(result.data.verificationId);
         setEmailCodeSendStatus('sent');
         setHasSentEmailCode(true);
         startResendCooldown();
@@ -212,7 +217,11 @@ function useEmailPasswordStep(
     setEmailCodeVerifyStatus('verifying');
 
     try {
-      const result = await authService.verifySignupCode(email, emailVerificationCode);
+      const result = await authService.verifySignupCode(
+        email,
+        emailVerificationId,
+        emailVerificationCode,
+      );
       let emailCodeVerifyAttempt: EmailCodeVerifyAttempt | null = null;
 
       if (result.isSuccess) {
@@ -239,6 +248,7 @@ function useEmailPasswordStep(
   };
 
   return {
+    emailVerificationId,
     emailCodeSendStatus,
     emailCodeVerifyStatus,
     emailFeedback,

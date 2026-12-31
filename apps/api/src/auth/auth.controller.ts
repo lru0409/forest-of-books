@@ -15,6 +15,7 @@ import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { RATE_LIMITS } from 'src/common/rate-limit';
 
+import { SIGNUP_TIME_LIMIT_MS, SOCIAL_PENDING_TOKEN_COOKIE } from './constants/auth.constant';
 import { AuthService } from './auth.service';
 import { EmailVerificationService } from './email-verification.service';
 import {
@@ -27,6 +28,7 @@ import {
   ResetPasswordDto,
   CheckNicknameResponseDto,
   AuthTokenResponseDto,
+  SendCodeResponseDto,
 } from './dto';
 
 @Controller('auth')
@@ -96,28 +98,27 @@ export class AuthController {
     }
 
     const socialPendingToken = this.authService.issueSocialPendingToken(profile);
-    res.cookie('social_pending_token', socialPendingToken, {
+    res.cookie(SOCIAL_PENDING_TOKEN_COOKIE, socialPendingToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-      maxAge: 24 * 60 * 60 * 1000,
+      maxAge: SIGNUP_TIME_LIMIT_MS,
     });
     res.redirect(`${frontendUrl}/signup?step=2&social_login=true`);
   }
 
   @Post('email-verifications')
   @Throttle({ default: RATE_LIMITS.sendCode })
-  @HttpCode(204)
-  async sendSignupCode(@Body() body: SendCodeDto) {
-    await this.emailVerificationService.sendSignupCode(body.email);
-    return null;
+  async sendSignupCode(@Body() body: SendCodeDto): Promise<SendCodeResponseDto> {
+    const verificationId = await this.emailVerificationService.sendSignupCode(body.email);
+    return { verificationId };
   }
 
   @Post('email-verifications/verify')
   @Throttle({ default: RATE_LIMITS.verifyCode })
   @HttpCode(204)
   async verifySignupCode(@Body() body: VerifySignupCodeDto) {
-    await this.emailVerificationService.verifySignupCode(body.email, body.code);
+    await this.emailVerificationService.verifySignupCode(body);
     return null;
   }
 
@@ -134,9 +135,9 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<AuthTokenResponseDto> {
-    const socialPendingToken = req.cookies['social_pending_token'];
+    const socialPendingToken = req.cookies[SOCIAL_PENDING_TOKEN_COOKIE];
     if (typeof socialPendingToken !== 'string') throw new UnauthorizedException();
-    res.clearCookie('social_pending_token');
+    res.clearCookie(SOCIAL_PENDING_TOKEN_COOKIE);
     const token = await this.authService.socialRegister(socialPendingToken, body);
     return { token };
   }
@@ -157,9 +158,9 @@ export class AuthController {
 
   @Post('password-resets')
   @Throttle({ default: RATE_LIMITS.sendCode })
-  @HttpCode(204)
-  async sendPasswordResetCode(@Body() body: SendCodeDto): Promise<void> {
-    await this.emailVerificationService.sendPasswordResetCode(body.email);
+  async sendPasswordResetCode(@Body() body: SendCodeDto): Promise<SendCodeResponseDto> {
+    const verificationId = await this.emailVerificationService.sendPasswordResetCode(body.email);
+    return { verificationId };
   }
 
   @Post('password-resets/confirm')

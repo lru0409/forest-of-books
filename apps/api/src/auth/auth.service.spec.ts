@@ -8,6 +8,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
 
+import { SIGNUP_TIME_LIMIT_MS } from './constants/auth.constant';
 import { AuthService } from './auth.service';
 import { EmailVerificationService } from './email-verification.service';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -18,7 +19,7 @@ type MockPrismaService = {
     create: jest.Mock;
     update: jest.Mock;
   };
-  emailVerificationCode: { delete: jest.Mock };
+  emailVerificationCode: { deleteMany: jest.Mock };
   $transaction: jest.Mock;
 };
 
@@ -28,19 +29,19 @@ const createMockPrisma = (): MockPrismaService => ({
     create: jest.fn(),
     update: jest.fn(),
   },
-  emailVerificationCode: { delete: jest.fn() },
+  emailVerificationCode: { deleteMany: jest.fn() },
   $transaction: jest.fn(),
 });
 
 type MockEmailVerificationService = {
   normalizeEmail: jest.Mock;
-  findVerifiedSignupCode: jest.Mock;
+  validateVerifiedSignupCode: jest.Mock;
   validateCode: jest.Mock;
 };
 
 const createMockEmailVerificationService = (): MockEmailVerificationService => ({
   normalizeEmail: jest.fn((email: string) => email.trim().toLowerCase()),
-  findVerifiedSignupCode: jest.fn(),
+  validateVerifiedSignupCode: jest.fn(),
   validateCode: jest.fn(),
 });
 
@@ -99,7 +100,7 @@ describe('AuthService', () => {
   // issueSocialPendingToken
   // ─────────────────────────────────────────────
   describe('issueSocialPendingToken', () => {
-    it('소셜 프로필로 24h 만료 pending 토큰 발급', () => {
+    it('가입 제한 시간만큼 유효한 소셜 pending 토큰 발급', () => {
       mockJwtService.sign.mockReturnValue('pending.token');
 
       const result = service.issueSocialPendingToken({ kakaoId: 'kakao-123' });
@@ -107,7 +108,7 @@ describe('AuthService', () => {
       expect(result).toBe('pending.token');
       expect(mockJwtService.sign).toHaveBeenCalledWith(
         { kakaoId: 'kakao-123' },
-        { expiresIn: '24h' },
+        { expiresIn: SIGNUP_TIME_LIMIT_MS / 1000 },
       );
     });
   });
@@ -210,6 +211,8 @@ describe('AuthService', () => {
   describe('register', () => {
     const registerData = {
       email: '  NEW@Example.COM  ',
+      emailVerificationId: 'request-1',
+      emailVerificationCode: '123456',
       password: 'password123',
       nickname: 'tester',
       bio: 'hello',
@@ -225,35 +228,45 @@ describe('AuthService', () => {
       expect(err.response).toMatchObject({ errorCode: 'EMAIL_ALREADY_EXISTS' });
     });
 
-    it('이메일 인증이 안 됐으면 BadRequestException (EMAIL_NOT_VERIFIED)', async () => {
+    it('인증 코드 검증에 실패하면 예외를 그대로 전파하고 유저를 만들지 않음', async () => {
       mockPrisma.user.findUnique.mockResolvedValue(null);
-      mockEmailVerificationService.findVerifiedSignupCode.mockResolvedValue(null);
+      mockEmailVerificationService.validateVerifiedSignupCode.mockRejectedValue(
+        new BadRequestException({ errorCode: 'EMAIL_NOT_VERIFIED' }),
+      );
 
       const err = await service.register(registerData).catch((e) => e);
       expect(err).toBeInstanceOf(BadRequestException);
       expect(err.response).toMatchObject({ errorCode: 'EMAIL_NOT_VERIFIED' });
+      expect(mockEmailVerificationService.validateVerifiedSignupCode).toHaveBeenCalledWith({
+        email: 'new@example.com',
+        verificationId: 'request-1',
+        code: '123456',
+      });
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
     });
 
     it('닉네임 중복이면 ConflictException (NICKNAME_ALREADY_EXISTS)', async () => {
       mockPrisma.user.findUnique
         .mockResolvedValueOnce(null) // 이메일 없음
         .mockResolvedValueOnce({ id: 'nick-conflict' }); // 닉네임 중복
-      mockEmailVerificationService.findVerifiedSignupCode.mockResolvedValue({ id: 99 });
+      mockEmailVerificationService.validateVerifiedSignupCode.mockResolvedValue(undefined);
 
       const err = await service.register(registerData).catch((e) => e);
       expect(err).toBeInstanceOf(ConflictException);
       expect(err.response).toMatchObject({ errorCode: 'NICKNAME_ALREADY_EXISTS' });
+      // 닉네임만 바꿔 다시 가입할 수 있도록 인증 코드는 소비하지 않음
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
     });
 
     it('정상 케이스: 트랜잭션으로 유저 생성 + 인증코드 소비 처리 후 JWT 반환', async () => {
       mockPrisma.user.findUnique
         .mockResolvedValueOnce(null) // 이메일 없음
         .mockResolvedValueOnce(null); // 닉네임 없음
-      mockEmailVerificationService.findVerifiedSignupCode.mockResolvedValue({ id: 99 });
+      mockEmailVerificationService.validateVerifiedSignupCode.mockResolvedValue(undefined);
 
       const mockTx = {
         user: { create: jest.fn().mockResolvedValue({ id: 'created-user-id' }) },
-        emailVerificationCode: { delete: jest.fn().mockResolvedValue({}) },
+        emailVerificationCode: { deleteMany: jest.fn().mockResolvedValue({ count: 1 }) },
       };
       mockPrisma.$transaction.mockImplementation((cb: (tx: typeof mockTx) => Promise<unknown>) =>
         cb(mockTx),
@@ -273,19 +286,19 @@ describe('AuthService', () => {
           preferredGenres: [],
         },
       });
-      expect(mockTx.emailVerificationCode.delete).toHaveBeenCalledWith({
-        where: { id: 99 },
+      expect(mockTx.emailVerificationCode.deleteMany).toHaveBeenCalledWith({
+        where: { email: 'new@example.com' },
       });
       expect(result).toBe('final.jwt.token');
     });
 
     it('비밀번호는 bcrypt로 해시되어 저장', async () => {
       mockPrisma.user.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce(null);
-      mockEmailVerificationService.findVerifiedSignupCode.mockResolvedValue({ id: 99 });
+      mockEmailVerificationService.validateVerifiedSignupCode.mockResolvedValue(undefined);
 
       const mockTx = {
         user: { create: jest.fn().mockResolvedValue({ id: 'created-user-id' }) },
-        emailVerificationCode: { delete: jest.fn().mockResolvedValue({}) },
+        emailVerificationCode: { deleteMany: jest.fn().mockResolvedValue({ count: 1 }) },
       };
       mockPrisma.$transaction.mockImplementation((cb: (tx: typeof mockTx) => Promise<unknown>) =>
         cb(mockTx),
@@ -344,6 +357,7 @@ describe('AuthService', () => {
   describe('resetPassword', () => {
     const resetData = {
       email: '  Test@Example.COM  ',
+      verificationId: 'request-1',
       code: '123456',
       newPassword: 'NewPassword1!',
     };
@@ -369,19 +383,20 @@ describe('AuthService', () => {
 
     it('정상 케이스: 코드 삭제 + 해시된 새 비밀번호 저장', async () => {
       mockPrisma.user.findUnique.mockResolvedValue({ id: 'user-1' });
-      mockEmailVerificationService.validateCode.mockResolvedValue({ id: 'code-1' });
+      mockEmailVerificationService.validateCode.mockResolvedValue({ id: 'request-1' });
 
       await service.resetPassword(resetData);
 
       expect(mockPrisma.user.findUnique).toHaveBeenCalledWith({
         where: { email: 'test@example.com' },
       });
-      expect(mockEmailVerificationService.validateCode).toHaveBeenCalledWith(
-        resetData.email,
-        '123456',
-      );
-      expect(mockPrisma.emailVerificationCode.delete).toHaveBeenCalledWith({
-        where: { id: 'code-1' },
+      expect(mockEmailVerificationService.validateCode).toHaveBeenCalledWith({
+        email: 'test@example.com',
+        verificationId: 'request-1',
+        code: '123456',
+      });
+      expect(mockPrisma.emailVerificationCode.deleteMany).toHaveBeenCalledWith({
+        where: { email: 'test@example.com' },
       });
       expect(mockPrisma.user.update).toHaveBeenCalledWith({
         where: { id: 'user-1' },

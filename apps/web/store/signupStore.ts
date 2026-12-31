@@ -4,7 +4,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 interface SignupData {
   // Email Password Step
   email: string;
-  emailVerified: boolean;
+  emailVerification: { id: string; code: string } | null;
   password: string;
   confirmPassword: string;
   // Social Login Step
@@ -24,7 +24,7 @@ interface SignupActions {
 
 const partializeSignupData = (state: SignupData & SignupActions): Partial<SignupData> => ({
   email: state.email,
-  emailVerified: state.emailVerified,
+  emailVerification: state.emailVerification,
   password: state.password,
   confirmPassword: state.confirmPassword,
   isSocialLogin: state.isSocialLogin,
@@ -36,7 +36,7 @@ const partializeSignupData = (state: SignupData & SignupActions): Partial<Signup
 
 const initialState: SignupData = {
   email: '',
-  emailVerified: false,
+  emailVerification: null,
   password: '',
   confirmPassword: '',
   isSocialLogin: false,

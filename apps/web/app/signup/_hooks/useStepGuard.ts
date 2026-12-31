@@ -13,7 +13,7 @@ function useStepGuard() {
 
   const {
     email,
-    emailVerified,
+    emailVerification,
     password,
     confirmPassword,
     nickname,
@@ -30,11 +30,11 @@ function useStepGuard() {
     if (isSocialLogin) return true;
 
     if (!isValidEmail(email)) return false;
-    if (!emailVerified) return false;
+    if (!emailVerification) return false;
     if (!isValidPassword(password)) return false;
     if (password !== confirmPassword) return false;
     return true;
-  }, [hasHydrated, isSocialLogin, email, emailVerified, password, confirmPassword]);
+  }, [hasHydrated, isSocialLogin, email, emailVerification, password, confirmPassword]);
 
   const canProceedToGenresStep = useMemo(() => {
     if (!hasHydrated) return null;

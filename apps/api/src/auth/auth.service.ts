@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -9,6 +8,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 
 import { Genre } from '@repo/db';
+import { SIGNUP_TIME_LIMIT_MS } from './constants/auth.constant';
 import { EmailVerificationService } from './email-verification.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -53,7 +53,7 @@ export class AuthService {
     kakaoId?: string;
     googleId?: string;
   }): string {
-    return this.jwtService.sign({ ...profile }, { expiresIn: '24h' });
+    return this.jwtService.sign({ ...profile }, { expiresIn: SIGNUP_TIME_LIMIT_MS / 1000 });
   }
 
   // 소셜 로그인 회원가입 (pending token 검증 후 유저 생성)
@@ -122,6 +122,8 @@ export class AuthService {
   // 일반 회원가입
   async register(data: {
     email: string;
+    emailVerificationId: string;
+    emailVerificationCode: string;
     password: string;
     nickname: string;
     bio: string;
@@ -137,14 +139,11 @@ export class AuthService {
       });
     }
 
-    const emailVerificationCode =
-      await this.emailVerificationService.findVerifiedSignupCode(normalizedEmail);
-    if (!emailVerificationCode) {
-      throw new BadRequestException({
-        errorCode: 'EMAIL_NOT_VERIFIED',
-        message: '이메일 인증이 필요합니다.',
-      });
-    }
+    await this.emailVerificationService.validateVerifiedSignupCode({
+      email: normalizedEmail,
+      verificationId: data.emailVerificationId,
+      code: data.emailVerificationCode,
+    });
 
     const existingNicknameUser = await this.findUserByNickname(data.nickname);
     if (existingNicknameUser)
@@ -165,9 +164,7 @@ export class AuthService {
           preferredGenres: data.preferredGenres,
         },
       });
-      await tx.emailVerificationCode.delete({
-        where: { id: emailVerificationCode.id },
-      });
+      await tx.emailVerificationCode.deleteMany({ where: { email: normalizedEmail } });
       return createdUser;
     });
 
@@ -188,8 +185,14 @@ export class AuthService {
   }
 
   // 비밀번호 재설정
-  async resetPassword(data: { email: string; code: string; newPassword: string }): Promise<void> {
-    const user = await this.findUserByEmail(data.email);
+  async resetPassword(data: {
+    email: string;
+    verificationId: string;
+    code: string;
+    newPassword: string;
+  }): Promise<void> {
+    const normalizedEmail = this.emailVerificationService.normalizeEmail(data.email);
+    const user = await this.findUserByEmail(normalizedEmail);
     if (!user) {
       throw new NotFoundException({
         errorCode: 'EMAIL_NOT_REGISTERED',
@@ -197,11 +200,15 @@ export class AuthService {
       });
     }
 
-    const { id: codeId } = await this.emailVerificationService.validateCode(data.email, data.code);
+    await this.emailVerificationService.validateCode({
+      email: normalizedEmail,
+      verificationId: data.verificationId,
+      code: data.code,
+    });
 
     const hashedPassword = await bcrypt.hash(data.newPassword, 10);
     await this.prisma.$transaction([
-      this.prisma.emailVerificationCode.delete({ where: { id: codeId } }),
+      this.prisma.emailVerificationCode.deleteMany({ where: { email: normalizedEmail } }),
       this.prisma.user.update({ where: { id: user.id }, data: { password: hashedPassword } }),
     ]);
   }

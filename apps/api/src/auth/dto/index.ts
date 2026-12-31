@@ -7,3 +7,4 @@ export * from './login.dto';
 export * from './reset-password.dto';
 export * from './check-nickname-response.dto';
 export * from './auth-token-response.dto';
+export * from './send-code-response.dto';

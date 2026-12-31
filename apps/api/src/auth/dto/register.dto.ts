@@ -1,4 +1,13 @@
-import { IsString, IsArray, IsEnum, IsEmail, MinLength, MaxLength, Matches } from 'class-validator';
+import {
+  IsString,
+  IsArray,
+  IsEnum,
+  IsEmail,
+  IsUUID,
+  MinLength,
+  MaxLength,
+  Matches,
+} from 'class-validator';
 
 import { Genre } from '@repo/db';
 import { IsProfileImageUrl } from '../validators/is-profile-image-url.decorator';
@@ -7,6 +16,12 @@ import { IsValidPassword } from '../validators/is-valid-password.decorator';
 export class RegisterDto {
   @IsEmail()
   email!: string;
+
+  @IsUUID()
+  emailVerificationId!: string;
+
+  @IsString()
+  emailVerificationCode!: string;
 
   @IsValidPassword()
   password!: string;

@@ -14,12 +14,15 @@ export const EmailPasswordStep = () => {
   const {
     update,
     email: defaultEmail,
+    emailVerification: defaultEmailVerification,
     password: defaultPassword,
     confirmPassword: defaultConfirmPassword,
   } = useSignupStore();
 
   const [email, setEmail] = useState(defaultEmail);
-  const [emailVerificationCode, setEmailVerificationCode] = useState('');
+  const [emailVerificationCode, setEmailVerificationCode] = useState(
+    defaultEmailVerification?.code ?? '',
+  );
   const [password, setPassword] = useState(defaultPassword);
   const [confirmPassword, setConfirmPassword] = useState(defaultConfirmPassword);
   const [touched, setTouched] = useState({
@@ -29,6 +32,7 @@ export const EmailPasswordStep = () => {
   });
 
   const {
+    emailVerificationId,
     emailCodeSendStatus,
     emailCodeVerifyStatus,
     emailFeedback,
@@ -50,7 +54,12 @@ export const EmailPasswordStep = () => {
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    update({ email, password, confirmPassword, emailVerified: true });
+    update({
+      email,
+      password,
+      confirmPassword,
+      emailVerification: { id: emailVerificationId, code: emailVerificationCode },
+    });
     router.push(`/signup?step=${Step.PROFILE}`);
   };
 

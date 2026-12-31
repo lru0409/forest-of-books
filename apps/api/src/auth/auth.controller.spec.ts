@@ -2,6 +2,7 @@ import { UnauthorizedException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Request, Response } from 'express';
 
+import { SIGNUP_TIME_LIMIT_MS } from './constants/auth.constant';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { EmailVerificationService } from './email-verification.service';
@@ -110,12 +111,14 @@ describe('AuthController', () => {
 
       await controller.naverCallback(req, res);
 
-      expect(mockAuthService.issueSocialPendingToken).toHaveBeenCalledWith({ naverId: 'naver-new' });
+      expect(mockAuthService.issueSocialPendingToken).toHaveBeenCalledWith({
+        naverId: 'naver-new',
+      });
       expect(res.cookie).toHaveBeenCalledWith('social_pending_token', 'pending.token', {
         httpOnly: true,
         secure: false,
         sameSite: 'lax',
-        maxAge: 24 * 60 * 60 * 1000,
+        maxAge: SIGNUP_TIME_LIMIT_MS,
       });
       expect(res.redirect).toHaveBeenCalledWith(
         'https://frontend.test/signup?step=2&social_login=true',
@@ -146,12 +149,14 @@ describe('AuthController', () => {
 
       await controller.kakaoCallback(req, res);
 
-      expect(mockAuthService.issueSocialPendingToken).toHaveBeenCalledWith({ kakaoId: 'kakao-new' });
+      expect(mockAuthService.issueSocialPendingToken).toHaveBeenCalledWith({
+        kakaoId: 'kakao-new',
+      });
       expect(res.cookie).toHaveBeenCalledWith('social_pending_token', 'pending.token', {
         httpOnly: true,
         secure: false,
         sameSite: 'lax',
-        maxAge: 24 * 60 * 60 * 1000,
+        maxAge: SIGNUP_TIME_LIMIT_MS,
       });
       expect(res.redirect).toHaveBeenCalledWith(
         'https://frontend.test/signup?step=2&social_login=true',
@@ -182,12 +187,14 @@ describe('AuthController', () => {
 
       await controller.googleCallback(req, res);
 
-      expect(mockAuthService.issueSocialPendingToken).toHaveBeenCalledWith({ googleId: 'google-new' });
+      expect(mockAuthService.issueSocialPendingToken).toHaveBeenCalledWith({
+        googleId: 'google-new',
+      });
       expect(res.cookie).toHaveBeenCalledWith('social_pending_token', 'pending.token', {
         httpOnly: true,
         secure: false,
         sameSite: 'lax',
-        maxAge: 24 * 60 * 60 * 1000,
+        maxAge: SIGNUP_TIME_LIMIT_MS,
       });
       expect(res.redirect).toHaveBeenCalledWith(
         'https://frontend.test/signup?step=2&social_login=true',
@@ -199,13 +206,13 @@ describe('AuthController', () => {
   // sendSignupCode
   // ─────────────────────────────────────────────
   describe('sendSignupCode', () => {
-    it('sendSignupCode 호출 후 null 반환', async () => {
-      mockEmailVerificationService.sendSignupCode.mockResolvedValue(undefined);
+    it('sendSignupCode 호출 후 요청 ID 응답', async () => {
+      mockEmailVerificationService.sendSignupCode.mockResolvedValue('request-1');
 
       const result = await controller.sendSignupCode({ email: 'test@example.com' });
 
       expect(mockEmailVerificationService.sendSignupCode).toHaveBeenCalledWith('test@example.com');
-      expect(result).toBeNull();
+      expect(result).toEqual({ verificationId: 'request-1' });
     });
   });
 
@@ -216,15 +223,10 @@ describe('AuthController', () => {
     it('verifySignupCode 호출 후 null 반환', async () => {
       mockEmailVerificationService.verifySignupCode.mockResolvedValue(undefined);
 
-      const result = await controller.verifySignupCode({
-        email: 'test@example.com',
-        code: '123456',
-      });
+      const body = { email: 'test@example.com', verificationId: 'request-1', code: '123456' };
+      const result = await controller.verifySignupCode(body);
 
-      expect(mockEmailVerificationService.verifySignupCode).toHaveBeenCalledWith(
-        'test@example.com',
-        '123456',
-      );
+      expect(mockEmailVerificationService.verifySignupCode).toHaveBeenCalledWith(body);
       expect(result).toBeNull();
     });
   });
@@ -310,6 +312,8 @@ describe('AuthController', () => {
     it('register 호출 후 token 응답', async () => {
       const body = {
         email: 'new@example.com',
+        emailVerificationId: 'request-1',
+        emailVerificationCode: '123456',
         password: 'Password1!',
         nickname: 'tester',
         bio: 'hello',
@@ -344,18 +348,26 @@ describe('AuthController', () => {
   // sendPasswordResetCode / resetPassword
   // ─────────────────────────────────────────────
   describe('sendPasswordResetCode', () => {
-    it('sendPasswordResetCode 호출', async () => {
-      await controller.sendPasswordResetCode({ email: 'user@example.com' });
+    it('sendPasswordResetCode 호출 후 요청 ID 응답', async () => {
+      mockEmailVerificationService.sendPasswordResetCode.mockResolvedValue('request-1');
+
+      const result = await controller.sendPasswordResetCode({ email: 'user@example.com' });
 
       expect(mockEmailVerificationService.sendPasswordResetCode).toHaveBeenCalledWith(
         'user@example.com',
       );
+      expect(result).toEqual({ verificationId: 'request-1' });
     });
   });
 
   describe('resetPassword', () => {
     it('resetPassword 호출', async () => {
-      const body = { email: 'user@example.com', code: '123456', newPassword: 'NewPassword1!' };
+      const body = {
+        email: 'user@example.com',
+        verificationId: 'request-1',
+        code: '123456',
+        newPassword: 'NewPassword1!',
+      };
 
       await controller.resetPassword(body);
 

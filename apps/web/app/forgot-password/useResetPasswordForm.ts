@@ -30,6 +30,7 @@ type SubmitStatus =
 
 function useResetPasswordForm(onSuccess: () => void) {
   const [email, setEmail] = useState('');
+  const [verificationId, setVerificationId] = useState('');
   const [code, setCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -154,6 +155,7 @@ function useResetPasswordForm(onSuccess: () => void) {
     const result = await authService.sendPasswordResetCode(email);
 
     if (result.isSuccess) {
+      setVerificationId(result.data.verificationId);
       setCodeSendStatus('sent');
       startResendCooldown();
     } else if (result.statusCode === 429) {
@@ -174,7 +176,7 @@ function useResetPasswordForm(onSuccess: () => void) {
 
     setSubmitStatus('submitting');
 
-    const result = await authService.resetPassword({ email, code, newPassword });
+    const result = await authService.resetPassword({ email, verificationId, code, newPassword });
 
     if (result.isSuccess) {
       setSubmitStatus('idle');

@@ -38,6 +38,7 @@ pnpm add -w <pkg>                # 루트에
 - **공유 설정 패키지**: `@repo/eslint-config`, `@repo/typescript-config` 사용
 - **네이밍**: 이름만 보고 용도를 구분할 수 있게 짓는다. 새 코드의 이름이 기존 코드와 상충되거나 헷갈리면, 새 이름만 맞추지 말고 기존 코드의 이름 변경도 고려한다 (예: `sendPasswordResetCode`를 추가하면 기존 `sendCode`는 `sendSignupCode`로 변경)
 - **기존 구조 참고**: 새 훅이나 컴포넌트를 만들기 전에 비슷한 기존 훅·컴포넌트를 먼저 찾아 상태 관리, 반환값, 핸들러 구조를 맞춘다. 기존 코드에 없는 타입, 상수, 헬퍼는 꼭 필요할 때만 추가한다 (예: 폼 훅은 `useChangePasswordForm`, `useManualBookForm` 참고)
+- **상수**: 상수를 추가할 때는 기존 상수 선언 관례를 먼저 확인하고 별도 폴더·파일로 분리할지 검토한다. 새 파일은 상수 하나에만 맞는 좁은 이름 대신 관련 상수를 함께 담을 수 있는 이름을 먼저 고려한다 (예: `signup-time-limit.constant.ts` 대신 `auth.constant.ts`). 상수 폴더·파일을 새로 만들 때는 같은 모듈에 상수로 빼거나 그 파일로 옮기면 좋을 값이 더 있는지 찾아 함께 정리한다
 
 ## MVP 범위 (Phase 1)
 
