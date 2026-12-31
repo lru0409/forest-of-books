@@ -31,7 +31,6 @@ export {
   READING_STATUS_ICONS,
   READING_STATUSES,
   READING_STATUS_STYLES,
-  BOOK_COLORS,
 } from './constants/book';
 export { BADGE_LIST, BADGE_MAP } from './constants/badge';
 export { FEED_TAB_OPTIONS, DEFAULT_FEED_TAB, FEED_EMPTY_MESSAGES } from './constants/feed';

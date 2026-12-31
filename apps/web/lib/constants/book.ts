@@ -46,18 +46,3 @@ export const READING_STATUS_STYLES: Record<ReadingStatus, string> = {
 };
 
 export const READING_STATUSES = Object.keys(READING_STATUS_LABELS) as ReadingStatus[];
-
-export const BOOK_COLORS: string[] = [
-  '#A27873',
-  '#B78C6D',
-  '#A0967D',
-  '#81766A',
-  '#717B72',
-  '#93A07B',
-  '#719677',
-  '#648789',
-  '#667D8C',
-  '#6180A1',
-  '#7C7392',
-  '#A77F8E',
-];

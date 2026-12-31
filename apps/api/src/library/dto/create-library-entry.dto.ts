@@ -15,7 +15,6 @@ import {
 import { Genre, ReadingStatus } from '@repo/db';
 import { IsYmd } from 'src/common/date/is-ymd.decorator';
 
-import { BOOK_COLORS } from '../constants/book-colors.constant';
 import { RATING_VALUES } from '../constants/rating.constant';
 
 export class CreateLibraryEntryBookDto {
@@ -64,9 +63,6 @@ export class CreateLibraryEntryNoteDto {
   @IsEnum(ReadingStatus)
   status?: ReadingStatus;
 
-  @IsIn(BOOK_COLORS)
-  color!: string;
-
   @IsOptional()
   @IsBoolean()
   isPublic?: boolean;
@@ -98,7 +94,8 @@ export class CreateLibraryEntryDto {
   @IsNotEmpty()
   bookId?: string;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => CreateLibraryEntryNoteDto)
-  note!: CreateLibraryEntryNoteDto;
+  note?: CreateLibraryEntryNoteDto;
 }

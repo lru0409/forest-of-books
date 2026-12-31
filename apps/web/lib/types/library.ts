@@ -9,7 +9,6 @@ export interface LibraryEntryListItem {
   genre: Genre;
   coverUrl: string | null;
   status: ReadingStatus;
-  color: string;
   isPublic: boolean;
 }
 
@@ -28,7 +27,7 @@ export interface LibraryEntryDetailItem extends LibraryEntryListItem {
 }
 
 export type LibraryEntryNotePatch = Partial<
-  Pick<LibraryEntryListItem, 'status' | 'color' | 'isPublic'> &
+  Pick<LibraryEntryListItem, 'status' | 'isPublic'> &
     Pick<
       LibraryEntryDetailItem,
       'rating' | 'noteTitle' | 'note' | 'startedAt' | 'finishedAt' | 'createdAt' | 'updatedAt'

@@ -46,7 +46,7 @@ describe('CreateLibraryEntryBookDto', () => {
 
 describe('CreateLibraryEntryNoteDto', () => {
   const validateRating = (rating: unknown) =>
-    validate(plainToInstance(CreateLibraryEntryNoteDto, { color: '#A27873', rating }));
+    validate(plainToInstance(CreateLibraryEntryNoteDto, { rating }));
 
   it.each([0.5, 1, 3.5, 5, null, undefined])(
     '0.5점 단위 별점과 빈 별점은 통과: %s',

@@ -33,25 +33,23 @@ function getLibraryEntry(
 
 function createEntry(
   book: NewBookInput,
-  color: string,
   token: string,
 ): Promise<ApiResponse<LibraryEntryDetailItem>> {
   return apiRequest('/library', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
-    body: { book, note: { color } },
+    body: { book },
   });
 }
 
 function createEntryByBookId(
   bookId: string,
-  color: string,
   token: string,
 ): Promise<ApiResponse<LibraryEntryDetailItem>> {
   return apiRequest('/library', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
-    body: { bookId, note: { color } },
+    body: { bookId },
   });
 }
 

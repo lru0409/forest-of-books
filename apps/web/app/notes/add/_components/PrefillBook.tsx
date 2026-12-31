@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FileXCorner, TriangleAlert } from 'lucide-react';
 
-import { BookColorPicker, BookCover, BookMeta, StatusNotice } from '@/components/common';
+import { BookCover, BookMeta, StatusNotice } from '@/components/common';
 import { Modal } from '@/components/layout';
 import { Button } from '@/components/ui';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,7 +19,7 @@ interface PrefillBookProps {
   bookId: string;
 }
 
-// 책 상세 등에서 책을 정해서 넘어왔을 때: 검색 없이 색상만 고르고 등록한다
+// 책 상세 등에서 책을 정해서 넘어왔을 때: 검색 없이 바로 등록한다
 export function PrefillBook({ bookId }: PrefillBookProps) {
   return (
     <>
@@ -78,14 +78,13 @@ function PrefillForm({ book }: { book: BookDetail }) {
   const token = useAuthStore((state) => state.token);
   const { openDialog, closeDialog } = useDialog();
   const { showActionFailed } = useCommonDialog();
-  const [color, setColor] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async () => {
-    if (!token || color === null || isSubmitting) return;
+    if (!token || isSubmitting) return;
 
     setIsSubmitting(true);
-    const result = await LibraryService.createEntryByBookId(book.id, color, token);
+    const result = await LibraryService.createEntryByBookId(book.id, token);
     if (result.isSuccess) {
       router.push(`/notes?item=${result.data.id}`);
       return;
@@ -118,34 +117,19 @@ function PrefillForm({ book }: { book: BookDetail }) {
 
   return (
     <div className="flex flex-1 flex-col justify-between gap-6">
-      <div className="flex flex-col gap-6">
-        <div className="border-primary/15 bg-primary/5 flex items-center gap-4 rounded-xl border p-4">
-          <BookCover coverUrl={book.coverUrl} title={book.title} size="lg" className="shrink-0" />
-          <div className="flex min-w-0 flex-col gap-1">
-            <p className="line-clamp-2 font-serif text-lg font-extrabold break-keep">
-              {book.title}
-            </p>
-            <BookMeta
-              author={book.author}
-              publisher={book.publisher}
-              publishedAt={book.publishedAt}
-              className="line-clamp-none text-sm"
-            />
-          </div>
-        </div>
-        <div>
-          <label htmlFor="color" className="mb-2 block font-serif text-lg font-bold">
-            색상
-          </label>
-          <BookColorPicker id="color" value={color} onChange={setColor} disabled={isSubmitting} />
+      <div className="border-primary/15 bg-primary/5 flex items-center gap-4 rounded-xl border p-4">
+        <BookCover coverUrl={book.coverUrl} title={book.title} size="lg" className="shrink-0" />
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="line-clamp-2 font-serif text-lg font-extrabold break-keep">{book.title}</p>
+          <BookMeta
+            author={book.author}
+            publisher={book.publisher}
+            publishedAt={book.publishedAt}
+            className="line-clamp-none text-sm"
+          />
         </div>
       </div>
-      <Button
-        type="button"
-        disabled={color === null || isSubmitting}
-        isLoading={isSubmitting}
-        onClick={handleSubmit}
-      >
+      <Button type="button" disabled={isSubmitting} isLoading={isSubmitting} onClick={handleSubmit}>
         등록하기
       </Button>
     </div>
@@ -159,17 +143,11 @@ function PrefillFormSkeleton() {
       aria-label="책을 불러오는 중"
       className="animate-shimmer flex flex-1 flex-col justify-between gap-6 [--shimmer-color:var(--background)]"
     >
-      <div className="flex flex-col gap-6">
-        <div className="border-primary/15 flex items-center gap-4 rounded-xl border p-4">
-          <Skeleton className="h-30 w-20 shrink-0 rounded-sm" />
-          <div className="flex flex-1 flex-col gap-2">
-            <Skeleton className="h-6 w-3/5" />
-            <Skeleton className="h-4 w-4/5" />
-          </div>
-        </div>
-        <div>
-          <Skeleton className="mb-2 h-7 w-10" />
-          <Skeleton className="h-12.5 rounded-xl" />
+      <div className="border-primary/15 flex items-center gap-4 rounded-xl border p-4">
+        <Skeleton className="h-30 w-20 shrink-0 rounded-sm" />
+        <div className="flex flex-1 flex-col gap-2">
+          <Skeleton className="h-6 w-3/5" />
+          <Skeleton className="h-4 w-4/5" />
         </div>
       </div>
       <Skeleton className="h-13.5 rounded-xl" />

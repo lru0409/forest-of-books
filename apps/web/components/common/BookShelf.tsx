@@ -23,7 +23,7 @@ interface BookShelfItemProps {
 
 // 선반 위에 표지를 세우고 아래에 책 정보를 적는다
 export function BookShelfItem({ item, href, replace, scroll, emergeDelayMs }: BookShelfItemProps) {
-  const { title, author, color, coverUrl } = item;
+  const { title, author, coverUrl } = item;
 
   const emerge = (() => {
     if (emergeDelayMs === undefined) {
@@ -50,7 +50,6 @@ export function BookShelfItem({ item, href, replace, scroll, emergeDelayMs }: Bo
         <BookCover
           coverUrl={coverUrl}
           title={title}
-          color={color}
           className="h-42 w-28 items-end transition-transform duration-200 ease-out group-hover/book:-translate-y-1.5 [&>img]:shadow-md [&[role=img]]:items-center"
         />
       </div>

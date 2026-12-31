@@ -195,11 +195,6 @@ function BookDetailPanel({
     });
   };
 
-  const handleColorChange = async (color: string) => {
-    const success = await updateItem({ color });
-    if (!success) showActionFailed('저장');
-  };
-
   return (
     <div
       ref={scrollRef}
@@ -225,7 +220,6 @@ function BookDetailPanel({
           publishedAt={detail?.publishedAt}
           onStatusChange={handleStatusChange}
           detailStatus={detailStatus}
-          onColorChange={handleColorChange}
         />
         {detailStatus === 'idle' || detailStatus === 'loading' ? (
           <ReadingDatesSkeleton />

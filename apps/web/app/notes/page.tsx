@@ -4,15 +4,12 @@ import { Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpen, TriangleAlert } from 'lucide-react';
 
-import { useLocalStorage, type LibraryEntryListItem } from '@/lib';
+import { type LibraryEntryListItem } from '@/lib';
 import { Container } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { StatusNotice } from '@/components/common';
 import { useAuthStore } from '@/store/authStore';
-import { type ViewMode } from './types';
 import {
-  BookShelf,
-  BookShelfSkeleton,
   LibraryShelf,
   LibraryShelfSkeleton,
   FilterBar,
@@ -34,8 +31,6 @@ function NotesContent() {
 
   const token = useAuthStore((state) => state.token);
   const user = useAuthStore((state) => state.user);
-
-  const [viewMode, setViewMode] = useLocalStorage<ViewMode>('notes-view-mode', 'shelf');
 
   const { items, status, updateItem, deleteItem } = useLibrary({ token });
   const {
@@ -106,29 +101,17 @@ function NotesContent() {
           onSelectedGenresChange={setSelectedGenres}
           selectedStatuses={selectedStatuses}
           onSelectedStatusesChange={setSelectedStatuses}
-          view={viewMode}
-          onViewChange={setViewMode}
         />
         <div className="mt-6 flex flex-1 flex-col md:mt-8">
-          {isLoading ? (
-            <BooksViewSkeleton mode={viewMode} />
-          ) : (
-            <BooksView mode={viewMode} filteredItems={filteredItems} />
-          )}
+          {isLoading ? <LibraryShelfSkeleton /> : <FilteredBooks items={filteredItems} />}
         </div>
       </div>
     </Container>
   );
 }
 
-const BooksView = ({
-  mode,
-  filteredItems,
-}: {
-  mode: ViewMode;
-  filteredItems: LibraryEntryListItem[];
-}) => {
-  if (filteredItems.length === 0) {
+function FilteredBooks({ items }: { items: LibraryEntryListItem[] }) {
+  if (items.length === 0) {
     return (
       <StatusNotice
         className="flex-1"
@@ -139,11 +122,8 @@ const BooksView = ({
     );
   }
 
-  if (mode === 'shelf') {
-    return <BookShelf items={filteredItems} />;
-  }
-  return <LibraryShelf items={filteredItems} />;
-};
+  return <LibraryShelf items={items} />;
+}
 
 function NotesPageSkeleton() {
   return (
@@ -151,13 +131,9 @@ function NotesPageSkeleton() {
       <div className="flex min-h-full flex-col md:min-w-[400px]">
         <FilterBarSkeleton />
         <div className="mt-6 flex flex-1 flex-col md:mt-8">
-          <BooksViewSkeleton mode="shelf" />
+          <LibraryShelfSkeleton />
         </div>
       </div>
     </Container>
   );
-}
-
-function BooksViewSkeleton({ mode }: { mode: ViewMode }) {
-  return mode === 'shelf' ? <BookShelfSkeleton /> : <LibraryShelfSkeleton />;
 }

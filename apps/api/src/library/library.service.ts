@@ -58,17 +58,17 @@ export class LibraryService {
 
   async create(userId: string, dto: CreateLibraryEntryDto): Promise<LibraryEntryDetailResponseDto> {
     const book = await this.resolveBookForNewEntry(dto);
+    const note = dto.note ?? {};
 
     try {
       const entry = await this.prisma.libraryEntry.create({
         data: {
           userId,
           bookId: book.id,
-          color: dto.note.color,
-          ...(dto.note.status !== undefined && { status: dto.note.status }),
-          ...(dto.note.isPublic !== undefined && { isPublic: dto.note.isPublic }),
-          ...(dto.note.isPublic && { sharedAt: new Date() }),
-          ...this.toRecordData(dto.note),
+          ...(note.status !== undefined && { status: note.status }),
+          ...(note.isPublic !== undefined && { isPublic: note.isPublic }),
+          ...(note.isPublic && { sharedAt: new Date() }),
+          ...this.toRecordData(note),
         },
         include: { book: true },
       });
@@ -104,7 +104,6 @@ export class LibraryService {
         ...(dto.status !== undefined && { status: dto.status }),
         ...(dto.startedAt !== undefined && { startedAt: ymdToDate(dto.startedAt) }),
         ...(dto.finishedAt !== undefined && { finishedAt: ymdToDate(dto.finishedAt) }),
-        ...(dto.color !== undefined && { color: dto.color }),
         ...(dto.isPublic !== undefined && { isPublic: dto.isPublic }),
         ...(dto.isPublic && !current.sharedAt && { sharedAt: new Date() }), // 처음 공개할 때만 저장
         ...this.toRecordData(dto, current),
@@ -214,7 +213,6 @@ export class LibraryService {
       genre: entry.book.genre,
       coverUrl: entry.book.coverUrl,
       status: entry.status,
-      color: entry.color,
       isPublic: entry.isPublic,
     };
   }

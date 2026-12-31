@@ -7,6 +7,5 @@ export class LibraryEntryListItemResponseDto {
   genre!: Genre;
   coverUrl!: string | null;
   status!: ReadingStatus;
-  color!: string;
   isPublic!: boolean;
 }

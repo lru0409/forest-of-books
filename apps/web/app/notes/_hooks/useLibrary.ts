@@ -30,9 +30,8 @@ function useLibrary({ token }: { token: string | null }) {
       if (!token) return false;
 
       // 목록에 보이는 필드만 낙관적으로 반영, 실패하면 롤백한다.
-      const listPatch: Partial<Pick<LibraryEntryListItem, 'status' | 'color' | 'isPublic'>> = {};
+      const listPatch: Partial<Pick<LibraryEntryListItem, 'status' | 'isPublic'>> = {};
       if ('status' in patch) listPatch.status = patch.status;
-      if ('color' in patch) listPatch.color = patch.color;
       if ('isPublic' in patch) listPatch.isPublic = patch.isPublic;
       const hasListPatch = Object.keys(listPatch).length > 0;
 

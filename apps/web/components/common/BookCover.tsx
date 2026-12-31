@@ -28,11 +28,10 @@ const iconSizeBySize: Record<NonNullable<VariantProps<typeof bookCoverSize>['siz
 interface BookCoverProps extends VariantProps<typeof bookCoverSize> {
   coverUrl: string | null;
   title?: string;
-  color?: string;
   className?: string;
 }
 
-export function BookCover({ coverUrl, title, color, size = 'default', className }: BookCoverProps) {
+export function BookCover({ coverUrl, title, size = 'default', className }: BookCoverProps) {
   const [imageFailed, setImageFailed] = useState(false);
 
   if (coverUrl && !imageFailed) {
@@ -55,11 +54,9 @@ export function BookCover({ coverUrl, title, color, size = 'default', className 
       aria-label={title ? `${title} 표지` : '책 표지'}
       className={cn(
         bookCoverSize({ size }),
-        'flex items-center justify-center rounded-sm shadow-sm',
-        !color && 'bg-olive-400',
+        'flex items-center justify-center rounded-sm bg-olive-400 shadow-sm',
         className,
       )}
-      style={color ? { backgroundColor: color } : undefined}
     >
       <BookOpen
         aria-hidden="true"

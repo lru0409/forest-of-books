@@ -23,13 +23,10 @@ export function RegisterTabs() {
   const token = useAuthStore((state) => state.token);
   const [mode, setMode] = useState<Mode>('search');
 
-  const handleAdd = async (
-    book: NewBookInput,
-    color: string,
-  ): Promise<'success' | 'conflict' | 'error'> => {
+  const handleAdd = async (book: NewBookInput): Promise<'success' | 'conflict' | 'error'> => {
     if (!token) return 'error';
 
-    const result = await LibraryService.createEntry(book, color, token);
+    const result = await LibraryService.createEntry(book, token);
     if (result.isSuccess) {
       router.push('/notes');
       return 'success';

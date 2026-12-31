@@ -7,14 +7,14 @@ interface BookInfoProps {
 }
 
 export function BookInfo({ entry }: BookInfoProps) {
-  const { title, author, publisher, publishedAt, genre, coverUrl, color } = entry;
+  const { title, author, publisher, publishedAt, genre, coverUrl } = entry;
 
   return (
     <section
       aria-label="책 정보"
       className="border-primary/15 flex items-center gap-5 border-b pb-8"
     >
-      <BookCover coverUrl={coverUrl} title={title} color={color} size="lg" className="shrink-0" />
+      <BookCover coverUrl={coverUrl} title={title} size="lg" className="shrink-0" />
       <div className="flex min-w-0 flex-1 flex-col items-start">
         <GenreBadge genre={genre} />
         <h2 className="text-primary mt-2.5 line-clamp-2 font-serif text-xl font-extrabold break-keep">

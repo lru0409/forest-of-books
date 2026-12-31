@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { BookImage, Library, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 import {
   GENRES,
@@ -12,19 +12,8 @@ import {
   type Genre,
   type ReadingStatus,
 } from '@/lib';
-import {
-  MultiSelectFilter,
-  SearchInput,
-  SegmentedToggle,
-  type SegmentedToggleOption,
-} from '@/components/common';
+import { MultiSelectFilter, SearchInput } from '@/components/common';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { ViewMode } from '../../types';
-
-const VIEW_OPTIONS: SegmentedToggleOption<ViewMode>[] = [
-  { value: 'shelf', label: '책등', icon: Library },
-  { value: 'card', label: '표지', icon: BookImage },
-];
 
 interface FilterBarProps {
   searchQuery: string;
@@ -33,8 +22,6 @@ interface FilterBarProps {
   onSelectedGenresChange: (genres: Genre[]) => void;
   selectedStatuses: ReadingStatus[];
   onSelectedStatusesChange: (statuses: ReadingStatus[]) => void;
-  view: ViewMode;
-  onViewChange: (view: ViewMode) => void;
 }
 
 export function FilterBar({
@@ -44,8 +31,6 @@ export function FilterBar({
   onSelectedGenresChange,
   selectedStatuses,
   onSelectedStatusesChange,
-  view,
-  onViewChange,
 }: FilterBarProps) {
   const router = useRouter();
 
@@ -74,13 +59,6 @@ export function FilterBar({
           selected={selectedStatuses}
           onChange={(statuses) => onSelectedStatusesChange(statuses as ReadingStatus[])}
         />
-        <SegmentedToggle
-          value={view}
-          onChange={onViewChange}
-          options={VIEW_OPTIONS}
-          ariaLabel="책 목록 보기 방식"
-          size="sm"
-        />
         <button
           type="button"
           onClick={() => router.push('/notes/add')}
@@ -104,7 +82,6 @@ export function FilterBarSkeleton() {
       <div className="flex flex-wrap items-center gap-1.5">
         <Skeleton className="h-7.5 w-15.5 rounded-full" />
         <Skeleton className="h-7.5 w-22 rounded-full" />
-        <Skeleton className="h-8.5 w-18 rounded-full md:w-31.5" />
         <Skeleton className="size-7.5 rounded-full" />
       </div>
     </div>

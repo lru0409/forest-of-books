@@ -285,15 +285,13 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
   });
 
   describe('library create with bookId', () => {
-    const note = { color: '#A27873' };
-
     // 같은 책을 또 등록하는 ConflictException(P2002)은 단위 테스트에서 확인한다.
     // 이 jest 환경에서는 Prisma의 DB 제약 에러가 ReferenceError로 바뀌어서 실DB로는 검증할 수 없다.
     it('이미 등록된 책의 id로 새 책을 만들지 않고 서재 항목을 만든다', async () => {
       const a = await createUser('a');
       const book = await createBook('1');
 
-      const created = await libraryService.create(a.id, { bookId: book.id, note });
+      const created = await libraryService.create(a.id, { bookId: book.id });
 
       expect(created).toMatchObject({ title: book.title });
       expect(await prisma.book.count({ where: { title: book.title } })).toBe(1);
@@ -303,7 +301,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
     it('없는 책 id는 NotFoundException', async () => {
       const a = await createUser('a');
 
-      await expect(libraryService.create(a.id, { bookId: 'missing', note })).rejects.toBeInstanceOf(
+      await expect(libraryService.create(a.id, { bookId: 'missing' })).rejects.toBeInstanceOf(
         NotFoundException,
       );
     });

@@ -161,7 +161,6 @@ describe('LibraryService', () => {
           genre: 'LITERATURE',
           coverUrl: book.coverUrl,
           status: 'READING',
-          color: '#A27873',
           isPublic: true,
         },
       ]);
@@ -217,7 +216,6 @@ describe('LibraryService', () => {
         genre: 'LITERATURE',
         coverUrl: book.coverUrl,
         status: 'READING',
-        color: '#A27873',
         isPublic: true,
         publisher: book.publisher,
         publishedAt: '1994-01-01',
@@ -245,13 +243,11 @@ describe('LibraryService', () => {
       isbn: '9780000000000',
     };
 
-    const noteInput = { color: '#A27873' };
-
     it('isbn이 있으면 upsert로 book 공유', async () => {
       mockPrisma.book.upsert.mockResolvedValue(book);
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
-      await service.create('user-1', { book: bookInput, note: noteInput });
+      await service.create('user-1', { book: bookInput });
 
       expect(mockPrisma.book.upsert).toHaveBeenCalledWith({
         where: { isbn: bookInput.isbn },
@@ -266,7 +262,7 @@ describe('LibraryService', () => {
       mockPrisma.book.upsert.mockResolvedValue(book);
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
-      await service.create('user-1', { book: bookInput, note: noteInput });
+      await service.create('user-1', { book: bookInput });
 
       expect(mockBadges.evaluateSafely).toHaveBeenCalledWith('user-1', ENTRY_CREATE_BADGES);
     });
@@ -280,13 +276,13 @@ describe('LibraryService', () => {
         author: bookInput.author,
         isbn: bookInput.isbn,
       };
-      await service.create('user-1', { book: withoutGenre, note: noteInput });
+      await service.create('user-1', { book: withoutGenre });
 
       expect(mockPrisma.book.findUnique).toHaveBeenCalledWith({ where: { isbn: bookInput.isbn } });
       expect(mockGenreService.resolveByIsbn).not.toHaveBeenCalled();
       expect(mockPrisma.book.upsert).not.toHaveBeenCalled();
       expect(mockPrisma.libraryEntry.create).toHaveBeenCalledWith({
-        data: { userId: 'user-1', bookId: book.id, color: noteInput.color },
+        data: { userId: 'user-1', bookId: book.id },
         include: { book: true },
       });
     });
@@ -305,7 +301,7 @@ describe('LibraryService', () => {
         description: '책 소개',
         sourceUrl: 'https://search.daum.net/search?q=토지',
       };
-      await service.create('user-1', { book: searchedBook, note: noteInput });
+      await service.create('user-1', { book: searchedBook });
 
       expect(mockGenreService.resolveByIsbn).toHaveBeenCalledWith('9780000000000');
       expect(mockPrisma.book.upsert).toHaveBeenCalledWith({
@@ -328,7 +324,6 @@ describe('LibraryService', () => {
           isbn: '9780000000000',
           publishedAt: '1994-01-01',
         },
-        note: noteInput,
       });
 
       expect(mockPrisma.book.upsert).toHaveBeenCalledWith({
@@ -350,7 +345,7 @@ describe('LibraryService', () => {
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
       const withExtraId = { ...bookInput, id: 'kakao-id' };
-      await service.create('user-1', { book: withExtraId, note: noteInput });
+      await service.create('user-1', { book: withExtraId });
 
       const [[upsertArgs]] = mockPrisma.book.upsert.mock.calls as [[{ create: object }]];
       expect(upsertArgs.create).not.toHaveProperty('id');
@@ -362,7 +357,6 @@ describe('LibraryService', () => {
 
       await service.create('user-1', {
         book: { title: '수동입력', author: '작가' },
-        note: noteInput,
       });
 
       expect(mockPrisma.book.create).toHaveBeenCalledWith({
@@ -376,20 +370,20 @@ describe('LibraryService', () => {
       mockPrisma.book.create.mockResolvedValue({ ...book, isbn: null });
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
-      await service.create('user-1', { book: manualBook, note: noteInput });
+      await service.create('user-1', { book: manualBook });
 
       expect(mockPrisma.book.create).toHaveBeenCalledWith({ data: manualBook });
       expect(mockPrisma.book.upsert).not.toHaveBeenCalled();
     });
 
-    it('note에는 color만 있으면 userId/bookId/color만 담아 create', async () => {
+    it('note가 없으면 userId/bookId만 담아 create', async () => {
       mockPrisma.book.upsert.mockResolvedValue(book);
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
-      await service.create('user-1', { book: bookInput, note: noteInput });
+      await service.create('user-1', { book: bookInput });
 
       expect(mockPrisma.libraryEntry.create).toHaveBeenCalledWith({
-        data: { userId: 'user-1', bookId: 'book-1', color: '#A27873' },
+        data: { userId: 'user-1', bookId: 'book-1' },
         include: { book: true },
       });
     });
@@ -400,14 +394,13 @@ describe('LibraryService', () => {
 
       await service.create('user-1', {
         book: bookInput,
-        note: { ...noteInput, status: 'COMPLETED', isPublic: true },
+        note: { status: 'COMPLETED', isPublic: true },
       });
 
       expect(mockPrisma.libraryEntry.create).toHaveBeenCalledWith({
         data: {
           userId: 'user-1',
           bookId: 'book-1',
-          color: '#A27873',
           status: 'COMPLETED',
           isPublic: true,
           sharedAt: NOW,
@@ -420,10 +413,10 @@ describe('LibraryService', () => {
       mockPrisma.book.upsert.mockResolvedValue(book);
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
-      await service.create('user-1', { book: bookInput, note: { ...noteInput, isPublic: false } });
+      await service.create('user-1', { book: bookInput, note: { isPublic: false } });
 
       expect(mockPrisma.libraryEntry.create).toHaveBeenCalledWith({
-        data: { userId: 'user-1', bookId: 'book-1', color: '#A27873', isPublic: false },
+        data: { userId: 'user-1', bookId: 'book-1', isPublic: false },
         include: { book: true },
       });
     });
@@ -432,13 +425,12 @@ describe('LibraryService', () => {
       mockPrisma.book.upsert.mockResolvedValue(book);
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
-      await service.create('user-1', { book: bookInput, note: { ...noteInput, rating: 4 } });
+      await service.create('user-1', { book: bookInput, note: { rating: 4 } });
 
       expect(mockPrisma.libraryEntry.create).toHaveBeenCalledWith({
         data: {
           userId: 'user-1',
           bookId: 'book-1',
-          color: '#A27873',
           rating: 4,
           recordCreatedAt: NOW,
           recordUpdatedAt: NOW,
@@ -452,9 +444,9 @@ describe('LibraryService', () => {
       const p2002Error = Object.assign(new Error('unique constraint'), { code: 'P2002' });
       mockPrisma.libraryEntry.create.mockRejectedValue(p2002Error);
 
-      await expect(
-        service.create('user-1', { book: bookInput, note: noteInput }),
-      ).rejects.toBeInstanceOf(ConflictException);
+      await expect(service.create('user-1', { book: bookInput })).rejects.toBeInstanceOf(
+        ConflictException,
+      );
       expect(mockBadges.evaluateSafely).not.toHaveBeenCalled();
     });
 
@@ -463,9 +455,7 @@ describe('LibraryService', () => {
       const otherError = new Error('db down');
       mockPrisma.libraryEntry.create.mockRejectedValue(otherError);
 
-      await expect(service.create('user-1', { book: bookInput, note: noteInput })).rejects.toBe(
-        otherError,
-      );
+      await expect(service.create('user-1', { book: bookInput })).rejects.toBe(otherError);
     });
 
     describe('bookId로 등록', () => {
@@ -473,13 +463,13 @@ describe('LibraryService', () => {
         mockPrisma.book.findUnique.mockResolvedValue(book);
         mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
-        await service.create('user-1', { bookId: 'book-1', note: noteInput });
+        await service.create('user-1', { bookId: 'book-1' });
 
         expect(mockPrisma.book.findUnique).toHaveBeenCalledWith({ where: { id: 'book-1' } });
         expect(mockPrisma.book.upsert).not.toHaveBeenCalled();
         expect(mockPrisma.book.create).not.toHaveBeenCalled();
         expect(mockPrisma.libraryEntry.create).toHaveBeenCalledWith({
-          data: { userId: 'user-1', bookId: 'book-1', color: '#A27873' },
+          data: { userId: 'user-1', bookId: 'book-1' },
           include: { book: true },
         });
       });
@@ -487,9 +477,9 @@ describe('LibraryService', () => {
       it('책이 없으면 NotFoundException', async () => {
         mockPrisma.book.findUnique.mockResolvedValue(null);
 
-        await expect(
-          service.create('user-1', { bookId: 'missing', note: noteInput }),
-        ).rejects.toBeInstanceOf(NotFoundException);
+        await expect(service.create('user-1', { bookId: 'missing' })).rejects.toBeInstanceOf(
+          NotFoundException,
+        );
         expect(mockPrisma.libraryEntry.create).not.toHaveBeenCalled();
       });
 
@@ -498,23 +488,21 @@ describe('LibraryService', () => {
         const p2002Error = Object.assign(new Error('unique constraint'), { code: 'P2002' });
         mockPrisma.libraryEntry.create.mockRejectedValue(p2002Error);
 
-        await expect(
-          service.create('user-1', { bookId: 'book-1', note: noteInput }),
-        ).rejects.toBeInstanceOf(ConflictException);
+        await expect(service.create('user-1', { bookId: 'book-1' })).rejects.toBeInstanceOf(
+          ConflictException,
+        );
       });
 
       it('book과 bookId를 같이 보내면 BadRequestException', async () => {
         await expect(
-          service.create('user-1', { book: bookInput, bookId: 'book-1', note: noteInput }),
+          service.create('user-1', { book: bookInput, bookId: 'book-1' }),
         ).rejects.toBeInstanceOf(BadRequestException);
         expect(mockPrisma.book.findUnique).not.toHaveBeenCalled();
         expect(mockPrisma.book.upsert).not.toHaveBeenCalled();
       });
 
       it('둘 다 없으면 BadRequestException', async () => {
-        await expect(service.create('user-1', { note: noteInput })).rejects.toBeInstanceOf(
-          BadRequestException,
-        );
+        await expect(service.create('user-1', {})).rejects.toBeInstanceOf(BadRequestException);
       });
     });
   });

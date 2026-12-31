@@ -6,22 +6,20 @@ import type { InputState } from '@/components/ui/input';
 import type { Genre, NewBookInput } from '@/lib';
 
 type Feedback = { state: InputState; message?: string };
-type TouchedField = 'title' | 'author' | 'genre' | 'color';
+type TouchedField = 'title' | 'author' | 'genre';
 
 export function useManualBookForm(
-  onAdd: (book: NewBookInput, color: string) => Promise<'success' | 'conflict' | 'error'>,
+  onAdd: (book: NewBookInput) => Promise<'success' | 'conflict' | 'error'>,
 ) {
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
   const [publisher, setPublisher] = useState('');
   const [publishedDate, setPublishedDate] = useState(''); // YYYY-MM-DD (date input 값)
   const [genre, setGenre] = useState<Genre | null>(null);
-  const [color, setColor] = useState<string | null>(null);
   const [touched, setTouched] = useState({
     title: false,
     author: false,
     genre: false,
-    color: false,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -40,16 +38,10 @@ export function useManualBookForm(
     return { state: 'default' };
   }, [genre]);
 
-  const colorFeedback: Feedback = useMemo(() => {
-    if (color === null) return { state: 'error', message: '색상을 선택해주세요.' };
-    return { state: 'default' };
-  }, [color]);
-
   const canSubmit =
     titleFeedback.state !== 'error' &&
     authorFeedback.state !== 'error' &&
-    genreFeedback.state !== 'error' &&
-    colorFeedback.state !== 'error';
+    genreFeedback.state !== 'error';
 
   const setFieldTouched = (field: TouchedField) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
@@ -60,16 +52,13 @@ export function useManualBookForm(
     if (!canSubmit || isSubmitting) return 'error' as const;
 
     setIsSubmitting(true);
-    const result = await onAdd(
-      {
-        title: title.trim(),
-        author: author.trim(),
-        genre: genre as Genre,
-        ...(publisher.trim() !== '' && { publisher: publisher.trim() }),
-        ...(publishedDate !== '' && { publishedAt: publishedDate }),
-      },
-      color as string,
-    );
+    const result = await onAdd({
+      title: title.trim(),
+      author: author.trim(),
+      genre: genre as Genre,
+      ...(publisher.trim() !== '' && { publisher: publisher.trim() }),
+      ...(publishedDate !== '' && { publishedAt: publishedDate }),
+    });
     setIsSubmitting(false);
     return result;
   };
@@ -103,13 +92,6 @@ export function useManualBookForm(
       onBlur: () => setFieldTouched('genre'),
       state: touched.genre ? genreFeedback.state : 'default',
       message: touched.genre ? genreFeedback.message : undefined,
-    },
-    color: {
-      value: color,
-      onChange: setColor,
-      onBlur: () => setFieldTouched('color'),
-      state: touched.color ? colorFeedback.state : 'default',
-      message: touched.color ? colorFeedback.message : undefined,
     },
     isSubmitting,
     canSubmit,

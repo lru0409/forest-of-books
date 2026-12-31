@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
 
-import { BookColorPicker, SearchInput, StatusNotice } from '@/components/common';
+import { BookCover, BookMeta, SearchInput, StatusNotice } from '@/components/common';
 import { Button } from '@/components/ui';
 import { Modal } from '@/components/layout';
 import { useDialog } from '@/context/dialog';
@@ -12,7 +12,7 @@ import { type NewBookInput, type SearchBook, useDebounce } from '@/lib';
 import { SearchResults } from './SearchResults';
 
 interface SearchTabProps {
-  onAdd: (book: NewBookInput, color: string) => Promise<'success' | 'conflict' | 'error'>;
+  onAdd: (book: NewBookInput) => Promise<'success' | 'conflict' | 'error'>;
   onGoToManual: () => void;
 }
 
@@ -22,12 +22,18 @@ export function SearchTab({ onAdd, onGoToManual }: SearchTabProps) {
   const [query, setQuery] = useState('');
   const searchQuery = useDebounce(query).trim();
 
-  const handleConfirmAdd = async (book: SearchBook, color: string) => {
+  const handleConfirmAdd = async (book: SearchBook) => {
     const { title, author, publisher, isbn, coverUrl, description, sourceUrl, publishedAt } = book;
-    const result = await onAdd(
-      { title, author, publisher, isbn, coverUrl, description, sourceUrl, publishedAt },
-      color,
-    );
+    const result = await onAdd({
+      title,
+      author,
+      publisher,
+      isbn,
+      coverUrl,
+      description,
+      sourceUrl,
+      publishedAt,
+    });
     if (result === 'success') {
       closeDialog();
       return;
@@ -70,7 +76,7 @@ export function SearchTab({ onAdd, onGoToManual }: SearchTabProps) {
           <SearchResults
             query={searchQuery}
             onSelect={(book) =>
-              openDialog(<ColorSelectModal onConfirm={(color) => handleConfirmAdd(book, color)} />)
+              openDialog(<AddConfirmModal book={book} onConfirm={() => handleConfirmAdd(book)} />)
             }
             onGoToManual={onGoToManual}
           />
@@ -80,16 +86,20 @@ export function SearchTab({ onAdd, onGoToManual }: SearchTabProps) {
   );
 }
 
-function ColorSelectModal({ onConfirm }: { onConfirm: (color: string) => Promise<void> }) {
-  const [color, setColor] = useState<string | null>(null);
+interface AddConfirmModalProps {
+  book: SearchBook;
+  onConfirm: () => Promise<void>;
+}
+
+function AddConfirmModal({ book, onConfirm }: AddConfirmModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleConfirmClick = async () => {
-    if (color === null || isSubmitting) return;
+    if (isSubmitting) return;
 
     setIsSubmitting(true);
     try {
-      await onConfirm(color);
+      await onConfirm();
     } finally {
       setIsSubmitting(false);
     }
@@ -97,15 +107,23 @@ function ColorSelectModal({ onConfirm }: { onConfirm: (color: string) => Promise
 
   return (
     <Modal
-      title="색상을 선택해주세요"
-      content={<BookColorPicker value={color} onChange={setColor} disabled={isSubmitting} />}
+      title="이 책을 서재에 등록할까요?"
+      content={
+        <div className="flex flex-col items-center gap-4 py-2 text-center">
+          <BookCover coverUrl={book.coverUrl ?? null} title={book.title} size="lg" />
+          <div className="flex w-full flex-col gap-1">
+            <span className="line-clamp-2 font-semibold">{book.title}</span>
+            <BookMeta
+              author={book.author}
+              publisher={book.publisher}
+              publishedAt={book.publishedAt}
+              className="line-clamp-2 text-sm"
+            />
+          </div>
+        </div>
+      }
       buttons={[
-        <Button
-          key="confirm"
-          disabled={color === null || isSubmitting}
-          isLoading={isSubmitting}
-          onClick={handleConfirmClick}
-        >
+        <Button key="confirm" isLoading={isSubmitting} onClick={handleConfirmClick}>
           등록
         </Button>,
       ]}
