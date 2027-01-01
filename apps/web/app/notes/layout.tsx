@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import { buildPageMetadata } from '@/lib/metadata';
 
-export const metadata: Metadata = buildPageMetadata('독서 노트');
+export const metadata: Metadata = buildPageMetadata('내 서재');
 
 export default function NotesLayout({ children }: { children: ReactNode }) {
   return children;

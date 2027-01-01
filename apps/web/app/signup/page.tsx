@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense } from 'react';
+import Link from 'next/link';
 
 import { Step, TOTAL_STEPS } from './constants';
 import { BackButton } from '@/components/common';
@@ -50,6 +51,16 @@ function SignUpContent() {
         {step === Step.GENRES && (
           <GenresStep onComplete={handleSubmit} isSubmitting={isSubmitting} />
         )}
+        <p className="text-secondary mt-4 text-center text-sm break-keep">
+          만 14세 이상만 가입할 수 있어요.{' '}
+          <Link
+            href="/privacy"
+            target="_blank"
+            className="font-semibold underline underline-offset-4"
+          >
+            개인정보 처리방침
+          </Link>
+        </p>
       </div>
     </Container>
   );

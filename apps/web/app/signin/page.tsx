@@ -69,7 +69,7 @@ export default function SignIn() {
 
   return (
     <Container className="flex w-full justify-center">
-      <div className="flex min-h-170 w-125 flex-col justify-center">
+      <div className="relative flex min-h-170 w-125 flex-col justify-center">
         {/* 브랜드 */}
         <h1 className="mb-14 text-center font-serif text-5xl font-bold">책의 숲</h1>
 
@@ -152,6 +152,13 @@ export default function SignIn() {
             );
           })}
         </div>
+
+        <Link
+          href="/privacy"
+          className="text-secondary absolute bottom-6 left-1/2 -translate-x-1/2 text-sm font-semibold underline underline-offset-4 lg:hidden"
+        >
+          개인정보 처리방침
+        </Link>
       </div>
     </Container>
   );

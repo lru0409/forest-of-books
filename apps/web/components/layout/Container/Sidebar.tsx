@@ -48,8 +48,14 @@ export function Sidebar() {
         })}
       </ul>
 
-      {/* 비로그인 시 하단 로그인 버튼 */}
+      {/* 하단 영역: 개인정보 처리방침, 비로그인 시 로그인 버튼 */}
       <div className="mx-2 mt-auto pb-5">
+        <Link
+          href="/privacy"
+          className="text-primary-foreground/70 hover:text-primary-foreground mb-4 hidden w-fit px-3.5 text-xs font-semibold whitespace-nowrap underline underline-offset-4 last:mb-0 lg:block"
+        >
+          개인정보 처리방침
+        </Link>
         <LoginButton placement="sidebar" />
       </div>
     </nav>
