@@ -42,10 +42,6 @@
   - API: 응답의 `likeCount`를 `averageRating`으로 교체 (`ranking-response.dto.ts`), 테스트 수정
   - 웹: 목록에 좋아요 대신 평균 별점 표시 (`PopularBookList.tsx`, `rankings/books/page.tsx`), 순위 설명 문구 수정 (`(community)/layout.tsx`)
 
-- [ ] 피드에서 추천 탭 빼기: 최신(기본), 인기, 팔로잉 세 개로 배포 🚨
-  - 이유: 지금 추천 탭은 최신 글을 선호 장르·팔로잉으로 거른 목록이라 최신 탭과 비슷하고, 기본 탭이라 노트가 적은 초기에는 최신 글이 있어도 첫 화면이 비어 보일 수 있음
-  - 웹: `FEED_TAB_OPTIONS`와 빈 피드 문구에서 제거하고 `DEFAULT_FEED_TAB`을 `latest`로 변경 (`apps/web/lib/constants/feed.ts`)
-  - API: `FEED_TABS`와 `feed.service.ts`의 `recommended` 조건, `hasTaste` 제거. 탭 없이 요청할 때의 기본값도 확인
 - [ ] 프로필에 등록한 책을 모두 보여주기: 지금은 기록이 비공개면 책 자체가 남에게 보이는 프로필에서 빠짐 🚨
   - 공개 전환 문구는 '이 기록을 공개할까요?'라서, 책까지 숨겨진다는 것을 알기 어려움
   - 바꿀 기준: 책과 읽기 상태는 항상 보이고, 별점·노트는 공개했을 때만 보임
@@ -67,7 +63,7 @@
   - 비속어: 서버 금칙어 검사, 걸리면 `PROFANITY_DETECTED` errorCode로 거절 (노트/댓글 생성·수정)
   - 웹: 신고 모달, 스포일러 접힘 카드, 최소 관리자 화면 `/admin/reports` (신고 메뉴에 shadcn `dropdown-menu` 추가해서 사용)
 - [ ] 에디터: 글자 가림(스포일러) 마크 추가 (`apps/web/app/notes/[entryId]/write/_components/NoteEditor`, 서버 sanitize 허용 태그도 함께 갱신)
-- [ ] 추천 탭 다시 추가: 노트가 충분히 쌓이면 점수 기반 정렬로 제공. 배포 전에 빼는 추천 탭은 '선호 장르 또는 팔로잉' 필터 + 최신순이었음. 점수 정렬은 커서 페이지네이션과 함께 설계 필요
+- [ ] 추천 탭 다시 추가: 노트가 충분히 쌓이면 점수 기반 정렬로 제공. 배포 전에 뺀 추천 탭은 '선호 장르 또는 팔로잉' 필터 + 최신순이었음. 점수 정렬은 커서 페이지네이션과 함께 설계 필요
 - [ ] 인기 탭 페이지 넘기는 중 좋아요 수가 바뀌면 중복/누락이 생길 수 있음 (최근 30일 `likeCount` 정렬, 1차 허용한 상태)
 - [ ] 조회 기록(`EntryView`)이 지워지지 않고 계속 쌓임: 같은 날 중복 조회 판정에만 쓰이므로 이틀 이상 지난 기록을 매일 정리 (`apps/api/src/community/posts/posts.service.ts`의 `recordView`)
   - Cloud Run에서는 `@Cron` 실행이 보장되지 않으므로 Cloud Scheduler 전환 작업('배포')과 함께 진행
@@ -135,7 +131,7 @@
 - [ ] 개인정보 처리방침의 빈 값 채우기: `apps/web/app/privacy/constants.ts`에서 `null`인 값은 화면에 '배포 전 입력 필요'로 보임 🚨
   - 시행일, 보호책임자 이름, 문의 이메일, 메일 발송 업체 정보, Supabase와 Google Cloud 서버 국가
   - 접속 기록 보유 기간(Google Cloud 30일, Vercel 1시간)이 실제 설정과 맞는지 확인
-  - 쿠키 전환, 추천 탭 제거, 조회 기록 정리를 진행하면 처리방침 내용도 함께 수정
+  - 쿠키 전환, 조회 기록 정리를 진행하면 처리방침 내용도 함께 수정
 - [ ] 에러 모니터링 도입 (Sentry 등): API·웹 런타임 에러 수집
 - [ ] API 문서화: `@nestjs/swagger`로 Swagger UI 제공 (운영 환경 노출 여부 결정 필요)
   - `helmet` 기본 CSP가 Swagger UI의 인라인 스크립트·스타일을 막으므로 Swagger 경로만 CSP 완화 필요

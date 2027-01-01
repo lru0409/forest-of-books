@@ -17,6 +17,6 @@ export class FeedController {
   @UseGuards(JwtAuthGuard)
   getFeed(@Query() query: FeedQueryDto, @Req() req: Request): Promise<FeedResponseDto> {
     const viewer = req.user as User | undefined;
-    return this.feedService.getFeed(viewer, query.tab ?? 'recommended', query.cursor, query.limit);
+    return this.feedService.getFeed(viewer, query.tab ?? 'latest', query.cursor, query.limit);
   }
 }

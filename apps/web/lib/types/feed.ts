@@ -1,7 +1,7 @@
 import type { FollowUser } from './follow';
 import type { Genre } from './book';
 
-export type FeedTab = 'recommended' | 'popular' | 'following' | 'latest';
+export type FeedTab = 'latest' | 'popular' | 'following';
 
 export interface PostAuthor {
   id: string;

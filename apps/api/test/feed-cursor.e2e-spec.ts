@@ -71,14 +71,19 @@ describeWithDb('feed & post detail (real db)', () => {
   afterEach(deleteTestData);
   afterAll(() => prisma.$disconnect());
 
-  const createUser = (name: string, preferredGenres: ('LITERATURE' | 'HISTORY')[] = []) =>
+  const createUser = (name: string) =>
     prisma.user.create({
-      data: { nickname: `${NICKNAME_PREFIX}${name}`, bio: '', profileImage: '', preferredGenres },
+      data: {
+        nickname: `${NICKNAME_PREFIX}${name}`,
+        bio: '',
+        profileImage: '',
+        preferredGenres: [],
+      },
     });
 
-  const createBook = (name: string, genre: 'LITERATURE' | 'HISTORY' = 'LITERATURE') =>
+  const createBook = (name: string) =>
     prisma.book.create({
-      data: { title: `${BOOK_TITLE_PREFIX}${name}`, author: 'author', genre },
+      data: { title: `${BOOK_TITLE_PREFIX}${name}`, author: 'author', genre: 'LITERATURE' },
     });
 
   const createEntry = (
@@ -272,38 +277,6 @@ describeWithDb('feed & post detail (real db)', () => {
 
       expect(idsOf(result.items)).toEqual([mine.id]);
       expect(result.items[0]?.user.isFollowing).toBe(true);
-    });
-  });
-
-  describe('recommended', () => {
-    it('선호 장르 또는 팔로잉 노트만 보이고 내 노트는 제외', async () => {
-      const viewerWithTaste = await createUser('taste', ['HISTORY']);
-      const followed = await createUser('followed');
-      const stranger = await createUser('stranger');
-      await prisma.follow.create({
-        data: { followerId: viewerWithTaste.id, followingId: followed.id },
-      });
-      const [novel, essay, mineBook, followedBook] = await Promise.all([
-        createBook('novel', 'LITERATURE'),
-        createBook('essay', 'HISTORY'),
-        createBook('mine', 'HISTORY'),
-        createBook('followed', 'LITERATURE'),
-      ]);
-      await createEntry(stranger.id, novel!.id, { order: 1 });
-      const genreMatch = await createEntry(stranger.id, essay!.id, { order: 2 });
-      await createEntry(viewerWithTaste.id, mineBook!.id, { order: 3 });
-      const followMatch = await createEntry(followed.id, followedBook!.id, { order: 4 });
-
-      const result = await feedService.getFeed(viewerWithTaste, 'recommended', undefined, 50);
-
-      const testIds = idsOf(result.items).filter((id) =>
-        [genreMatch.id, followMatch.id].includes(id),
-      );
-      expect(testIds).toEqual([followMatch.id, genreMatch.id]);
-      expect(result.items.some((item) => item.user.id === viewerWithTaste.id)).toBe(false);
-      expect(result.items.some((item) => item.book.title === `${BOOK_TITLE_PREFIX}novel`)).toBe(
-        false,
-      );
     });
   });
 

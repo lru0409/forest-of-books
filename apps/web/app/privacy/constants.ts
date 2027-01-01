@@ -63,7 +63,7 @@ export const COLLECTED_ITEMS: PolicyItem[] = [
   {
     title: '프로필',
     rows: [
-      { label: '목적', value: '프로필 표시, 선호 장르에 맞는 노트 추천' },
+      { label: '목적', value: '프로필 표시' },
       {
         label: '항목',
         value: '닉네임, 소개, 프로필 이미지, 선호 장르, 대표 뱃지, 가입·수정 시각',

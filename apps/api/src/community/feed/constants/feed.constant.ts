@@ -1,4 +1,4 @@
-export const FEED_TABS = ['recommended', 'popular', 'following', 'latest'] as const;
+export const FEED_TABS = ['latest', 'popular', 'following'] as const;
 
 export type FeedTab = (typeof FEED_TABS)[number];
 

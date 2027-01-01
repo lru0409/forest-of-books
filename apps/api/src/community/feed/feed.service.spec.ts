@@ -14,7 +14,6 @@ import { FeedService } from './feed.service';
 
 type MockPrismaService = {
   libraryEntry: { findMany: jest.Mock };
-  follow: { findFirst: jest.Mock };
 };
 
 type MockPostItemsService = { toPostWithBookItems: jest.Mock };
@@ -22,8 +21,7 @@ type MockPostItemsService = { toPostWithBookItems: jest.Mock };
 const NOW = new Date('2026-02-01T00:00:00.000Z');
 const THIRTY_DAYS_AGO = new Date('2026-01-02T00:00:00.000Z');
 
-const makeViewer = (overrides: Partial<User> = {}): User =>
-  ({ id: 'viewer-1', preferredGenres: [], ...overrides }) as User;
+const makeViewer = (): User => ({ id: 'viewer-1' }) as User;
 
 const makeRow = (id: string, sharedAt: Date, likeCount = 0) =>
   ({ id, sharedAt, likeCount }) as PostWithBookEntry & { sharedAt: Date };
@@ -40,7 +38,6 @@ describe('FeedService', () => {
     jest.useFakeTimers().setSystemTime(NOW);
     mockPrisma = {
       libraryEntry: { findMany: jest.fn().mockResolvedValue([]) },
-      follow: { findFirst: jest.fn() },
     };
     mockPostItems = {
       toPostWithBookItems: jest.fn().mockImplementation((rows: PostWithBookEntry[]) => rows),
@@ -222,91 +219,6 @@ describe('FeedService', () => {
       expect(mockPrisma.libraryEntry.findMany).toHaveBeenCalledWith({
         where: {
           AND: [{ isPublic: true, user: { followers: { some: { followerId: 'viewer-1' } } } }, {}],
-        },
-        orderBy: LATEST_ORDER_BY,
-        take: 11,
-        include: postWithBookEntryInclude,
-      });
-    });
-  });
-
-  describe('recommended', () => {
-    it('비로그인이면 최신 탭과 동일하게 조회', async () => {
-      await service.getFeed(undefined, 'recommended', undefined, 10);
-
-      expect(mockPrisma.libraryEntry.findMany).toHaveBeenCalledWith({
-        where: { AND: [{ isPublic: true }, {}] },
-        orderBy: LATEST_ORDER_BY,
-        take: 11,
-        include: postWithBookEntryInclude,
-      });
-      expect(mockPrisma.follow.findFirst).not.toHaveBeenCalled();
-    });
-
-    it('선호 장르도 팔로잉도 없으면 최신 탭과 동일하게 조회', async () => {
-      mockPrisma.follow.findFirst.mockResolvedValue(null);
-
-      await service.getFeed(makeViewer(), 'recommended', undefined, 10);
-
-      expect(mockPrisma.follow.findFirst).toHaveBeenCalledWith({
-        where: { followerId: 'viewer-1' },
-        select: { id: true },
-      });
-      expect(mockPrisma.libraryEntry.findMany).toHaveBeenCalledWith({
-        where: { AND: [{ isPublic: true }, {}] },
-        orderBy: LATEST_ORDER_BY,
-        take: 11,
-        include: postWithBookEntryInclude,
-      });
-    });
-
-    it('선호 장르가 있으면 팔로잉 조회 없이 장르 또는 팔로잉 필터로 내 노트를 제외하고 조회', async () => {
-      await service.getFeed(
-        makeViewer({ preferredGenres: ['LITERATURE', 'HISTORY'] }),
-        'recommended',
-        undefined,
-        10,
-      );
-
-      expect(mockPrisma.follow.findFirst).not.toHaveBeenCalled();
-      expect(mockPrisma.libraryEntry.findMany).toHaveBeenCalledWith({
-        where: {
-          AND: [
-            {
-              isPublic: true,
-              userId: { not: 'viewer-1' },
-              OR: [
-                { book: { genre: { in: ['LITERATURE', 'HISTORY'] } } },
-                { user: { followers: { some: { followerId: 'viewer-1' } } } },
-              ],
-            },
-            {},
-          ],
-        },
-        orderBy: LATEST_ORDER_BY,
-        take: 11,
-        include: postWithBookEntryInclude,
-      });
-    });
-
-    it('선호 장르는 없지만 팔로잉이 있으면 추천 필터로 조회', async () => {
-      mockPrisma.follow.findFirst.mockResolvedValue({ id: 'follow-1' });
-
-      await service.getFeed(makeViewer(), 'recommended', undefined, 10);
-
-      expect(mockPrisma.libraryEntry.findMany).toHaveBeenCalledWith({
-        where: {
-          AND: [
-            {
-              isPublic: true,
-              userId: { not: 'viewer-1' },
-              OR: [
-                { book: { genre: { in: [] } } },
-                { user: { followers: { some: { followerId: 'viewer-1' } } } },
-              ],
-            },
-            {},
-          ],
         },
         orderBy: LATEST_ORDER_BY,
         take: 11,

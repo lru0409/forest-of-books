@@ -47,16 +47,11 @@ describe('FeedController', () => {
     expect(result).toEqual({ items: [], nextCursor: null });
   });
 
-  it('tab이 없으면 recommended, 비로그인이면 viewer는 undefined', async () => {
+  it('tab이 없으면 latest, 비로그인이면 viewer는 undefined', async () => {
     mockFeedService.getFeed.mockResolvedValue({ items: [], nextCursor: null });
 
     await controller.getFeed({}, requestWithUser());
 
-    expect(mockFeedService.getFeed).toHaveBeenCalledWith(
-      undefined,
-      'recommended',
-      undefined,
-      undefined,
-    );
+    expect(mockFeedService.getFeed).toHaveBeenCalledWith(undefined, 'latest', undefined, undefined);
   });
 });
