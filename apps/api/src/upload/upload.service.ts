@@ -13,6 +13,7 @@ import { extname } from 'path';
 const ALLOWED_FILE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ORPHAN_GRACE_PERIOD_MS = 24 * 60 * 60 * 1000; // 24 hours
+const STORAGE_TIMEOUT_MS = 8 * 1000; // 웹의 요청 제한 10초보다 짧게
 const PROFILE_IMAGES_BUCKET = 'profile-images';
 
 @Injectable()
@@ -28,6 +29,12 @@ export class UploadService {
       (() => {
         throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set');
       })(),
+    {
+      global: {
+        fetch: (input, init) =>
+          fetch(input, { ...init, signal: AbortSignal.timeout(STORAGE_TIMEOUT_MS) }),
+      },
+    },
   );
 
   async uploadProfileImage(file: Express.Multer.File): Promise<string> {

@@ -13,12 +13,14 @@ import {
 } from 'src/badges/constants/badge-triggers.constant';
 import { BadgesService } from 'src/badges/badges.service';
 import { BookGenreService } from 'src/books/book-genre.service';
+import { BooksService } from 'src/books/books.service';
 import { dateToYmd, ymdToDate } from 'src/common/date/date';
 import { sanitizeNoteHtml } from 'src/common/note-html/note-html';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import {
   CreateLibraryEntryDto,
+  CreateLibraryEntryUnsharedBookDto,
   LibraryEntryDetailResponseDto,
   LibraryEntryListItemResponseDto,
   UpdateLibraryEntryDto,
@@ -28,6 +30,7 @@ import {
 export class LibraryService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly booksService: BooksService,
     private readonly bookGenreService: BookGenreService,
     private readonly badgesService: BadgesService,
   ) {}
@@ -122,51 +125,63 @@ export class LibraryService {
     await this.prisma.libraryEntry.delete({ where: { id: entryId } });
   }
 
-  // bookId면 이미 등록된 책을 쓰고, book이면 isbn이 있을 땐 upsert, 없으면 새로 만든다
-  // 장르는 클라이언트가 보낸 값 > 국립중앙도서관 서지정보(ISBN 부가기호) 추정 > OTHER 순으로 정한다
-  private async resolveBookForNewEntry(dto: CreateLibraryEntryDto): Promise<Book> {
-    if (dto.bookId !== undefined && dto.book !== undefined) {
-      throw new BadRequestException('book과 bookId 중 하나만 보내주세요.');
+  private async resolveBookForNewEntry({
+    isbn,
+    bookId,
+    unsharedBook,
+  }: CreateLibraryEntryDto): Promise<Book> {
+    if ([isbn, bookId, unsharedBook].filter(Boolean).length > 1) {
+      throw new BadRequestException('isbn, bookId, unsharedBook 중 하나만 보내주세요.');
     }
 
-    if (dto.bookId !== undefined) {
-      const book = await this.prisma.book.findUnique({ where: { id: dto.bookId } });
+    if (unsharedBook) {
+      return this.prisma.book.create({
+        data: { ...this.toBookData(unsharedBook), genre: unsharedBook.genre ?? 'OTHER' },
+      });
+    }
+
+    if (bookId) {
+      const book = await this.prisma.book.findUnique({ where: { id: bookId } });
       if (!book) throw new NotFoundException('책을 찾을 수 없습니다.');
       return book;
     }
 
-    if (dto.book === undefined) {
-      throw new BadRequestException('book 또는 bookId가 필요합니다.');
+    if (!isbn) {
+      throw new BadRequestException('isbn, bookId, unsharedBook 중 하나가 필요합니다.');
     }
 
-    // 클라이언트가 보낸 필드만 골라 쓴다 (검색 결과의 id 같은 값이 Book에 섞이지 않도록)
-    const { title, author, genre, publisher, coverUrl, isbn, description, sourceUrl, publishedAt } =
-      dto.book;
-    const data = {
+    // isbn으로 등록하는 책은 모든 유저가 공유하므로, 처음 등록될 때 카카오와 국립중앙도서관에서 조회한 값만 저장한다
+    const existing = await this.prisma.book.findUnique({ where: { isbn } });
+    if (existing) return existing;
+
+    const kakaoBook = await this.booksService.findByIsbn(isbn);
+    if (!kakaoBook?.isbn) throw new NotFoundException('책을 찾을 수 없습니다.');
+
+    // ISBN10으로 요청해도 카카오가 알려준 ISBN13으로 저장한다
+    const sharedIsbn = kakaoBook.isbn;
+    return this.prisma.book.upsert({
+      where: { isbn: sharedIsbn },
+      update: {},
+      create: {
+        ...this.toBookData(kakaoBook),
+        isbn: sharedIsbn,
+        genre: await this.bookGenreService.resolveByIsbn(sharedIsbn),
+      },
+    });
+  }
+
+  // Book에 저장할 필드만 골라 쓴다 (검색 결과의 id 같은 값이 섞이지 않도록)
+  private toBookData(book: Omit<CreateLibraryEntryUnsharedBookDto, 'genre'>) {
+    const { title, author, publisher, coverUrl, description, sourceUrl, publishedAt } = book;
+    return {
       title,
       author,
       publisher,
       coverUrl,
-      isbn,
       description,
       sourceUrl,
       ...(publishedAt !== undefined && { publishedAt: ymdToDate(publishedAt) }),
     };
-
-    if (!isbn) {
-      return this.prisma.book.create({ data: { ...data, genre: genre ?? 'OTHER' } });
-    }
-
-    // 이미 등록된 책이면 처음 등록된 정보를 그대로 쓰고, 처음 보는 책일 때만 장르를 조회한다
-    const existing = await this.prisma.book.findUnique({ where: { isbn } });
-    if (existing) return existing;
-
-    const resolvedGenre = genre ?? (await this.bookGenreService.resolveByIsbn(isbn));
-    return this.prisma.book.upsert({
-      where: { isbn },
-      update: {},
-      create: { ...data, genre: resolvedGenre },
-    });
   }
 
   private async ensureCanEdit(entryId: string, currentUserId: string): Promise<LibraryEntry> {

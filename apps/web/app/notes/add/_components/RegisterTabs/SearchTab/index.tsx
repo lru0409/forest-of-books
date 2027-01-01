@@ -24,16 +24,21 @@ export function SearchTab({ onAdd, onGoToManual }: SearchTabProps) {
 
   const handleConfirmAdd = async (book: SearchBook) => {
     const { title, author, publisher, isbn, coverUrl, description, sourceUrl, publishedAt } = book;
-    const result = await onAdd({
-      title,
-      author,
-      publisher,
-      isbn,
-      coverUrl,
-      description,
-      sourceUrl,
-      publishedAt,
-    });
+    const result = await onAdd(
+      isbn
+        ? { isbn }
+        : {
+            unsharedBook: {
+              title,
+              author,
+              publisher,
+              coverUrl,
+              description,
+              sourceUrl,
+              publishedAt,
+            },
+          },
+    );
     if (result === 'success') {
       closeDialog();
       return;

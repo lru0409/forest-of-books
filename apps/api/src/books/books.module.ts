@@ -11,6 +11,6 @@ import { BooksService } from './books.service';
   imports: [AuthModule, PostsModule],
   controllers: [BooksController],
   providers: [BooksService, BookGenreService],
-  exports: [BookGenreService],
+  exports: [BooksService, BookGenreService],
 })
 export class BooksModule {}

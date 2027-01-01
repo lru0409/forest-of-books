@@ -3,6 +3,7 @@ import {
   ConflictException,
   ForbiddenException,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
@@ -12,6 +13,7 @@ import {
 } from 'src/badges/constants/badge-triggers.constant';
 import { BadgesService } from 'src/badges/badges.service';
 import { BookGenreService } from 'src/books/book-genre.service';
+import { BooksService } from 'src/books/books.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { LibraryService } from './library.service';
@@ -48,13 +50,26 @@ const createMockPrisma = (): MockPrismaService => ({
 
 const book = {
   id: 'book-1',
-  isbn: '9780000000000',
+  isbn: '9788930057004',
   title: '토지',
   author: '박경리',
   genre: 'LITERATURE',
   publisher: '나남출판',
   coverUrl: 'https://image.example.com/cover.jpg',
   publishedAt: new Date('1994-01-01T00:00:00.000Z'),
+};
+
+// 서버가 isbn으로 카카오에서 다시 조회한 값
+const kakaoBook = {
+  id: '9788930057004',
+  isbn: '9788930057004',
+  title: '토지 (카카오)',
+  author: '박경리',
+  publisher: '나남출판',
+  coverUrl: 'https://image.example.com/kakao-cover.jpg',
+  description: '카카오 책 소개',
+  sourceUrl: 'https://search.daum.net/search?q=토지',
+  publishedAt: '1994-01-01',
 };
 
 const entry = {
@@ -82,12 +97,14 @@ const NOW = new Date('2026-12-22T09:00:00.000Z');
 describe('LibraryService', () => {
   let service: LibraryService;
   let mockPrisma: MockPrismaService;
+  let mockBooksService: { findByIsbn: jest.Mock };
   let mockGenreService: { resolveByIsbn: jest.Mock };
   let mockBadges: { evaluateSafely: jest.Mock };
 
   beforeEach(async () => {
     jest.useFakeTimers({ now: NOW, doNotFake: ['nextTick', 'setImmediate'] });
     mockPrisma = createMockPrisma();
+    mockBooksService = { findByIsbn: jest.fn().mockResolvedValue(kakaoBook) };
     mockGenreService = { resolveByIsbn: jest.fn() };
     mockBadges = { evaluateSafely: jest.fn() };
 
@@ -95,6 +112,7 @@ describe('LibraryService', () => {
       providers: [
         LibraryService,
         { provide: PrismaService, useValue: mockPrisma },
+        { provide: BooksService, useValue: mockBooksService },
         { provide: BookGenreService, useValue: mockGenreService },
         { provide: BadgesService, useValue: mockBadges },
       ],
@@ -236,49 +254,59 @@ describe('LibraryService', () => {
   // create
   // ─────────────────────────────────────────────
   describe('create', () => {
-    const bookInput = {
-      title: '토지',
-      author: '박경리',
-      genre: 'LITERATURE' as const,
-      isbn: '9780000000000',
-    };
+    const isbn = '9788930057004';
 
-    it('isbn이 있으면 upsert로 book 공유', async () => {
+    it('처음 보는 isbn이면 카카오에서 조회한 값과 추정한 장르로 저장해 공유', async () => {
+      mockPrisma.book.findUnique.mockResolvedValue(null);
+      mockGenreService.resolveByIsbn.mockResolvedValue('HISTORY');
       mockPrisma.book.upsert.mockResolvedValue(book);
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
-      await service.create('user-1', { book: bookInput });
+      await service.create('user-1', { isbn });
 
+      expect(mockBooksService.findByIsbn).toHaveBeenCalledWith(isbn);
+      expect(mockGenreService.resolveByIsbn).toHaveBeenCalledWith(isbn);
       expect(mockPrisma.book.upsert).toHaveBeenCalledWith({
-        where: { isbn: bookInput.isbn },
+        where: { isbn },
         update: {},
-        create: bookInput,
+        create: {
+          isbn,
+          title: kakaoBook.title,
+          author: kakaoBook.author,
+          publisher: kakaoBook.publisher,
+          coverUrl: kakaoBook.coverUrl,
+          description: kakaoBook.description,
+          sourceUrl: kakaoBook.sourceUrl,
+          publishedAt: new Date('1994-01-01T00:00:00.000Z'),
+          genre: 'HISTORY',
+        },
       });
-      expect(mockGenreService.resolveByIsbn).not.toHaveBeenCalled();
       expect(mockPrisma.book.create).not.toHaveBeenCalled();
     });
 
-    it('등록하면 등록 관련 뱃지를 판정', async () => {
+    it('ISBN10으로 등록해도 카카오가 알려준 ISBN13으로 공유', async () => {
+      mockPrisma.book.findUnique.mockResolvedValue(null);
+      mockGenreService.resolveByIsbn.mockResolvedValue('LITERATURE');
       mockPrisma.book.upsert.mockResolvedValue(book);
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
-      await service.create('user-1', { book: bookInput });
+      await service.create('user-1', { isbn: '8930057004' });
 
-      expect(mockBadges.evaluateSafely).toHaveBeenCalledWith('user-1', ENTRY_CREATE_BADGES);
+      const [[upsertArgs]] = mockPrisma.book.upsert.mock.calls as [
+        [{ where: object; create: object }],
+      ];
+      expect(upsertArgs.where).toEqual({ isbn });
+      expect(upsertArgs.create).toHaveProperty('isbn', isbn);
     });
 
-    it('이미 등록된 isbn이면 기존 book을 쓰고 장르 조회/upsert 하지 않음', async () => {
+    it('이미 등록된 isbn이면 기존 book을 쓰고 카카오·장르 조회/upsert 하지 않음', async () => {
       mockPrisma.book.findUnique.mockResolvedValue(book);
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
-      const withoutGenre = {
-        title: bookInput.title,
-        author: bookInput.author,
-        isbn: bookInput.isbn,
-      };
-      await service.create('user-1', { book: withoutGenre });
+      await service.create('user-1', { isbn });
 
-      expect(mockPrisma.book.findUnique).toHaveBeenCalledWith({ where: { isbn: bookInput.isbn } });
+      expect(mockPrisma.book.findUnique).toHaveBeenCalledWith({ where: { isbn } });
+      expect(mockBooksService.findByIsbn).not.toHaveBeenCalled();
       expect(mockGenreService.resolveByIsbn).not.toHaveBeenCalled();
       expect(mockPrisma.book.upsert).not.toHaveBeenCalled();
       expect(mockPrisma.libraryEntry.create).toHaveBeenCalledWith({
@@ -287,100 +315,80 @@ describe('LibraryService', () => {
       });
     });
 
-    it('처음 보는 isbn에 genre가 없으면 ISBN으로 장르를 조회해 저장', async () => {
+    it('카카오에서 조회되지 않는 isbn이면 NotFoundException', async () => {
       mockPrisma.book.findUnique.mockResolvedValue(null);
-      mockGenreService.resolveByIsbn.mockResolvedValue('HISTORY');
-      mockPrisma.book.upsert.mockResolvedValue(book);
-      mockPrisma.libraryEntry.create.mockResolvedValue(entry);
+      mockBooksService.findByIsbn.mockResolvedValue(null);
 
-      const searchedBook = {
-        title: '토지',
-        author: '박경리',
-        isbn: '9780000000000',
-        coverUrl: 'cover.jpg',
-        description: '책 소개',
-        sourceUrl: 'https://search.daum.net/search?q=토지',
-      };
-      await service.create('user-1', { book: searchedBook });
-
-      expect(mockGenreService.resolveByIsbn).toHaveBeenCalledWith('9780000000000');
-      expect(mockPrisma.book.upsert).toHaveBeenCalledWith({
-        where: { isbn: '9780000000000' },
-        update: {},
-        create: { ...searchedBook, genre: 'HISTORY' },
-      });
+      await expect(service.create('user-1', { isbn })).rejects.toBeInstanceOf(NotFoundException);
+      expect(mockPrisma.book.upsert).not.toHaveBeenCalled();
+      expect(mockPrisma.libraryEntry.create).not.toHaveBeenCalled();
     });
 
-    it('출간일(publishedAt)은 Date로 바꿔 저장', async () => {
+    it('카카오 조회에 실패하면 아무것도 저장하지 않고 에러를 그대로 던짐', async () => {
       mockPrisma.book.findUnique.mockResolvedValue(null);
-      mockGenreService.resolveByIsbn.mockResolvedValue('LITERATURE');
-      mockPrisma.book.upsert.mockResolvedValue(book);
-      mockPrisma.libraryEntry.create.mockResolvedValue(entry);
+      mockBooksService.findByIsbn.mockRejectedValue(new ServiceUnavailableException());
 
-      await service.create('user-1', {
-        book: {
-          title: '토지',
-          author: '박경리',
-          isbn: '9780000000000',
-          publishedAt: '1994-01-01',
-        },
-      });
-
-      expect(mockPrisma.book.upsert).toHaveBeenCalledWith({
-        where: { isbn: '9780000000000' },
-        update: {},
-        create: {
-          title: '토지',
-          author: '박경리',
-          isbn: '9780000000000',
-          publishedAt: new Date('1994-01-01T00:00:00.000Z'),
-          genre: 'LITERATURE',
-        },
-      });
+      await expect(service.create('user-1', { isbn })).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+      expect(mockPrisma.book.upsert).not.toHaveBeenCalled();
+      expect(mockPrisma.libraryEntry.create).not.toHaveBeenCalled();
     });
 
-    it('book에 정의되지 않은 필드(id 등)는 저장하지 않음', async () => {
-      mockPrisma.book.findUnique.mockResolvedValue(null);
-      mockPrisma.book.upsert.mockResolvedValue(book);
-      mockPrisma.libraryEntry.create.mockResolvedValue(entry);
-
-      const withExtraId = { ...bookInput, id: 'kakao-id' };
-      await service.create('user-1', { book: withExtraId });
-
-      const [[upsertArgs]] = mockPrisma.book.upsert.mock.calls as [[{ create: object }]];
-      expect(upsertArgs.create).not.toHaveProperty('id');
-    });
-
-    it('isbn과 genre가 모두 없으면 OTHER로 새 book 생성', async () => {
-      mockPrisma.book.create.mockResolvedValue({ ...book, isbn: null, genre: 'OTHER' });
-      mockPrisma.libraryEntry.create.mockResolvedValue(entry);
-
-      await service.create('user-1', {
-        book: { title: '수동입력', author: '작가' },
-      });
-
-      expect(mockPrisma.book.create).toHaveBeenCalledWith({
-        data: { title: '수동입력', author: '작가', genre: 'OTHER' },
-      });
-      expect(mockGenreService.resolveByIsbn).not.toHaveBeenCalled();
-    });
-
-    it('isbn이 없으면 항상 새 book 생성', async () => {
-      const manualBook = { title: '수동입력', author: '작가', genre: 'HISTORY' as const };
+    it('unsharedBook은 보낸 값으로 항상 새 book을 만들고 외부 조회를 하지 않음', async () => {
       mockPrisma.book.create.mockResolvedValue({ ...book, isbn: null });
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
-      await service.create('user-1', { book: manualBook });
+      const unsharedBook = { title: '수동입력', author: '작가', genre: 'HISTORY' as const };
+      await service.create('user-1', {
+        unsharedBook: { ...unsharedBook, publishedAt: '1994-01-01' },
+      });
 
-      expect(mockPrisma.book.create).toHaveBeenCalledWith({ data: manualBook });
+      expect(mockPrisma.book.create).toHaveBeenCalledWith({
+        data: { ...unsharedBook, publishedAt: new Date('1994-01-01T00:00:00.000Z') },
+      });
       expect(mockPrisma.book.upsert).not.toHaveBeenCalled();
+      expect(mockBooksService.findByIsbn).not.toHaveBeenCalled();
+      expect(mockGenreService.resolveByIsbn).not.toHaveBeenCalled();
+    });
+
+    it('unsharedBook에 genre가 없으면 OTHER로 저장', async () => {
+      mockPrisma.book.create.mockResolvedValue({ ...book, isbn: null, genre: 'OTHER' });
+      mockPrisma.libraryEntry.create.mockResolvedValue(entry);
+
+      await service.create('user-1', { unsharedBook: { title: '잡지', author: '편집부' } });
+
+      expect(mockPrisma.book.create).toHaveBeenCalledWith({
+        data: { title: '잡지', author: '편집부', genre: 'OTHER' },
+      });
+    });
+
+    it('unsharedBook에 정의되지 않은 필드(id, isbn 등)는 저장하지 않음', async () => {
+      mockPrisma.book.create.mockResolvedValue({ ...book, isbn: null });
+      mockPrisma.libraryEntry.create.mockResolvedValue(entry);
+
+      const withExtra = { title: '수동입력', author: '작가', id: 'kakao-id', isbn };
+      await service.create('user-1', { unsharedBook: withExtra });
+
+      const [[createArgs]] = mockPrisma.book.create.mock.calls as [[{ data: object }]];
+      expect(createArgs.data).not.toHaveProperty('id');
+      expect(createArgs.data).not.toHaveProperty('isbn');
+    });
+
+    it('등록하면 등록 관련 뱃지를 판정', async () => {
+      mockPrisma.book.upsert.mockResolvedValue(book);
+      mockPrisma.libraryEntry.create.mockResolvedValue(entry);
+
+      await service.create('user-1', { isbn });
+
+      expect(mockBadges.evaluateSafely).toHaveBeenCalledWith('user-1', ENTRY_CREATE_BADGES);
     });
 
     it('note가 없으면 userId/bookId만 담아 create', async () => {
       mockPrisma.book.upsert.mockResolvedValue(book);
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
-      await service.create('user-1', { book: bookInput });
+      await service.create('user-1', { isbn });
 
       expect(mockPrisma.libraryEntry.create).toHaveBeenCalledWith({
         data: { userId: 'user-1', bookId: 'book-1' },
@@ -393,7 +401,7 @@ describe('LibraryService', () => {
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
       await service.create('user-1', {
-        book: bookInput,
+        isbn,
         note: { status: 'COMPLETED', isPublic: true },
       });
 
@@ -413,7 +421,7 @@ describe('LibraryService', () => {
       mockPrisma.book.upsert.mockResolvedValue(book);
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
-      await service.create('user-1', { book: bookInput, note: { isPublic: false } });
+      await service.create('user-1', { isbn, note: { isPublic: false } });
 
       expect(mockPrisma.libraryEntry.create).toHaveBeenCalledWith({
         data: { userId: 'user-1', bookId: 'book-1', isPublic: false },
@@ -425,7 +433,7 @@ describe('LibraryService', () => {
       mockPrisma.book.upsert.mockResolvedValue(book);
       mockPrisma.libraryEntry.create.mockResolvedValue(entry);
 
-      await service.create('user-1', { book: bookInput, note: { rating: 4 } });
+      await service.create('user-1', { isbn, note: { rating: 4 } });
 
       expect(mockPrisma.libraryEntry.create).toHaveBeenCalledWith({
         data: {
@@ -444,9 +452,7 @@ describe('LibraryService', () => {
       const p2002Error = Object.assign(new Error('unique constraint'), { code: 'P2002' });
       mockPrisma.libraryEntry.create.mockRejectedValue(p2002Error);
 
-      await expect(service.create('user-1', { book: bookInput })).rejects.toBeInstanceOf(
-        ConflictException,
-      );
+      await expect(service.create('user-1', { isbn })).rejects.toBeInstanceOf(ConflictException);
       expect(mockBadges.evaluateSafely).not.toHaveBeenCalled();
     });
 
@@ -455,7 +461,7 @@ describe('LibraryService', () => {
       const otherError = new Error('db down');
       mockPrisma.libraryEntry.create.mockRejectedValue(otherError);
 
-      await expect(service.create('user-1', { book: bookInput })).rejects.toBe(otherError);
+      await expect(service.create('user-1', { isbn })).rejects.toBe(otherError);
     });
 
     describe('bookId로 등록', () => {
@@ -493,15 +499,15 @@ describe('LibraryService', () => {
         );
       });
 
-      it('book과 bookId를 같이 보내면 BadRequestException', async () => {
-        await expect(
-          service.create('user-1', { book: bookInput, bookId: 'book-1' }),
-        ).rejects.toBeInstanceOf(BadRequestException);
+      it('isbn, bookId, unsharedBook 중 둘 이상을 보내면 BadRequestException', async () => {
+        await expect(service.create('user-1', { isbn, bookId: 'book-1' })).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
         expect(mockPrisma.book.findUnique).not.toHaveBeenCalled();
         expect(mockPrisma.book.upsert).not.toHaveBeenCalled();
       });
 
-      it('둘 다 없으면 BadRequestException', async () => {
+      it('셋 다 없으면 BadRequestException', async () => {
         await expect(service.create('user-1', {})).rejects.toBeInstanceOf(BadRequestException);
       });
     });

@@ -53,11 +53,13 @@ export function useManualBookForm(
 
     setIsSubmitting(true);
     const result = await onAdd({
-      title: title.trim(),
-      author: author.trim(),
-      genre: genre as Genre,
-      ...(publisher.trim() !== '' && { publisher: publisher.trim() }),
-      ...(publishedDate !== '' && { publishedAt: publishedDate }),
+      unsharedBook: {
+        title: title.trim(),
+        author: author.trim(),
+        genre: genre as Genre,
+        ...(publisher.trim() !== '' && { publisher: publisher.trim() }),
+        ...(publishedDate !== '' && { publishedAt: publishedDate }),
+      },
     });
     setIsSubmitting(false);
     return result;

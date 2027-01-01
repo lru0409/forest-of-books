@@ -62,6 +62,7 @@ describeWithDb('book detail, community panel, library bookId (real db)', () => {
     // 인증키가 없으면 장르 조회 없이 OTHER로 처리된다 (외부 API 호출 없음)
     libraryService = new LibraryService(
       prismaService,
+      booksService,
       new BookGenreService(emptyConfig),
       badgesService,
     );

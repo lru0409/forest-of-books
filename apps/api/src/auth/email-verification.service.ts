@@ -21,6 +21,7 @@ import {
   EMAIL_VERIFICATION_CODE_MAX_ATTEMPTS,
   EMAIL_VERIFICATION_RESEND_COOLDOWN_MS,
   SIGNUP_TIME_LIMIT_MS,
+  SMTP_TIMEOUT_MS,
 } from './constants/auth.constant';
 import { generateVerificationEmailHtml } from './email-verification.template';
 
@@ -77,6 +78,11 @@ export class EmailVerificationService {
       port,
       secure: port === 465,
       auth: { user, pass },
+      // 기본값은 연결 2분, 무응답 10분이라 짧게 제한한다
+      dnsTimeout: SMTP_TIMEOUT_MS,
+      connectionTimeout: SMTP_TIMEOUT_MS,
+      greetingTimeout: SMTP_TIMEOUT_MS,
+      socketTimeout: SMTP_TIMEOUT_MS,
     });
 
     await transporter.sendMail({

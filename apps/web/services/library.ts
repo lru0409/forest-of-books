@@ -38,7 +38,7 @@ function createEntry(
   return apiRequest('/library', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
-    body: { book },
+    body: book,
   });
 }
 

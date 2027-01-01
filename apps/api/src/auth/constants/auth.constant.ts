@@ -10,5 +10,9 @@ export const EMAIL_VERIFICATION_CODE_EXPIRES_IN_MS = 10 * 60 * 1000; // 10분
 export const EMAIL_VERIFICATION_CODE_MAX_ATTEMPTS = 5;
 export const EMAIL_VERIFICATION_RESEND_COOLDOWN_MS = 60 * 1000; // 같은 이메일 재발송 대기 시간
 
+// 외부 서비스 응답 대기 시간 (웹의 요청 제한 10초보다 짧게)
+export const SMTP_TIMEOUT_MS = 8 * 1000;
+export const OAUTH_TIMEOUT_MS = 5 * 1000;
+
 // 프로필 소개 최대 글자 수
 export const BIO_MAX_LENGTH = 160;

@@ -1,4 +1,8 @@
-import { InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import {
+  InternalServerErrorException,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 
@@ -6,7 +10,7 @@ import { PostItemsService, postEntryInclude } from 'src/community/posts/post-ite
 import { PrismaService } from 'src/prisma/prisma.service';
 
 import { BooksService } from './books.service';
-import { KAKAO_BOOK_SEARCH_URL } from './lib/constants';
+import { KAKAO_BOOK_TIMEOUT_MS, KAKAO_BOOK_SEARCH_URL } from './lib/constants';
 
 type MockConfigService = {
   get: jest.Mock;
@@ -44,6 +48,37 @@ const makeFetchResponse = (overrides: { ok?: boolean; status?: number; json: unk
   json: jest.fn().mockResolvedValue(overrides.json),
 });
 
+const makeKakaoDoc = (overrides: Record<string, unknown> = {}) => ({
+  title: '토지',
+  contents: '박경리 대하소설',
+  url: 'https://search.daum.net/search?q=토지',
+  isbn: '8930057004 9788930057004',
+  datetime: '1994-01-01T00:00:00.000+09:00',
+  authors: ['박경리'],
+  publisher: '나남출판',
+  translators: [],
+  price: 10000,
+  sale_price: 9000,
+  thumbnail: 'https://search1.kakaocdn.net/thumb/R120x174/cover.jpg',
+  status: '정상',
+  ...overrides,
+});
+
+const makeKakaoResponse = (
+  documents: unknown[],
+  meta: { total_count?: number; pageable_count?: number; is_end?: boolean } = {},
+) =>
+  makeFetchResponse({
+    json: {
+      meta: {
+        total_count: meta.total_count ?? documents.length,
+        pageable_count: meta.pageable_count ?? documents.length,
+        is_end: meta.is_end ?? true,
+      },
+      documents,
+    },
+  }) as unknown as Response;
+
 describe('BooksService', () => {
   let service: BooksService;
   let mockConfigService: MockConfigService;
@@ -74,37 +109,6 @@ describe('BooksService', () => {
   });
 
   describe('search', () => {
-    const makeKakaoDoc = (overrides: Record<string, unknown> = {}) => ({
-      title: '토지',
-      contents: '박경리 대하소설',
-      url: 'https://search.daum.net/search?q=토지',
-      isbn: '8930057007 9788930057000',
-      datetime: '1994-01-01T00:00:00.000+09:00',
-      authors: ['박경리'],
-      publisher: '나남출판',
-      translators: [],
-      price: 10000,
-      sale_price: 9000,
-      thumbnail: 'https://search1.kakaocdn.net/thumb/R120x174/cover.jpg',
-      status: '정상',
-      ...overrides,
-    });
-
-    const makeKakaoResponse = (
-      documents: unknown[],
-      meta: { total_count?: number; pageable_count?: number; is_end?: boolean } = {},
-    ) =>
-      makeFetchResponse({
-        json: {
-          meta: {
-            total_count: meta.total_count ?? documents.length,
-            pageable_count: meta.pageable_count ?? documents.length,
-            is_end: meta.is_end ?? true,
-          },
-          documents,
-        },
-      }) as unknown as Response;
-
     it('API_KAKAO_REST_KEY 없으면 InternalServerErrorException', async () => {
       mockConfigService = createMockConfigService({});
       const module: TestingModule = await Test.createTestingModule({
@@ -136,8 +140,17 @@ describe('BooksService', () => {
 
       expect(fetchSpy).toHaveBeenCalledWith(
         `${KAKAO_BOOK_SEARCH_URL}?query=%ED%86%A0%EC%A7%80&page=2&size=20`,
-        { headers: { Authorization: 'KakaoAK test-kakao-key' } },
+        {
+          headers: { Authorization: 'KakaoAK test-kakao-key' },
+          signal: expect.any(AbortSignal) as AbortSignal,
+        },
       );
+    });
+
+    it('타임아웃·네트워크 오류면 InternalServerErrorException', async () => {
+      fetchSpy.mockRejectedValue(new DOMException('timed out', 'TimeoutError'));
+
+      await expect(service.search('토지')).rejects.toBeInstanceOf(InternalServerErrorException);
     });
 
     it('정상 케이스: documents를 SearchBookItemDto로 매핑', async () => {
@@ -151,11 +164,11 @@ describe('BooksService', () => {
         total: 1,
         items: [
           {
-            id: '9788930057000',
+            id: '9788930057004',
             title: '토지',
             author: '박경리, 홍길동',
             publisher: '나남출판',
-            isbn: '9788930057000',
+            isbn: '9788930057004',
             coverUrl: 'https://search1.kakaocdn.net/thumb/R120x174/cover.jpg',
             description: '박경리 대하소설',
             sourceUrl: 'https://search.daum.net/search?q=토지',
@@ -168,17 +181,31 @@ describe('BooksService', () => {
     it('ISBN13이 없으면 ISBN10을 쓰고, ISBN이 아예 없으면 id는 url로 대체', async () => {
       fetchSpy.mockResolvedValue(
         makeKakaoResponse([
-          makeKakaoDoc({ isbn: '8930057007' }),
+          makeKakaoDoc({ isbn: '8930057004' }),
           makeKakaoDoc({ isbn: '', url: 'https://search.daum.net/no-isbn' }),
         ]),
       );
 
       const result = await service.search('토지');
 
-      expect(result.items[0]).toHaveProperty('id', '8930057007');
-      expect(result.items[0]).toHaveProperty('isbn', '8930057007');
+      expect(result.items[0]).toHaveProperty('id', '8930057004');
+      expect(result.items[0]).toHaveProperty('isbn', '8930057004');
       expect(result.items[1]).toHaveProperty('id', 'https://search.daum.net/no-isbn');
       expect(result.items[1]).not.toHaveProperty('isbn');
+    });
+
+    it.each([
+      ['잡지(ISSN)', '197628600X 9771976286002'],
+      ['전자책', ' 4808997293315'],
+      ['세트 상품', ' 2090000073874'],
+      ['영문이 섞인 코드', ' 487T150316211'],
+    ])('유효한 ISBN이 아닌 코드면 isbn을 생략: %s', async (_, isbn) => {
+      fetchSpy.mockResolvedValue(makeKakaoResponse([makeKakaoDoc({ isbn })]));
+
+      const result = await service.search('토지');
+
+      expect(result.items[0]).toHaveProperty('id', isbn.split(' ')[1]);
+      expect(result.items[0]).not.toHaveProperty('isbn');
     });
 
     it('빈 문자열인 출판사/표지/소개/url/출간일은 응답에서 생략', async () => {
@@ -191,7 +218,7 @@ describe('BooksService', () => {
       const result = await service.search('토지');
 
       expect(result.items).toStrictEqual([
-        { id: '9788930057000', title: '토지', author: '박경리', isbn: '9788930057000' },
+        { id: '9788930057004', title: '토지', author: '박경리', isbn: '9788930057004' },
       ]);
     });
 
@@ -213,6 +240,78 @@ describe('BooksService', () => {
       const result = await service.search('토지', 3, 10);
 
       expect(result.total).toBe(22);
+    });
+  });
+
+  describe('findByIsbn', () => {
+    const isbn = '9788930057004';
+
+    it('isbn 대상 검색으로 카카오를 호출해 책 정보를 반환', async () => {
+      const signal = new AbortController().signal;
+      const timeoutSpy = jest.spyOn(AbortSignal, 'timeout').mockReturnValue(signal);
+      fetchSpy.mockResolvedValue(makeKakaoResponse([makeKakaoDoc()]));
+
+      const result = await service.findByIsbn(isbn);
+
+      expect(timeoutSpy).toHaveBeenCalledWith(KAKAO_BOOK_TIMEOUT_MS);
+      expect(fetchSpy).toHaveBeenCalledWith(`${KAKAO_BOOK_SEARCH_URL}?query=${isbn}&target=isbn`, {
+        headers: { Authorization: 'KakaoAK test-kakao-key' },
+        signal,
+      });
+      expect(result).toEqual({
+        id: isbn,
+        title: '토지',
+        author: '박경리',
+        publisher: '나남출판',
+        isbn,
+        coverUrl: 'https://search1.kakaocdn.net/thumb/R120x174/cover.jpg',
+        description: '박경리 대하소설',
+        sourceUrl: 'https://search.daum.net/search?q=토지',
+        publishedAt: '1994-01-01',
+      });
+      timeoutSpy.mockRestore();
+    });
+
+    it('ISBN10으로 조회해도 ISBN13이 담긴 책 정보를 반환', async () => {
+      fetchSpy.mockResolvedValue(makeKakaoResponse([makeKakaoDoc()]));
+
+      await expect(service.findByIsbn('8930057004')).resolves.toHaveProperty('isbn', isbn);
+    });
+
+    it('검색 결과가 없으면 null', async () => {
+      fetchSpy.mockResolvedValue(makeKakaoResponse([]));
+
+      await expect(service.findByIsbn(isbn)).resolves.toBeNull();
+    });
+
+    it('isbn이 일치하는 결과가 없으면 null', async () => {
+      fetchSpy.mockResolvedValue(
+        makeKakaoResponse([makeKakaoDoc({ isbn: '1130699463 9791130699462' })]),
+      );
+
+      await expect(service.findByIsbn(isbn)).resolves.toBeNull();
+    });
+
+    it('일치한 결과의 ISBN13 자리가 잡지 코드(ISSN)면 null', async () => {
+      fetchSpy.mockResolvedValue(
+        makeKakaoResponse([makeKakaoDoc({ isbn: '197628600X 9771976286002' })]),
+      );
+
+      await expect(service.findByIsbn('197628600X')).resolves.toBeNull();
+    });
+
+    it('카카오 응답이 실패(ok: false)면 ServiceUnavailableException', async () => {
+      fetchSpy.mockResolvedValue(
+        makeFetchResponse({ ok: false, status: 500, json: {} }) as unknown as Response,
+      );
+
+      await expect(service.findByIsbn(isbn)).rejects.toBeInstanceOf(ServiceUnavailableException);
+    });
+
+    it('타임아웃·네트워크 오류면 ServiceUnavailableException', async () => {
+      fetchSpy.mockRejectedValue(new DOMException('timed out', 'TimeoutError'));
+
+      await expect(service.findByIsbn(isbn)).rejects.toBeInstanceOf(ServiceUnavailableException);
     });
   });
 

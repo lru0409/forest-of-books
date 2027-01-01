@@ -8,23 +8,23 @@ import {
   IsString,
   IsUrl,
   MaxLength,
-  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 
 import { Genre, ReadingStatus } from '@repo/db';
+import { IsValidIsbn } from 'src/books/lib/isbn';
 import { IsYmd } from 'src/common/date/is-ymd.decorator';
 
 import { RATING_VALUES } from '../constants/rating.constant';
 
-export class CreateLibraryEntryBookDto {
+export class CreateLibraryEntryUnsharedBookDto {
   @IsString()
   title!: string;
 
   @IsString()
   author!: string;
 
-  // 생략하면 서버가 ISBN으로 장르를 추정한다 (실패 시 OTHER)
+  // 생략하면 OTHER로 저장한다
   @IsOptional()
   @IsEnum(Genre)
   genre?: Genre;
@@ -36,10 +36,6 @@ export class CreateLibraryEntryBookDto {
   @IsOptional()
   @IsString()
   coverUrl?: string;
-
-  @IsOptional()
-  @IsString()
-  isbn?: string;
 
   @IsOptional()
   @IsString()
@@ -82,17 +78,24 @@ export class CreateLibraryEntryNoteDto {
   note?: string;
 }
 
-// book(새 책 정보)과 bookId(이미 등록된 책) 중 하나만 보낸다.
+// isbn, bookId, unsharedBook 중 하나만 보낸다
 export class CreateLibraryEntryDto {
-  @ValidateIf((dto: CreateLibraryEntryDto) => dto.bookId === undefined)
-  @ValidateNested()
-  @Type(() => CreateLibraryEntryBookDto)
-  book?: CreateLibraryEntryBookDto;
+  // 검색한 책. 책 정보는 서버가 isbn으로 조회하고 같은 isbn끼리 공유한다
+  @IsOptional()
+  @IsValidIsbn()
+  isbn?: string;
 
-  @ValidateIf((dto: CreateLibraryEntryDto) => dto.book === undefined)
+  // 이미 등록된 책
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
   bookId?: string;
+
+  // 직접 입력한 책, 또는 검색했지만 유효한 ISBN이 없는 책(잡지, 일부 전자책 등)
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CreateLibraryEntryUnsharedBookDto)
+  unsharedBook?: CreateLibraryEntryUnsharedBookDto;
 
   @IsOptional()
   @ValidateNested()

@@ -14,6 +14,7 @@ import * as bcrypt from 'bcrypt';
 import {
   EMAIL_VERIFICATION_RESEND_COOLDOWN_MS,
   SIGNUP_TIME_LIMIT_MS,
+  SMTP_TIMEOUT_MS,
 } from './constants/auth.constant';
 import { EmailVerificationService } from './email-verification.service';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -254,6 +255,16 @@ describe('EmailVerificationService', () => {
           codeHash: expect.any(String),
           expiresAt: expect.any(Date),
         },
+      });
+      expect(jest.requireMock('nodemailer').createTransport).toHaveBeenCalledWith({
+        host: 'smtp.test.com',
+        port: 587,
+        secure: false,
+        auth: { user: 'user@test.com', pass: 'password' },
+        dnsTimeout: SMTP_TIMEOUT_MS,
+        connectionTimeout: SMTP_TIMEOUT_MS,
+        greetingTimeout: SMTP_TIMEOUT_MS,
+        socketTimeout: SMTP_TIMEOUT_MS,
       });
       expect(sendMail.mock.calls[0][0].to).toBe('test@example.com');
       expect(sendMail.mock.calls[0][0].subject).toBe('책의 숲 - 비밀번호 재설정 코드');

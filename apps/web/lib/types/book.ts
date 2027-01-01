@@ -29,5 +29,8 @@ export type SearchBook = {
   publishedAt?: string; // YYYY-MM-DD
 };
 
-// 새 책으로 서재에 등록할 때 보내는 정보. genre를 생략하면 서버가 추정한다
-export type NewBookInput = Omit<SearchBook, 'id'> & { genre?: Genre };
+// 새 책으로 서재에 등록할 때 보내는 정보
+// isbn이 있으면 서버가 책 정보를 조회해 다른 유저와 공유하고, 없으면 보낸 정보로 나만의 책을 만든다
+export type NewBookInput =
+  | { isbn: string }
+  | { unsharedBook: Omit<SearchBook, 'id' | 'isbn'> & { genre?: Genre } };

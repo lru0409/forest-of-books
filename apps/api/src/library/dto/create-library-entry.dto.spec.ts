@@ -3,12 +3,20 @@ import 'reflect-metadata';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
-import { CreateLibraryEntryBookDto, CreateLibraryEntryNoteDto } from './create-library-entry.dto';
+import {
+  CreateLibraryEntryDto,
+  CreateLibraryEntryNoteDto,
+  CreateLibraryEntryUnsharedBookDto,
+} from './create-library-entry.dto';
 
-describe('CreateLibraryEntryBookDto', () => {
+describe('CreateLibraryEntryUnsharedBookDto', () => {
   const validateSourceUrl = (sourceUrl: string) =>
     validate(
-      plainToInstance(CreateLibraryEntryBookDto, { title: '토지', author: '박경리', sourceUrl }),
+      plainToInstance(CreateLibraryEntryUnsharedBookDto, {
+        title: '토지',
+        author: '박경리',
+        sourceUrl,
+      }),
     );
 
   it.each(['https://search.daum.net/search?w=bookpage&bookId=1', 'http://example.com/book'])(
@@ -28,7 +36,11 @@ describe('CreateLibraryEntryBookDto', () => {
 
   const validatePublishedAt = (publishedAt: unknown) =>
     validate(
-      plainToInstance(CreateLibraryEntryBookDto, { title: '토지', author: '박경리', publishedAt }),
+      plainToInstance(CreateLibraryEntryUnsharedBookDto, {
+        title: '토지',
+        author: '박경리',
+        publishedAt,
+      }),
     );
 
   it.each(['1994-01-01', '2024-02-29'])('YYYY-MM-DD 출간일은 통과: %s', async (publishedAt) => {
@@ -42,6 +54,39 @@ describe('CreateLibraryEntryBookDto', () => {
       expect(errors.map((error) => error.property)).toEqual(['publishedAt']);
     },
   );
+});
+
+describe('CreateLibraryEntryDto', () => {
+  const validateIsbn = (isbn: unknown) =>
+    validate(plainToInstance(CreateLibraryEntryDto, { isbn }));
+
+  it('unsharedBook 안의 값도 검증', async () => {
+    const errors = await validate(
+      plainToInstance(CreateLibraryEntryDto, { unsharedBook: { title: '토지' } }),
+    );
+    expect(errors.map((error) => error.property)).toEqual(['unsharedBook']);
+  });
+
+  it.each(['9788930057004', '9791130699462', '8930057004', '043942089X', undefined])(
+    '체크섬이 맞는 ISBN-10/13과 생략한 isbn은 통과: %s',
+    async (isbn) => {
+      await expect(validateIsbn(isbn)).resolves.toEqual([]);
+    },
+  );
+
+  it.each([
+    '9788930057000', // 체크섬 오류
+    '8930057007', // 체크섬 오류
+    '978-89-300-5700-4', // 하이픈 포함
+    '9771976286002', // 잡지 ISSN
+    '4808997293315', // 판매처 전자책 코드
+    '487T150316211',
+    '',
+    9788930057004,
+  ])('유효한 ISBN이 아니면 거부: %s', async (isbn) => {
+    const errors = await validateIsbn(isbn);
+    expect(errors.map((error) => error.property)).toEqual(['isbn']);
+  });
 });
 
 describe('CreateLibraryEntryNoteDto', () => {
